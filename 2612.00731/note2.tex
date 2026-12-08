@@ -1,0 +1,321 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[shortlabels]{enumitem}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The number of independent sets modulo an odd prime is not definable in the uniform rank logic IFP+R},pdfauthor={Timothy Werby}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{question}[theorem]{Question}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\IS}{\#\mathrm{IS}}
+\newcommand{\tw}{\operatorname{tw}}
+\newcommand{\FPC}{\mathrm{FPC}}
+\newcommand{\FPR}{\mathrm{FPR}}
+\newcommand{\FPS}{\mathrm{FPS}}
+\newcommand{\CFI}{\mathrm{CFI}}
+
+\title{The number of independent sets modulo an odd prime\\ is not definable in the uniform rank logic IFP+R}
+\author{Timothy Werby\\ {\small ORCID 0009-0007-6424-8303}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a connected graph $B$ with at least two vertices, an integer $m\ge2$ and right-hand sides $b\in\Z_m^{V(B)}$, $c\in\Z_m^{E(B)}$, let $M$ be the graph whose vertices are the local assignments of the Cai--F\"urer--Immerman system over $B$ with values in the ring $\Z_m$ (at each vertex $v$, the vectors $x\in\Z_m^{E(v)}$ with $\sum x=b_v$; each such set a clique) and in which two local assignments at the ends of an edge $e$ are adjacent exactly when they violate the edge equation $x(e)+y(e)=c_e$ (there are no other edges). We prove the exact identity
+\[
+\#\mathrm{IS}(M)=\sum_{S\subsetneq V(B)}m^{d(S)}\;+\;[\textstyle\sum c-\sum b=0]\cdot m^{\beta(B)},
+\]
+where $d(S)$ does not depend on $b,c$ and $\beta(B)=|E(B)|-|V(B)|+1$. So the number of independent sets of $M$ modulo any prime $p$ not dividing $m$ detects whether the system is solvable, and for odd $m$ its parity does. Combined with the Cai--F\"urer--Immerman argument, the analysis of rank logic by Gr\"adel and Pakusa, and Lichter's separation of rank logic from polynomial time, this gives: (i) for every prime $p$ and all sufficiently large $N$ there are $N$-vertex graphs that are equivalent in counting logic with $\lceil N/210\rceil$ variables ($\lceil N/600\rceil$ if $p=3$) and have different numbers of independent sets modulo $p$; for $p=2$ one count is odd and the other even; (ii) for every prime $p$, the residue of the number of independent sets modulo $p$ is not definable in rank logic $\mathrm{FPR}$ (rank operators over every prime, finitely many in each formula), nor in solvability logic $\mathrm{FPS}$; in particular the query ``the number of independent sets is odd'' is not $\mathrm{FPR}$-definable; (iii) for every odd prime $p$, that residue is not definable in uniform rank logic either, in Lichter's formulation (the prime of each rank operator is given by a numeric term; rank operators bind element variables only), by Lichter's structures over the rings $\Z_{2^q}$ and the identity with $m=2^q$; (iv) graph-symmetric threshold circuits and symmetric linear-programming lifts deciding whether the number of independent sets is odd cannot have size $2^{o(N)}$. Whether that parity is definable in uniform rank logic is left open (it is not unless $\oplus\mathrm P\subseteq\mathrm P$): over $\Z_{2^q}$ the two counts differ by a power of $2$.
+\end{abstract}
+
+\section{Introduction}
+
+For a finite simple graph $G$ let $\IS(G)$ be the number of its independent sets, the empty set included. Counting independent sets modulo $2$ is $\oplus$P-complete (Valiant, as cited in~\cite[Sect.~5.2]{FJ15}; Faben~\cite[Thm.~3.5]{Fab08}), and modulo every integer $k\ge2$ it is complete for the corresponding modular counting class, already on bipartite graphs~\cite[Thm.~3.7]{Fab08}. So no polynomial-time algorithm is expected, and the question here is a different one: which \emph{logics} and \emph{symmetric models of computation} can compute such a residue, unconditionally.
+
+Fixed-point logic with counting ($\FPC$) is the reference logic for symmetric polynomial-time computation, and the Cai--F\"urer--Immerman (CFI) construction~\cite{CFI92} shows that it cannot decide the solvability of certain linear systems over $\Z_2$ whose constraint graph has large treewidth. Rank logic $\FPR$~\cite{DGHL09} adds operators $\mathrm{rk}_p$ for the rank of definable matrices over $\mathbb F_p$, one for each prime $p$; Gr\"adel and Pakusa~\cite{GP15} showed that for every set $\Omega$ of primes with $q\notin\Omega$, every formula with rank operators only for primes in $\Omega$ is equivalent to an $\FPC$ formula on the CFI structures over $\Z_q$ built on ordered base graphs whose connectivity grows without bound, and thereby separated $\FPR$ from polynomial time. Lichter~\cite{Lic23} separated from polynomial time also the uniform rank logic $\mathrm{IFP{+}R}$, in which the prime of a rank operator is the value of a numeric term and the matrices are indexed by tuples of elements, using CFI structures over the rings $\Z_{2^i}$ for all $i\ge1$~\cite[Thm.~68]{Lic23}.
+
+The point of this note is a counting identity that turns the solvability bit of a CFI system into the residue of a \emph{natural} count, the number of independent sets of a graph, with one rule and no gadgets.
+
+\begin{theorem}[Counting identity; Theorem~\ref{thm:identity}]\label{thm:A}
+Let $B$ be a connected graph with at least two vertices, $m\ge2$ an integer, $b\in\Z_m^{V(B)}$, $c\in\Z_m^{E(B)}$, and let $M=M_m(B;b,c)$ be the graph of Definition~\ref{def:M}. Then
+\[
+\IS(M)=\sum_{S\subsetneq V(B)}m^{d(S)}+[t=0]\cdot m^{\beta(B)},\qquad d(S)=\sum_{v\in S}(\deg v-1)-|E(B[S])|,
+\]
+where $t=\sum_e c_e-\sum_v b_v\in\Z_m$ and $\beta(B)=|E(B)|-|V(B)|+1$. In particular the values for $t=0$ and $t\neq0$ differ by exactly $m^{\beta(B)}$, so they differ modulo every prime $p$ that does not divide $m$; and for odd $m$, $\IS(M)\equiv 1+[t=0]\pmod 2$.
+\end{theorem}
+
+\begin{theorem}[Linear counting width; Theorem~\ref{thm:width}]\label{thm:B}
+For every prime $p$ and every sufficiently large $N$ there are graphs $G_N,H_N$ on $N$ vertices with $G_N\equiv_{C^k}H_N$ for $k=\lceil N/210\rceil$ if $p\neq3$ and $k=\lceil N/600\rceil$ if $p=3$, and $\IS(G_N)\not\equiv\IS(H_N)\pmod p$. For $p=2$, $\IS(G_N)$ is even and $\IS(H_N)$ is odd. Their maximum degree is at most $26$ if $p\ne 3$ and at most $84$ if $p=3$.
+\end{theorem}
+
+``Sufficiently large'' is not explicit: the graphs are built on random cubic graphs, through a theorem of Kolesnik and Wormald~\cite{KW} that holds asymptotically almost surely (Section~\ref{sec:width}). In particular, the counting width of the residue of $\IS$ modulo $p$ (Definition~\ref{def:cw}) exceeds $N/210$, respectively $N/600$, for all sufficiently large $N$.
+
+\begin{theorem}[Rank logic; Theorem~\ref{thm:rank}]\label{thm:C}
+Let $p$ be a prime. There are no sentences $\varphi_0,\dots,\varphi_{p-1}$ of $\FPR$ in the language of graphs such that, for every graph $G$ and every $r\in\{0,\dots,p-1\}$, $G\models\varphi_r$ if and only if $\IS(G)\equiv r\pmod p$. The same holds for $\FPS$. In particular the Boolean query ``$\IS(G)$ is odd'' is definable neither in $\FPR$ nor in $\FPS$.
+\end{theorem}
+
+\begin{theorem}[Uniform rank logic; Theorem~\ref{thm:rankstar}]\label{thm:Cstar}
+Let $p$ be an odd prime. There are no sentences $\varphi_0,\dots,\varphi_{p-1}$ of Lichter's uniform rank logic $\mathrm{IFP{+}R}$~\cite{Lic23} in the language of graphs such that, for every graph $G$ and every $r\in\{0,\dots,p-1\}$, $G\models\varphi_r$ if and only if $\IS(G)\equiv r\pmod p$.
+\end{theorem}
+
+\begin{corollary}[Symmetric circuits and linear programs; Corollary~\ref{cor:circuits}]\label{cor:D}
+No family of graph-symmetric Boolean threshold circuits of size $2^{o(N)}$ decides on $N$-vertex graphs whether the number of independent sets is odd, and no family of graph-symmetric linear-programming (polytope) lifts of size $2^{o(N)}$ recognises that property, in the sense of Atserias, Dawar and Ochremiak~\cite{ADO19}.
+\end{corollary}
+
+Theorems~\ref{thm:B}, \ref{thm:C} and~\ref{thm:Cstar} and Corollary~\ref{cor:D} transfer to cliques and to vertex covers, except the degree bound for cliques (Remark~\ref{rem:cliques}).
+
+\paragraph{What is not claimed.} Theorem~\ref{thm:C} is about $\FPR=\FPR_{\mathbb P}$, in which each formula uses finitely many rank operators $\mathrm{rk}_p$. Theorem~\ref{thm:Cstar} gives the same conclusion for every odd prime $p$ in the uniform rank logic in Lichter's formulation $\mathrm{IFP{+}R}$~\cite[Sect.~3]{Lic23}: the prime of each rank operator is the value of a numeric term, and rank operators bind element variables only. The uniform rank logic $\FPR^*$ as defined in~\cite[Sect.~2]{GP15}, which is strictly more expressive than $\FPR$~\cite[Thm.~2]{GP15}, takes the prime as a bounded number variable and, like $\FPR$ there, allows number variables among the matrix indices; Lichter's separation is proved for $\mathrm{IFP{+}R}$ and not for that variant, although he expects his argument to carry over~\cite[Sect.~11]{Lic23}, and Theorem~\ref{thm:Cstar} inherits this restriction. For the same reason Theorem~\ref{thm:Cstar} does not contain Theorem~\ref{thm:C} for odd $p$: the rank operators of $\FPR$ in~\cite{GP15} may bind number variables, those of $\mathrm{IFP{+}R}$ may not. For $p=2$ our method gives nothing in uniform rank logic: over $\Z_{2^q}$ the two counts of Theorem~\ref{thm:A} differ by $2^{q\beta(B)}$, which is even. Whether the parity of $\IS$ is definable in uniform rank logic is open (Question~\ref{q:parity}); since uniform rank logic is contained in polynomial time~\cite[Thm.~2]{GP15} and $\oplus\mathrm{IS}$ is $\oplus$P-complete, it is not unless $\oplus\mathrm P\subseteq\mathrm P$, and we know no unconditional proof. Nothing here separates complexity classes: the theorems are unconditional lower bounds for specific logics and symmetric models on a query that is not expected to be in polynomial time at all.
+
+\paragraph{What is ours, and related work.} To our knowledge, the identity of Theorem~\ref{thm:A} and its use in Theorems~\ref{thm:B}, \ref{thm:C} and~\ref{thm:Cstar} are new (our searches are described in the AI-use statement; for the ring case of Theorem~\ref{thm:A} and for Theorem~\ref{thm:Cstar} the search was shorter). Everything else is assembled from known parts, and the result is modest in size: the indistinguishability Lemma~\ref{lem:lift} is the CFI argument~\cite{CFI92} written for the graph $M$; Theorem~\ref{thm:C} is a short combination of Theorem~\ref{thm:A} with Lemmas~4, 7, 16 and~17 of~\cite{GP15}, the embedding of $\FPC$ into infinitary counting logic and the closure of these logics under first-order interpretations; Theorem~\ref{thm:Cstar} is a short combination of Theorem~\ref{thm:A} over the rings $\Z_{2^q}$ with Lichter's Lemmas~3 and~23 and the proof of his Theorem~67 (with Lemmas~58, 65 and~66)~\cite{Lic23}, read for one $q$ serving several sentences, and a first-order interpretation; all of its depth is Lichter's; Corollary~\ref{cor:D} combines Theorem~\ref{thm:B} with Lemmas~1 and~5 of~\cite{ADO19}; the treewidth bound Lemma~\ref{lem:twiso} is a routine combination of balanced separators with vertex expansion, fed by the expansion theorem of~\cite{KW}.
+
+The graph $M$ is the standard reduction from a constraint system to independent sets (one vertex per local assignment, edges between conflicting ones), whose independent sets of size $|V(B)|$ are exactly the solutions. Peng and Wu~\cite[Sect.~5.3]{PW26} use the same reduction in the same logical setting: they ask for an independent set of size equal to the number of equations, and read the numbers of independent sets of each size from the base-$(2^{N+1}-1)$ digits of the independent-set count of an auxiliary graph obtained from the $N$-vertex input by giving each vertex $N+1$ twins. Their Theorem~1~\cite[Thm.~1]{PW26} characterises, for each fixed template $D$, the sets of primes for which every bit of the number of homomorphisms into $D$ is definable in fixed-point logic with counting and rank; for templates that are not strongly balanced no set of primes suffices. The two-element template whose homomorphism count is $\IS$ (edge relation $\{(0,0),(0,1),(1,0)\}$, whose $0/1$ matrix has rank $2$) is not strongly balanced, so their theorem implies that the full bit graph of $\IS$, and the threshold queries $\IS\ge\tau$, are not definable in rank logic (they do not state this instance as a theorem, but the necessity part of their proof passes through exact independent-set counts~\cite[Sect.~5]{PW26}). Theorem~\ref{thm:C} for $p=2$ concerns bit~$0$ alone; it implies the bit-graph statement for this template, and with their reduction from threshold queries to bits~\cite[p.~2]{PW26} also the threshold statement; conversely~\cite[Thm.~1]{PW26} does not imply Theorem~\ref{thm:C}, since knowing that not all bits are definable says nothing about one fixed bit or one residue. What Theorem~\ref{thm:A} adds is that the independent sets of all smaller sizes contribute an amount that does not depend on the right-hand sides, so a single residue sees solvability. The preprint~\cite{PW26} is AI-assisted and we have not verified its proofs. In the logics of Goenka and Thakkar~\cite{GT26}, whose quantifier $M_p$ asks whether the number of relations satisfying a formula is nonzero modulo $p$, the query ``$\IS(G)$ is odd'' is the single sentence $M_2S\,(S\text{ is independent})$; rank logic counts and ranks only over tuples of elements. Curticapean and Neuen~\cite{CN24} prove hardness results, including lower bounds on the Weisfeiler--Leman dimension, for counting induced $k$-vertex subgraphs with a fixed property, which covers independent sets of a fixed size $k$; our statements concern the total count at linear width.
+
+\section{Preliminaries}\label{sec:prelim}
+
+Graphs are finite and simple; $V(G)$, $E(G)$ are the vertex and edge sets, $E(v)$ is the set of edges at $v$, $G[S]$ is the induced subgraph, and $G\sqcup F$ is the disjoint union. For an integer $m\ge2$, $\Z_m$ is the ring of integers modulo $m$ (a field when $m$ is prime); $[P]$ is $1$ if $P$ holds and $0$ otherwise.
+
+\paragraph{Counting logic and the bijective pebble game.} $C^k$ is first-order logic with counting quantifiers $\exists^{\ge m}x$ that uses at most $k$ variables, and $G\equiv_{C^k}H$ means that $G$ and $H$ satisfy the same $C^k$-sentences. In Hella's \emph{bijective $k$-pebble game}~\cite{Hel96} on graphs $G,H$ with $|V(G)|=|V(H)|$ there are $k$ pairs of pebbles. In each round Spoiler chooses a pair (lifting it from the board if it is placed); Duplicator chooses a bijection $h:V(G)\to V(H)$; Spoiler places the chosen pair on some $z\in V(G)$ and on $h(z)$. Duplicator loses as soon as the pebbled pairs do not form a partial isomorphism (a map preserving equality and adjacency in both directions). By Hella's theorem (in the form of Grohe and Otto~\cite[Thm.~2.2]{GO15}), $G\equiv_{C^k}H$ if and only if Duplicator has a strategy to play forever. Plainly, if Duplicator wins on $G,H$ she also wins on $G\sqcup F$, $H\sqcup F$ for every graph $F$: she extends each bijection by the identity on $F$, and pairs inside $F$ are of the form $(z,z)$ with no edges to the rest.
+
+\begin{definition}[Counting width]\label{def:cw}
+For a function $f$ on graphs, $W_f(N)$ is the least $k$ such that $f(G)=f(H)$ for all $N$-vertex graphs $G,H$ with $G\equiv_{C^k}H$.
+\end{definition}
+So two $N$-vertex graphs $G\equiv_{C^k}H$ with $f(G)\ne f(H)$ show $W_f(N)>k$, and for a Boolean query $f$ they show that no $C^k$-sentence defines $f$ on $N$-vertex graphs (compare the counting width of~\cite[p.~27, Sect.~5.1]{ADO19}).
+
+\paragraph{Treewidth and brambles.} Two vertex sets \emph{touch} if they share a vertex or an edge joins them; a \emph{bramble} is a family of pairwise touching vertex sets each inducing a connected subgraph; its \emph{order} is the least size of a vertex set meeting all its members. By the theorem of Seymour and Thomas~\cite[Thm.~7.15]{CFK15}, for every $k\ge0$ a graph has treewidth at least $k$ if and only if it has a bramble of order at least $k+1$.
+
+\section{The counting identity}\label{sec:identity}
+
+\begin{definition}\label{def:M}
+Let $B$ be a connected graph with at least two vertices, $m\ge2$ an integer, $b\in\Z_m^{V(B)}$ and $c\in\Z_m^{E(B)}$. For $v\in V(B)$ put $X_v=\{x\in\Z_m^{E(v)}:\sum_{e\in E(v)}x(e)=b_v\}$, a set of $m^{\deg v-1}$ vectors. The graph $M=M_m(B;b,c)$ has vertex set $\{(v,x):v\in V(B),\ x\in X_v\}$ and the following edges:
+\begin{enumerate}[(i)]
+\item any two distinct vertices $(v,x),(v,x')$ with the same $v$ are adjacent (each class is a clique);
+\item for every edge $e=uw\in E(B)$, $(u,x)$ and $(w,y)$ are adjacent if and only if $x(e)+y(e)\neq c_e$;
+\item there are no other edges.
+\end{enumerate}
+The \emph{twist} is $t=\sum_{e\in E(B)}c_e-\sum_{v\in V(B)}b_v\in\Z_m$, and $\beta(B)=|E(B)|-|V(B)|+1$.
+\end{definition}
+
+In Sections~\ref{sec:lift}--\ref{sec:width} and in the first part of Section~\ref{sec:rank}, $m=q$ is a prime; in the second part of Section~\ref{sec:rank}, $m=2^q$, where $q\ge1$ is Lichter's exponent and need not be prime. $M$ has $\sum_v m^{\deg v-1}$ vertices; for cubic $B$ on $n$ vertices it has $m^2n$ vertices and maximum degree $(m^2-1)+3(m^2-m)$, which is $26$ for $m=3$ and $84$ for $m=5$. The graph encodes the linear system $L(B;b,c)$ over $\Z_m$ in the variables $x_v(e)$ ($v\in V(B)$, $e\in E(v)$):
+\[
+(\mathrm{V}_v)\ \ \sum_{e\in E(v)}x_v(e)=b_v\quad(v\in V(B)),\qquad (\mathrm{E}_e)\ \ x_u(e)+x_w(e)=c_e\quad(e=uw\in E(B)).
+\]
+For $S\subseteq V(B)$ let $L_S$ be the subsystem consisting of the variables $x_v(e)$ with $v\in S$, the equations $(\mathrm V_v)$ with $v\in S$, and the equations $(\mathrm E_e)$ with $e\in E(B[S])$.
+
+\begin{lemma}\label{lem:rank}
+Let $m\ge2$.
+\begin{enumerate}[(a)]
+\item If $S\subsetneq V(B)$, then for all $b,c$ the system $L_S$ has exactly $m^{d(S)}$ solutions over $\Z_m$, where $d(S)=\sum_{v\in S}(\deg v-1)-|E(B[S])|$.
+\item $L_{V(B)}=L(B;b,c)$ has exactly $m^{\beta(B)}$ solutions over $\Z_m$ if $t=0$ in $\Z_m$, and none if $t\neq0$ in $\Z_m$ (whether or not $t$ is a zero divisor).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We use one fact. \emph{For a connected graph $K$ with a fixed orientation of its edges, let $N_K:\Z_m^{E(K)}\to\Z_m^{V(K)}$ be the oriented incidence map, $(N_Kz)_v=\sum_{e\text{ with tail }v}z_e-\sum_{e\text{ with head }v}z_e$. Its image is the set of vectors with coordinate sum $0$.} Every column of $N_K$ sums to $0$, so the image lies in that set. Conversely, let $\sum_v w_v=0$ and induct on $|V(K)|$ (for one vertex, $w=0$): take a spanning tree, a leaf $v$ of it with tree edge $e$, and put $z_e=\pm w_v$ (sign by the orientation of $e$) so that $(N_Kz)_v=w_v$; the vector $w$ minus the column of $e$ times $z_e$ vanishes at $v$ and sums to $0$ on $K-v$, which is connected, and the induction hypothesis on $K-v$ (with $z=0$ on the other edges at $v$) finishes.
+
+Fix an orientation of $B$. For $e=uw\in E(B[S])$ oriented from $u$ to $w$, the equation $(\mathrm E_e)$ determines $x_w(e)=c_e-x_u(e)$; eliminating these variables is a bijection between the solutions of $L_S$ and those of the reduced system in the variables $z_e=x_u(e)$ ($e\in E(B[S])$) and $y_v(e)=x_v(e)$ ($v\in S$, $e\in E(v)\setminus E(B[S])$), whose equations are, for $v\in S$,
+\[
+(N_{B[S]}z)_v+\sum_{e\in E(v)\setminus E(B[S])}y_v(e)=b'_v,\qquad b'_v=b_v-\sum_{e\in E(B[S])\text{ with head }v}c_e .
+\]
+The reduced system has $a=\sum_{v\in S}\deg v-|E(B[S])|$ variables and $|S|$ equations; let $\Phi:\Z_m^{a}\to\Z_m^{S}$ be its left-hand side, a homomorphism of finite abelian groups.
+
+(a) Let $S\ne V(B)$. Because $B$ is connected, every component $K$ of $B[S]$ contains a vertex $r_K$ with an edge $e_K$ leaving $S$. Given $w\in\Z_m^S$, put $y_{r_K}(e_K)=\sum_{v\in K}w_v$ for each $K$ and all other $y$ equal to $0$; the remaining target has coordinate sum $0$ on each $K$, so it is in the image of $N_{B[S]}$, the direct sum of the maps $N_K$ over the components $K$, by the fact applied to each $K$. Hence $\Phi$ is onto, every fibre is a coset of its kernel, and each has $m^{a-|S|}=m^{d(S)}$ elements. (For $S=\emptyset$: one solution, $d(\emptyset)=0$.)
+
+(b) Let $S=V(B)$; there are no variables $y$, $a=|E(B)|$ and $\Phi=N_B$. Summing the equations gives $0=\sum_vb'_v=\sum_vb_v-\sum_ec_e=-t$, since every edge has one head; so there is no solution if $t\ne0$. If $t=0$, the target $b'$ has coordinate sum $0$ and lies in the image, which by the fact has $m^{|V(B)|-1}$ elements; so the kernel, and every fibre, has $m^{|E(B)|-|V(B)|+1}=m^{\beta(B)}$ elements.
+\end{proof}
+
+\begin{theorem}\label{thm:identity}
+For every connected $B$ with at least two vertices, every integer $m\ge2$ and all $b,c$,
+\[
+\IS\big(M_m(B;b,c)\big)=\sum_{S\subsetneq V(B)}m^{d(S)}+[t=0]\cdot m^{\beta(B)}.
+\]
+Consequently: (a) $\IS(M)$ depends on $(b,c)$ only through $[t=0]$, and the two possible values differ by $m^{\beta(B)}$; (b) for every prime $p$ that does not divide $m$ they are different modulo $p$; (c) if $m$ is odd, $\IS(M)\equiv1+[t=0]\pmod 2$.
+\end{theorem}
+
+\begin{proof}
+An independent set $I$ of $M$ contains at most one vertex of each clique $\{v\}\times X_v$. Let $S$ be the set of $v$ with $I\cap(\{v\}\times X_v)\neq\emptyset$ and let $x_v$ be the chosen vector for $v\in S$. By rule (ii), $I$ is independent if and only if $x_u(e)+x_w(e)=c_e$ for every $e=uw\in E(B[S])$; and $x_v\in X_v$ says $(\mathrm V_v)$. So the independent sets with vertex set $S$ correspond bijectively to the solutions of $L_S$ (for $S=\emptyset$ the empty set and the empty solution). Lemma~\ref{lem:rank} gives the formula. (a) and (b) follow because $m^{\beta(B)}$ is a unit modulo every prime $p$ that does not divide $m$. For (c), each of the $2^{|V(B)|}-1$ terms $m^{d(S)}$ is odd, and $2^{|V(B)|}-1$ is odd.
+\end{proof}
+
+If $m$ is even and $\beta(B)\ge1$, (c) has no analogue: $m^{\beta(B)}$ is even, and so the two values have the same parity.
+
+\begin{remark}\label{rem:table}
+Theorem~\ref{thm:identity} was compared with a generic independent-set counter that does not use the structure of $M$, on the base graphs $C_3,C_4$, the theta graph ($K_4$ minus an edge), $K_4$ and $K_{3,3}$ for $q=3$ and $C_3,C_4$ and the theta graph for $q=5$, each with $b=c=0$, with a twist on one edge, with a twist on one vertex, and with a twist on one vertex and one edge ($t=0$): all $32$ counts agree with the formula. The pairs $(t=0,\ t\neq0)$ are: for $q=3$, $C_3$: $22,19$; $C_4$: $58,55$; theta: $142,133$; $K_4$: $334,307$; $K_{3,3}$: $6454,6373$; for $q=5$, $C_3$: $36,31$; $C_4$: $116,111$; theta: $436,411$. Over rings that are not fields, the same counter was compared with the formula on $50$ instances ($m=4$ on the path $P_3$, $C_3$, $C_4$ and the theta graph; $m=8$ on $P_3$, $C_3$, $C_4$; $m=6$ on $C_3$, $C_4$; $m=9$ on $C_3$; five right-hand sides each, including twists that are zero divisors, such as $t=2$ in $\Z_4$ and $t\in\{4,6\}$ in $\Z_8$): all agree; for example $57$ and $49$ for $m=8$ and $C_3$, and $265$ and $249$ for $m=4$ and the theta graph. A second program, written without seeing the first, checked $168$ further instances with $m\in\{2,3,4,6,8\}$ (fields and non-fields). These computations illustrate the theorem and are not used in any proof.
+\end{remark}
+
+\section{Indistinguishability}\label{sec:lift}
+
+Fix a connected graph $B$ with at least two vertices, a prime $q$ and $b\in\Z_q^{V(B)}$, and write $M(c)=M_q(B;b,c)$; all $M(c)$ have the same vertex set. Let $\Gamma_v=\{\gamma\in\Z_q^{E(v)}:\sum\gamma=0\}$. For $\delta=(\delta_v)_v$ with $\delta_v\in\Gamma_v$ define $\partial\delta\in\Z_q^{E(B)}$ by $(\partial\delta)_e=\delta_u(e)+\delta_w(e)$ for $e=uw$, and the bijection $f_\delta(v,x)=(v,x+\delta_v)$ of $V(M)$; it maps each class $\{v\}\times X_v$ onto itself because $\delta_v$ sums to $0$.
+
+\begin{lemma}\label{lem:equiv}
+(a) $f_\delta$ is an isomorphism from $M(c)$ onto $M(c+\partial\delta)$. (b) If $c$ and $c'$ differ only on a set $F$ of edges, then $M(c)$ and $M(c')$ differ only in pairs $\{(u,x),(w,y)\}$ with $uw\in F$.
+\end{lemma}
+
+\begin{proof}
+(a) Rule (i) is preserved. For $e=uw$, $(x+\delta_u)(e)+(y+\delta_w)(e)=x(e)+y(e)+(\partial\delta)_e$, which differs from $c_e+(\partial\delta)_e$ if and only if $x(e)+y(e)\neq c_e$. (b) is immediate from rule (ii).
+\end{proof}
+
+\begin{lemma}\label{lem:lift}
+If $\tw(B)\ge k\ge1$, then $M_q(B;b,c)\equiv_{C^k}M_q(B;b,c')$ for all $b\in\Z_q^{V(B)}$ and $c,c'\in\Z_q^{E(B)}$.
+\end{lemma}
+
+\begin{proof}
+This is the argument of Cai, F\"urer and Immerman~\cite{CFI92}. Put $\sigma=c'-c$. Call $\delta$ \emph{good for $r\in V(B)$} if $\sigma-\partial\delta$ vanishes on every edge not incident with $r$.
+
+\emph{Claim 1. If $\delta$ is good for $r$, then $f_\delta$ restricted to $V(M)\setminus(\{r\}\times X_r)$ is a partial isomorphism from $M(c)$ to $M(c')$.} By Lemma~\ref{lem:equiv}(a), $f_\delta$ is an isomorphism $M(c)\to M(c+\partial\delta)$. The labellings $c+\partial\delta$ and $c'$ differ only where $\sigma-\partial\delta\ne0$, that is, on edges at $r$, so by Lemma~\ref{lem:equiv}(b) the graphs $M(c+\partial\delta)$ and $M(c')$ agree on all pairs of vertices outside $\{r\}\times X_r$, and $f_\delta$ maps vertices outside $\{r\}\times X_r$ to vertices outside it.
+
+\emph{Claim 2. If $\delta$ is good for $r$ and $rr'\in E(B)$, then some $\delta'$ that differs from $\delta$ only at $r$ is good for $r'$.} Let $\varepsilon=\sigma-\partial\delta$, supported on $E(r)$. Define $\gamma\in\Z_q^{E(r)}$ by $\gamma(e)=\varepsilon(e)$ for $e\in E(r)\setminus\{rr'\}$ and $\gamma(rr')=-\sum_{e\in E(r)\setminus\{rr'\}}\varepsilon(e)$. Then $\gamma\in\Gamma_r$, and $\delta'=\delta+\gamma$ (at $r$ only) gives $\sigma-\partial\delta'=\varepsilon-\gamma$ on $E(r)$ and $0$ elsewhere, which is supported on $\{rr'\}$, an edge at $r'$.
+
+\emph{Claim 3. Some $\delta$ is good for some vertex.} Fix $r_0$ and a spanning tree of $B$ rooted at $r_0$. Start with $\delta=0$ and treat the vertices $v\neq r_0$ in order of non-increasing depth. With $\varepsilon=\sigma-\partial\delta$ and $e_v$ the tree edge from $v$ to its parent, add to $\delta_v$ the vector $\gamma\in\Gamma_v$ with $\gamma(e)=\varepsilon(e)$ for $e\in E(v)\setminus\{e_v\}$ and $\gamma(e_v)=-\sum_{e\ne e_v}\varepsilon(e)$. This makes $\varepsilon$ vanish on $E(v)\setminus\{e_v\}$ and changes $\varepsilon$ only on $E(v)$. An edge $vw$ with $v,w\neq r_0$ is made zero when the later of its two ends is treated: it is not the parent edge of that end, since the parent is shallower and so is treated later. Afterwards it is not touched again, because $\varepsilon$ changes only on the edges at the vertex being treated, each vertex is treated once, and both $v$ and $w$ have already been treated. At the end $\varepsilon$ is supported on $E(r_0)$, so $\delta$ is good for $r_0$.
+
+\emph{Duplicator's strategy.} Let $\mathcal B$ be a bramble of $B$ of order at least $k+1$. Duplicator keeps the invariant: \emph{there are $Y\in\mathcal B$, $r\in Y$ and $\delta$ good for $r$ such that every pebbled pair is $(z,f_\delta(z))$ and no pebbled vertex lies in a class $\{v\}\times X_v$ with $v\in Y$.} At the start, take any $Y\in\mathcal B$ and $r\in Y$; by Claim~3 and Claim~2 applied along a path from $r_0$ to $r$, some $\delta$ is good for $r$. In a round, Spoiler first chooses a pair to move; after it is lifted, the set $X_0$ of base vertices whose classes carry pebbles has $|X_0|\le k-1$, and the invariant still holds. For each $x\in V(B)$ the set $X_0\cup\{x\}$ has at most $k$ vertices, so it misses some $Y_x\in\mathcal B$. The sets $Y$ and $Y_x$ are connected, touch, and avoid $X_0$, so $B[Y\cup Y_x]$ contains a path from $r$ to some $r_x\in Y_x$ that avoids $X_0$. Applying Claim~2 along it yields $\delta^x$, good for $r_x$, that differs from $\delta$ only at vertices of the path, none in $X_0$. Duplicator plays the bijection $h$ with $h=f_{\delta^x}$ on each class $\{x\}\times X_x$. If Spoiler pebbles $z\in\{x\}\times X_x$, all pebbled pairs are now of the form $(z',f_{\delta^x}(z'))$ (on the classes of $X_0$ the maps $f_\delta$ and $f_{\delta^x}$ agree), they lie in classes of $X_0\cup\{x\}$, and $r_x\notin X_0\cup\{x\}$; by Claim~1 they form a partial isomorphism, and the invariant holds with $Y_x,r_x,\delta^x$. By Hella's theorem, $M(c)\equiv_{C^k}M(c')$.
+\end{proof}
+
+\section{Linear counting width}\label{sec:width}
+
+For a graph $G$ on $n$ vertices let $i_V(G)=\min\{|\partial U|/|U|:\emptyset\ne U\subseteq V(G),\ |U|\le n/2\}$, where $\partial U$ is the set of vertices outside $U$ with a neighbour in $U$.
+
+\begin{lemma}\label{lem:twiso}
+If $i_V(G)\ge\iota$ with $0<\iota<1$, then $\tw(G)\ge\iota n/(3+\iota)-1$.
+\end{lemma}
+
+\begin{proof}
+By the balanced-separator lemma~\cite[Lemma~7.19]{CFK15} (weight $1$ on every vertex) there is a set $S$ of at most $\tw(G)+1$ vertices such that every component of $G-S$ has at most $n/2$ vertices. Put $s=|S|$ and $m=n-s$. If $s\ge n/4$ then $\tw(G)+1\ge n/4>\iota n/(3+\iota)$ and we are done, so let $s<n/4$. We find a union $U$ of components of $G-S$ with $m/3\le|U|\le m/2$. If the largest component $C_1$ has $|C_1|\ge m/3$, then $m-|C_1|\ge m-n/2=n/2-s\ge m/3$ (the last step is equivalent to $s\le n/4$); take $U$ to be the smaller of $C_1$ and $V(G)\setminus(S\cup C_1)$, which is a union of components. Otherwise add components, largest first, until the union $X$ has $|X|\ge m/3$; then $|X|<2m/3$, since before the last step $|X|<m/3$ and the last component has fewer than $m/3$ vertices; take $U$ to be the smaller of $X$ and $V(G)\setminus(S\cup X)$. In both cases $m/3\le|U|\le m/2\le n/2$ and $\partial U\subseteq S$, so $\iota m/3\le\iota|U|\le s$, that is $s\ge\iota n/(3+\iota)$, and $\tw(G)\ge s-1$.
+\end{proof}
+
+Let $G_{n,3}$ be a uniformly random simple cubic graph on $n$ vertices ($n$ even). Kolesnik and Wormald~\cite[Thm.~1 and Table~2]{KW} prove that for every $\iota<A_3=2s_3$ the probability that $i_V(G_{n,3})\ge\iota$ tends to $1$ as $n\to\infty$ over even $n$ (asymptotically almost surely), where $s_3=0.0721042\ldots$ is the smallest positive root of $7^s=2^{1/2+s}(1-2s)^{1/2-s}s^s$ (the case $d=3$ of their equation $(2^d-1)^s=2^{d/2+s-1}(1-2s)^{1/2-s}s^s$); their Table~2 prints $A_3\approx0.14420$. We use $\iota=0.1442$. A graph with $i_V>0$ is connected (a component with at most $n/2$ vertices would have empty boundary). With Lemma~\ref{lem:twiso}:
+
+\begin{corollary}\label{cor:expander}
+For every sufficiently large even $n$ there is a connected cubic graph $B_n$ on $n$ vertices with $\tw(B_n)\ge\kappa n-1$, where $\kappa=0.1442/3.1442>0.04586$.
+\end{corollary}
+
+\begin{theorem}\label{thm:width}
+Let $p$ be a prime, and put $q=3$, $D=210$ if $p\neq3$ and $q=5$, $D=600$ if $p=3$. For every sufficiently large $N$ there are $N$-vertex graphs $G_N\equiv_{C^k}H_N$ with $k=\lceil N/D\rceil$, maximum degree at most $q^2-1+3(q^2-q)$, and $\IS(G_N)-\IS(H_N)=u\,q^{\beta}$ for a positive integer $\beta$ and a positive integer $u$ prime to $p$; so $\IS(G_N)\not\equiv\IS(H_N)\pmod p$, and for $p=2$, $\IS(G_N)$ is even and $\IS(H_N)$ is odd. Hence the counting width of $G\mapsto\IS(G)\bmod p$ exceeds $N/D$ for all sufficiently large $N$.
+\end{theorem}
+
+\begin{proof}
+Choose $n$ even and a padding graph $F$ on $r=N-q^2n$ vertices as follows. If $p$ is odd, let $n$ be the largest even integer with $q^2n\le N$, so $0\le r<2q^2$, and let $F$ be $r$ isolated vertices: $\IS(F)=2^r$, prime to $p$. If $p=2$ (so $q=3$), let $n$ be the largest even integer with $9n\le N-2$, so $2\le r\le19$, and let $F$ be a disjoint union of copies of $K_2$ and at most one path $P_3$ on $r$ vertices (write $r=2a+3\epsilon$ with $\epsilon\in\{0,1\}$): $\IS(F)=3^a5^\epsilon$ is odd. In all cases $n\ge(N-19)/9$ if $q=3$ and $n\ge(N-49)/25$ if $q=5$.
+
+Let $B=B_n$ be the graph of Corollary~\ref{cor:expander}, let $c^1\in\Z_q^{E(B)}$ be $1$ on one edge and $0$ elsewhere, and put $G_N=M_q(B;0,0)\sqcup F$ and $H_N=M_q(B;0,c^1)\sqcup F$. The twists are $0$ and $1$. Since $\IS$ is multiplicative over disjoint unions, Theorem~\ref{thm:identity}(a) gives $\IS(G_N)-\IS(H_N)=\IS(F)\,q^{\beta(B)}$ with $u=\IS(F)$ prime to $p$ and $\beta(B)=n/2+1$; as $p\neq q$, the difference is not divisible by $p$. For $p=2$, Theorem~\ref{thm:identity}(c) gives that $\IS(M_q(B;0,0))$ is even and $\IS(M_q(B;0,c^1))$ is odd, and $\IS(F)$ is odd. By Lemma~\ref{lem:lift} and the remark on disjoint unions in Section~\ref{sec:prelim}, $G_N\equiv_{C^{\tw(B)}}H_N$. Finally $\tw(B)\ge\kappa n-1\ge\kappa(N-19)/9-1\ge N/210$ for $q=3$ once $N\ge3285$, and $\tw(B)\ge\kappa(N-49)/25-1\ge N/600$ for $q=5$ once $N\ge6495$ (computed with $\kappa=0.1442/3.1442$ exactly; the two inequalities first hold at $N=3284.9\ldots$ and $N=6494.3\ldots$); as $\tw(B)$ is an integer, $\tw(B)\ge\lceil N/D\rceil$, and $C^{\tw(B)}$-equivalence implies $C^k$-equivalence for $k\le\tw(B)$. The degree bound is the one computed after Definition~\ref{def:M}; the padding has degree at most $2$. ``Sufficiently large'' means: large enough for these thresholds and for Corollary~\ref{cor:expander} to apply at $n$.
+\end{proof}
+
+\begin{corollary}\label{cor:circuits}
+No family of graph-symmetric Boolean threshold circuits $(C_N)$ of size $s(N)=2^{o(N)}$ decides on $N$-vertex graphs whether $\IS(G)$ is odd, and no family of graph-symmetric polytope lifts of size $2^{o(N)}$ recognises that class, in the sense of~\cite{ADO19}.
+\end{corollary}
+
+\begin{proof}
+By~\cite[Lemma~1]{ADO19}, a family of graph-symmetric threshold circuits of size $s(N)$ yields graph-symmetric LP lifts of size $s(N)^{O(1)}$, which is again $2^{o(N)}$. By~\cite[Lemma~5]{ADO19}, a family of graph-symmetric polytope lifts of size $s'(N)$ yields $C^{k(N)}$-sentences defining the class on $N$-vertex graphs with $k(N)=O(\log s'(N)/(\log N-\log\log s'(N)))$. If $\log s'(N)\le g(N)$ with $g(N)=o(N)$ (we may assume $\log N\le g(N)$, enlarging $g$), then, since $x\mapsto x/(\log N-\log x)$ is increasing for $0<x<N$, $k(N)=O\big(g(N)/\log(N/g(N))\big)=o(N)$. So $k(N)<N/210$ for all large $N$, and the $C^{k(N)}$-sentence cannot separate $G_N\equiv_{C^{\lceil N/210\rceil}}H_N$ of Theorem~\ref{thm:width} with $p=2$, although exactly one of them has an odd number of independent sets.
+\end{proof}
+
+\begin{remark}\label{rem:cliques}
+Complementation preserves $C^k$-equivalence (and graph symmetry of circuits), the cliques of $G$ are the independent sets of its complement, and the vertex covers of $G$ are the complements of its independent sets. Complementation is a first-order interpretation that keeps the universe, so the logics of Section~\ref{sec:rank} are closed under it. So Theorems~\ref{thm:width}, \ref{thm:rank} and~\ref{thm:rankstar} and Corollary~\ref{cor:circuits} hold for the number of cliques (with the complements of $G_N,H_N$, whose minimum degree is at least $N-27$, respectively $N-85$, so the degree bound does not transfer) and, with the degree bound, for the number of vertex covers (with $G_N,H_N$ themselves). Theorem~\ref{thm:identity} itself is about $M$ and is not transferred.
+\end{remark}
+
+\section{Rank logic}\label{sec:rank}
+
+We use the logics as defined by Gr\"adel and Pakusa~\cite{GP15}: $\FPC$ is inflationary fixed-point logic with counting over two-sorted structures (the structure and a number sort, the quantifiers and fixed points over which are bounded by closed numeric terms whose values are polynomial in $|A|$~\cite[Sect.~2]{GP15}); for a set $\Omega$ of primes, $\FPR_\Omega$ extends $\FPC$ by rank operators $\mathrm{rk}_p$ for $p\in\Omega$, whose value is the rank over $\mathbb F_p$ of a definable matrix, and $\FPS_\Omega$ by solvability quantifiers $\mathrm{slv}_p$, $p\in\Omega$; $\FPR=\FPR_{\mathbb P}$ and $\FPS=\FPS_{\mathbb P}$ over the set $\mathbb P$ of all primes~\cite[Sect.~2]{GP15}. A single formula mentions only finitely many primes. $\FPR$ is the rank logic of Dawar, Grohe, Holm and Laubner~\cite{DGHL09}.
+
+\paragraph{CFI structures~\cite[Sect.~3]{GP15}.} Let $\mathcal G=(V,\le,E)$ be a connected ordered graph, $q$ a prime and $\vec d\in\Z_q^V$. The structure $\CFI_q(\mathcal G,\vec d)$ in the vocabulary $\{\preceq,C,I,R\}$ has, for each directed edge $e=(v,w)$ (both directions of each undirected edge), an \emph{edge class} $\hat e=\{e_0,\dots,e_{q-1}\}$ carrying the directed $q$-cycle $C=\{(e_i,e_{i+1})\}$; the relation $I$ pairs $e_x$ with $f_y$ for $f=(w,v)$ exactly when $x+y=0$; for each vertex $v$ there is an \emph{equation class} $\hat v^{\vec d(v)}$ of all $\rho:E(v)\to\Z_q$ with $\sum\rho=\vec d(v)$, where $E(v)$ is the set of directed edges starting at $v$; $R$ joins $\rho$ to $e_{\rho(e)}$ for every $e\in E(v)$; and the preorder $\preceq$ orders the edge classes by the order of $E$, then the equation classes by the order of $V$. Let $\mathcal K_q$ be the class of the structures $\CFI_q(\mathcal G,\vec d)$, where $\mathcal G$ ranges over the ordered complete graphs $K_n$ ($n\ge2$; connectivity $n-1$) and $\vec d$ over $\Z_q^V$. We use from~\cite{GP15}:
+\begin{enumerate}[(GP1)]
+\item \cite[Lemmas~4, 7 and~16]{GP15}: if $q\notin\Omega$, every $\FPR_\Omega$-formula is equivalent on $\mathcal K_q$ to an $\FPC$-formula; likewise every $\FPS_\Omega$-formula. (Lemma~16 states the properties (I) and (II) for the class of CFI structures over any class of connected ordered graphs whose connectivity tends to infinity, so for our $\mathcal K_q$; Lemma~4 gives $\FPS_\Omega=\FPC$ for $q\notin\Omega$ and Lemma~7 gives $\FPR_\Omega=\FPS_\Omega$ on such classes.)
+\item every $\FPC$-formula is equivalent, on all finite structures, to a formula of the infinitary counting logic $C^k_{\infty\omega}$ for some $k$ (the embedding of $\FPC$ into $C^\omega_{\infty\omega}$, used in the proof of~\cite[Lemma~8]{GP15});
+\item \cite[Lemma~17]{GP15}: if $k\ge1$ and the connectivity of $\mathcal G$ exceeds $k$, then $\CFI_q(\mathcal G,\vec d)\equiv_{C^k_{\infty\omega}}\CFI_q(\mathcal G,\vec d^*)$ for all $\vec d,\vec d^*$.
+\end{enumerate}
+
+\paragraph{The interpretation.} The graph $\mathcal M(A)$ for $A=\CFI_q(\mathcal G,\vec d)$ has as vertices the equation nodes, defined by $\neg\exists y\,C(x,y)$ (edge nodes lie on $C$-cycles, equation nodes have no $C$-successor), and two distinct equation nodes $x,y$ are adjacent if and only if either $x\preceq y\wedge y\preceq x$ (same equation class), or there are $a,b$ with $R(x,a)$, $R(y,b)$, $a$ and $b$ in related edge classes (some $a'\preceq$-equivalent to $a$ and $b'$ $\preceq$-equivalent to $b$ satisfy $I(a',b')$), and $\neg I(a,b)$. For $\rho\in\hat v$ and $\rho'\in\hat w$ the only $R$-neighbours of $\rho$ and $\rho'$ in related classes are $e_{\rho(e)}$ and $f_{\rho'(f)}$ with $e=(v,w)$, $f=(w,v)$, and they exist only when $vw\in E$; they are not $I$-paired exactly when $\rho(e)+\rho'(f)\neq0$. Identifying $\rho\in\hat v$ with the vector $x\in\Z_q^{E(v)}$, $x(\{v,w\})=\rho((v,w))$, this is $M_q(\mathcal G;\vec d,0)$ of Definition~\ref{def:M}, with twist $t=-\sum_v\vec d(v)$. So $\mathcal M$ is a one-dimensional first-order interpretation without quotient. Every logic $\FPR_\Omega$ and $\FPS_\Omega$ is closed under such interpretations: replace each atom by its defining formula, relativise the element quantifiers, counting terms and the index ranges of rank operators and solvability quantifiers to the domain formula (rows and columns outside the domain are set to $0$, which does not change ranks or solvability), so that the closed numeric terms bounding number variables are evaluated in the interpreted structure. No new prime is introduced.
+
+\begin{theorem}\label{thm:rank}
+Let $p$ be a prime. There are no $\FPR$-sentences $\varphi_0,\dots,\varphi_{p-1}$ over graphs such that, for every graph $G$ and every $r\in\{0,\dots,p-1\}$, $G\models\varphi_r$ if and only if $\IS(G)\equiv r\pmod p$. The same holds for $\FPS$. In particular, ``$\IS(G)$ is odd'' is not definable in $\FPR$ or in $\FPS$. Equivalently, there is no numeric $\FPR$-term whose value on every graph $G$ with at least $p$ vertices is the residue of $\IS(G)$ modulo $p$.
+\end{theorem}
+
+\begin{proof}
+Suppose such sentences exist. Together they mention a finite set $\Omega$ of primes. Choose a prime $q\notin\Omega\cup\{p\}$. Pull each $\varphi_r$ back through $\mathcal M$: the result $\varphi_r^{\mathcal M}$ is an $\FPR_\Omega$-sentence with $A\models\varphi_r^{\mathcal M}$ if and only if $\IS(\mathcal M(A))\equiv r\pmod p$. By (GP1) and (GP2) there is $k$ such that each $\varphi_r^{\mathcal M}$ is equivalent on $\mathcal K_q$ to a $C^k_{\infty\omega}$-sentence. Take $\mathcal G=K_n$ with $n-1>k$, $\vec d=0$ and $\vec d^*$ with $\sum\vec d^*=1$, and $A=\CFI_q(\mathcal G,\vec d)$, $A^*=\CFI_q(\mathcal G,\vec d^*)$. By (GP3), $A$ and $A^*$ satisfy the same sentences $\varphi_r^{\mathcal M}$. But $\mathcal M(A)=M_q(K_n;\vec d,0)$ and $\mathcal M(A^*)=M_q(K_n;\vec d^*,0)$ have twists $0$ and $-1$, so by Theorem~\ref{thm:identity}(b) their numbers of independent sets have different residues $r_0\ne r_1$ modulo $p$; then $A\models\varphi_{r_0}^{\mathcal M}$ and $A^*\not\models\varphi_{r_0}^{\mathcal M}$, a contradiction. For $\FPS$ the same argument uses the $\FPS_\Omega$ part of (GP1). For $p=2$, a sentence defining ``odd'' and its negation would form such a pair. A numeric term $\theta$ with the stated property would give the sentences $\theta=r$ on graphs with at least $p$ vertices (the number $r$ is definable there), and the finitely many graphs with fewer than $p$ vertices can be handled by a first-order sentence listing their isomorphism types; conversely, the sentences give the term by a definition by cases.
+\end{proof}
+
+\begin{remark}
+The proof of Theorem~\ref{thm:rank} does not use Lemma~\ref{lem:lift} or random graphs: Gr\"adel and Pakusa's Lemma~17 already supplies the indistinguishability, on the dense base graphs $K_n$. Lemma~\ref{lem:lift} is needed only for the bounded-degree, linear-width statement of Theorem~\ref{thm:width}.
+\end{remark}
+
+\paragraph{Uniform rank logic.} We use Lichter's definitions~\cite{Lic23}; lemma and theorem numbers refer to the arXiv version cited. His rank logic $\mathrm{IFP{+}R}$~\cite[Sect.~3]{Lic23} extends $\FPC$ (written $\mathrm{IFP{+}C}$ there) by the uniform rank operator: for a numeric term $s(\bar x,\bar y)$ with tuples $\bar x,\bar y$ of $k$ element variables each and a closed numeric term $t$, the numeric term $\mathrm{rk}(\bar x,\bar y).(s,t)$ has as value in $A$ the rank over $\mathbb F_p$ of the $A^k\times A^k$ matrix $\big(s^A(\bar u,\bar v)\bmod p\big)_{\bar u,\bar v}$ if $p:=t^A$ is a prime, and $0$ otherwise. For a set $\Omega$ of primes, $\mathrm{IFP{+}R}_\Omega$ has instead an operator $\mathrm{rk}_p$ for each $p\in\Omega$. A \emph{base graph} is a connected simple graph $G=(V,E,\le)$ with a total order $\le$ on $V$. For $q\ge1$ and $g:E\to\Z_{2^q}$, Lichter's structure $\CFI_{2^q}(G,g)$~\cite[Sect.~5]{Lic23} has the universe $A=\bigsqcup_{x\in V}A_x$, $A_x=\{\bar a\in\Z_{2^q}^{N_G(x)}:\sum\bar a=0\}$; a preorder $\preceq$ with $\bar a\preceq\bar b$ if and only if $x\le y$, for $\bar a\in A_x$, $\bar b\in A_y$; two relations $R_I,R_C$ of arity $4$ that describe each gadget $A_x$; and relations $R_{E,c}$ for $c\in\Z_{2^q}$, of which we use only
+\[
+R_{E,0}=\big\{\{\bar a,\bar b\}:\ \bar a\in A_x,\ \bar b\in A_y,\ xy\in E,\ \bar a(y)+\bar b(x)=g(xy)\big\}.
+\]
+This vocabulary depends on $q$. Lichter notes~\cite[Sect.~5, `Other CFI constructions']{Lic23} that $R_{E,0}$ alone gives a structure with the same automorphism group, the other $R_{E,c}$ being definable from it in $3$-variable counting logic; our formulas use only the symbols of $\tau_0=\{\preceq,R_I,R_C,R_{E,0}\}$, which occur in every structure $\CFI_{2^q}(G,g)$; we evaluate them on Lichter's structures and apply his Lemma~23 and Theorem~67 as stated. Where a formula in some vocabulary $\sigma$ is compared on two structures, we use that a winning strategy for Duplicator on the structures is one on their $\sigma$-reducts. For a class $\mathcal K$ of base graphs, $\CFI_{2^\omega}(\mathcal K)$ is the class of all $\CFI_{2^q}(G,f)$ with $q\in\mathbb N$, $G\in\mathcal K$ and $f:E\to\Z_{2^q}$~\cite[Def.~22]{Lic23}. We use:
+\begin{enumerate}[(L1)]
+\item \cite[Lemma~23]{Lic23}: for every class $\mathcal K$ of base graphs and every $\mathrm{IFP{+}R}$-formula $\Phi$ there is an $\mathrm{IFP{+}R}_{\{2\}}$-formula equivalent to $\Phi$ on $\CFI_{2^\omega}(\mathcal K)$;
+\item \cite[Sect.~4, Lemma~3 and the remark after it]{Lic23}, which Lichter attributes to Dawar and Holm: for every $\mathrm{IFP{+}R}_{\{2\}}$-sentence $\Psi$ there are $k,h\in\mathbb N$ with $2k\le h$ such that $\Psi$ does not distinguish any two structures on which Duplicator has a winning strategy in the invertible-map game with parameters $(h,k,\{2\})$ ($h$ pebble pairs, matrices of arity $k$), written $A\equiv_M^{h,k,\{2\}}A'$ (the contrapositive of the remark after Lemma~3, applied with $\mathcal K$ the class of all finite structures of the vocabulary of $\Psi$ and $P$ the class of models of $\Psi$);
+\item \cite[Theorem~67 and its proof, with Lemmas~58, 65 and~66]{Lic23}: there is a class $\mathcal K'$ of base graphs (regular graphs of large degree, girth and connectivity, Lemma~65, each with some total order) such that for all $k,h'\in\mathbb N$ there are $G\in\mathcal K'$ and $q$ with $\CFI_{2^q}(G,f)\equiv_M^{2k+h',k,\{2\}}\CFI_{2^q}(G,g)$ for all $f,g:E\to\Z_{2^q}$ with $\sum g=\sum f+2^{q-1}$. The proof uses of $G$ only that it is regular of degree at least $d(k,h')$, has girth at least $2(2r(k+1)+2)+1$ and is $(2k+h'+1)$-connected, and of $q$ only the hypotheses of Lemma~58: $q\ge q(k)=1+\theta(k)$, and a twist of the form $a\cdot2^{\theta(k)}$, here $2^{q-1}$.
+\end{enumerate}
+
+\paragraph{The interpretation.} On $\tau_0$-structures let $\mathrm{same}(x,y)$ be $x\preceq y\wedge y\preceq x$, let $\mathrm{adj}(x,y)$ be $\exists x'\exists y'\,(\mathrm{same}(x,x')\wedge\mathrm{same}(y,y')\wedge R_{E,0}(x',y'))$, and let $\mathcal N$ be the one-dimensional first-order interpretation with the whole universe as domain, no quotient, and edge relation
+\[
+x\neq y\wedge\big(\mathrm{same}(x,y)\vee(\mathrm{adj}(x,y)\wedge\neg R_{E,0}(x,y))\big).
+\]
+Let $A=\CFI_{2^q}(G,g)$ with every vertex of $G$ of degree at least $2$. Since $\le$ is total, $\mathrm{same}(\bar a,\bar b)$ holds exactly when $\bar a,\bar b$ lie in the same $A_x$. $R_{E,0}$ relates only elements of $A_x$ and $A_y$ with $xy\in E$; conversely, if $xy\in E$ and $\bar a\in A_x$, some $\bar b\in A_y$ has $\bar b(x)=g(xy)-\bar a(y)$ and $\sum\bar b=0$ (choose $\bar b(x)$, then one more coordinate to fix the sum, using $\deg y\ge2$), so $\mathrm{adj}$ holds exactly for the pairs from $A_x\times A_y$ with $xy\in E$. Identify $\bar a\in A_x$ with the vector $x_{\bar a}\in\Z_{2^q}^{E(x)}$, $x_{\bar a}(xy)=\bar a(y)$; then $A_x=X_x$ for $b_x=0$, and for $xy\in E$ the elements $\bar a\in A_x$, $\bar b\in A_y$ are adjacent in $\mathcal N(A)$ exactly when $\bar a(y)+\bar b(x)\neq g(xy)$. Hence
+\[
+\mathcal N\big(\CFI_{2^q}(G,g)\big)=M_{2^q}(G;0,g),\qquad\text{with twist }t=\textstyle\sum_eg(e)\in\Z_{2^q}.
+\]
+$\mathrm{IFP{+}R}$ is closed under $\mathcal N$: replacing the edge atom by its defining formula turns every $\mathrm{IFP{+}R}$-formula $\varphi$ over graphs into an $\mathrm{IFP{+}R}$-formula $\varphi^{\mathcal N}$ over $\tau_0$ with $A\models\varphi^{\mathcal N}$ if and only if $\mathcal N(A)\models\varphi$. The universe is unchanged, so are the number sort, the values of the closed numeric terms, and the index sets of rank operators, and no element quantifier needs relativising.
+
+\begin{theorem}\label{thm:rankstar}
+Let $p$ be an odd prime. There are no $\mathrm{IFP{+}R}$-sentences $\varphi_0,\dots,\varphi_{p-1}$ over graphs such that, for every graph $H$ and every $r\in\{0,\dots,p-1\}$, $H\models\varphi_r$ if and only if $\IS(H)\equiv r\pmod p$.
+\end{theorem}
+
+\begin{proof}
+Suppose such sentences exist. By (L1), for each $r$ there is an $\mathrm{IFP{+}R}_{\{2\}}$-sentence $\psi_r$ equivalent to $\varphi_r^{\mathcal N}$ on $\CFI_{2^\omega}(\mathcal K')$, and by (L2) there are $k_r,h_r$ with $2k_r\le h_r$ such that $\psi_r$ does not distinguish structures that are $\equiv_M^{h_r,k_r,\{2\}}$-equivalent; we may take $h_r>2k_r$, since Duplicator's win in a game with more pebbles is also a win with fewer. Choose $G\in\mathcal K'$ meeting the requirements in (L3) for every pair $(k_r,h_r-2k_r)$, $r=0,\dots,p-1$ (they are lower bounds on the degree, the girth and the connectivity, and Lemma~65 supplies graphs exceeding any given bound in all three; in particular every vertex of $G$ has degree at least $3$, as $d(k,h')\ge3$), and put $q=\max_rq(k_r)$. Since $\theta$ is increasing, $2^{q-1}=2^{q-1-\theta(k_r)}\cdot2^{\theta(k_r)}$ with $q-1\ge\theta(k_r)$ has the form required by Lemma~58 for every $r$. So by (L3), with $f=0$ and $g$ equal to $2^{q-1}$ on one edge and $0$ elsewhere, $A=\CFI_{2^q}(G,0)$ and $A^*=\CFI_{2^q}(G,g)$ satisfy $A\equiv_M^{h_r,k_r,\{2\}}A^*$ for every $r$, and hence satisfy the same sentences $\psi_r$ and, as both lie in $\CFI_{2^\omega}(\mathcal K')$, the same sentences $\varphi_r^{\mathcal N}$. But $\mathcal N(A)=M_{2^q}(G;0,0)$ and $\mathcal N(A^*)=M_{2^q}(G;0,g)$ have twists $0$ and $2^{q-1}\neq0$, so by Theorem~\ref{thm:identity}(a) their numbers of independent sets differ by $2^{q\beta(G)}$, which is prime to the odd prime $p$. With $r_0$ the residue of $\IS(\mathcal N(A))$, $A\models\varphi_{r_0}^{\mathcal N}$ and $A^*\not\models\varphi_{r_0}^{\mathcal N}$, a contradiction.
+\end{proof}
+
+The graphs in this proof have $|A|=\sum_{x\in V(G)}2^{q(\deg x-1)}$ vertices, where $q=1+\max_r\theta(k_r)$ and $G$ has degree at least $\max_rd(k_r,h_r-2k_r)$, with $(k_r,h_r)$ from (L2); Lichter's construction (Lemma~65, through cages) gives no explicit bound on $|V(G)|$, so Theorem~\ref{thm:rankstar} is a definability statement and gives no counting-width bound beyond Theorem~\ref{thm:width}. For $p=2$ the proof gives nothing: $2^{q\beta(G)}$ and every term $2^{q\,d(S)}$ with $d(S)\ge1$ are even, so $\IS(\mathcal N(A))$ and $\IS(\mathcal N(A^*))$ have the same parity.
+
+\section{Remarks and open questions}
+
+\begin{enumerate}[1.]
+\item The identity uses that the classes are cliques, so the graphs $M$ have degree at least $q^2-1$; Theorem~\ref{thm:width} holds for graphs of maximum degree $26$ if $p\neq3$ and $84$ if $p=3$. We do not know whether the parity of $\IS$ has linear counting width on graphs of maximum degree $3$.
+\end{enumerate}
+
+\begin{question}\label{q:parity}
+Is the parity of the number of independent sets definable in uniform rank logic ($\mathrm{IFP{+}R}$, or $\FPR^*$)? A negative answer follows from $\oplus\mathrm P\not\subseteq\mathrm P$, because these logics are contained in polynomial time; we ask for an unconditional proof. By Theorem~\ref{thm:identity}(c) with $m=\ell^i$ for an odd prime $\ell$, it would suffice to have an analogue of Lichter's theorem for CFI structures over the rings $\Z_{\ell^i}$ from which $M_{\ell^i}(G;0,g)$ is first-order interpretable as in Section~\ref{sec:rank}: if uniform rank logic cannot distinguish such a structure with twist $0$ from one with a nonzero twist, then the interpreted graphs have $\IS\equiv0$ and $\IS\equiv1\pmod 2$ respectively. Lichter's reduction to rank operators over $\mathbb F_2$~\cite[Lemma~23]{Lic23} uses that the automorphism groups are $2$-groups, so over $\Z_{\ell^i}$ the operators over $\mathbb F_\ell$ would remain.
+\end{question}
+
+\section*{AI use statement}
+
+This note follows the Simons Institute working-group template for AI-use statements.
+
+\begin{center}
+\begin{tabular}{ll}
+Asking the research question & Yes\\
+Coming up with the approach & Yes\\
+Proof development & Yes\\
+Writing and exposition & Yes\\
+Checking for bugs & Yes\\
+Other supporting tasks (literature search, computation) & Yes
+\end{tabular}
+\end{center}
+
+AI systems are not authors. The author directed the project and is responsible for this note. The results, proofs and text were produced by Anthropic's Claude models working through Claude Code. Claude Opus 5.5 found the graph $M$, the identity of Theorem~\ref{thm:identity}, Lemma~\ref{lem:lift} in this form and Theorem~\ref{thm:rank}, while working on parity versions of counting-width lower bounds; Claude Sonnet 5.5 derived Lemma~\ref{lem:twiso} and the constants from the Kolesnik--Wormald theorem. The extension of the identity to the rings $\Z_m$ and Theorem~\ref{thm:rankstar} were found by Claude Opus 5.5 after an Opus 5.5 reader of an earlier version of this note pointed to Lichter's structures over $\Z_{2^q}$; a separate Opus 5.5 instance re-derived the ring identity and the interpretation from the statements, checked $168$ ring instances with its own program, and confirmed the proof of Theorem~\ref{thm:rankstar} against Lichter's text with four repairs, all built in (the tree case of the parity remark after Theorem~\ref{thm:identity}, the twist condition of Lichter's Lemma~58 for the common $q$, the treatment of Lichter's vocabulary, which depends on $q$, and the restriction to Lichter's formulation of uniform rank logic). Claude Opus 5.5 drafted this text. A separate instance of Claude Opus 5.5 re-derived every proof from the statements alone (it requested two repairs that are built into Lemma~\ref{lem:lift} and Theorem~\ref{thm:rank}: the construction in Claim~3, and restricting the rank-logic statement to $\FPR$ rather than $\FPR^*$), an instance of Claude Sonnet 5.5 recomputed the independent-set counts of these graphs with its own code without seeing the first program, and the $32$ counts of Remark~\ref{rem:table} were computed again for this note; another Opus 5.5 instance, working blind, re-proved Lemma~\ref{lem:twiso} and re-solved the Kolesnik--Wormald equation; further Opus 5.5 instances read this note, and then its additions on uniform rank logic, against their statements and sources. These agent checks are not peer review. Literature searches (arXiv and ECCC full text, two levels of citing works of the closest papers in OpenAlex, theses, the Hexagon and Zenodo repositories, GitHub and web search) were run by Claude Sonnet 5.5 and Claude Opus 5.5 and found no earlier statement of Theorem~\ref{thm:identity}, Theorem~\ref{thm:width}, Theorem~\ref{thm:rank} or Theorem~\ref{thm:rankstar} (for Theorem~\ref{thm:rankstar} and the ring case of Theorem~\ref{thm:identity}, the search was shorter: web search, OpenAlex full text, Hexagon and Zenodo); a Google Scholar search could not be run, and three theses (W.~Pakusa's, M.~Lichter's and J.~Faben's) could not be obtained by automated access and were not read.
+
+\begin{thebibliography}{99}
+\bibitem{ADO19} A.~Atserias, A.~Dawar and J.~Ochremiak, \emph{On the power of symmetric linear programs}, Proc.\ 34th ACM/IEEE Symposium on Logic in Computer Science (LICS 2019); arXiv:1901.07825v1.
+\bibitem{CFI92} J.-Y.~Cai, M.~F\"urer and N.~Immerman, \emph{An optimal lower bound on the number of variables for graph identification}, Combinatorica 12(4) (1992), 389--410.
+\bibitem{CN24} R.~Curticapean and D.~Neuen, \emph{Counting small induced subgraphs: hardness via Fourier analysis}, arXiv:2407.07051v3.
+\bibitem{CFK15} M.~Cygan, F.~V.~Fomin, \L.~Kowalik, D.~Lokshtanov, D.~Marx, M.~Pilipczuk, M.~Pilipczuk and S.~Saurabh, \emph{Parameterized Algorithms}, Springer, 2015 (Theorem~7.15 is due to Seymour and Thomas).
+\bibitem{DGHL09} A.~Dawar, M.~Grohe, B.~Holm and B.~Laubner, \emph{Logics with rank operators}, Proc.\ 24th IEEE Symposium on Logic in Computer Science (LICS 2009).
+\bibitem{Fab08} J.~Faben, \emph{The complexity of counting solutions to generalised satisfiability problems modulo $k$}, arXiv:0809.1836v1, 2008.
+\bibitem{FJ15} J.~Faben and M.~Jerrum, \emph{The complexity of parity graph homomorphism: an initial investigation}, Theory of Computing 11 (2015); arXiv:1309.4033v1.
+\bibitem{GP15} E.~Gr\"adel and W.~Pakusa, \emph{Rank logic is dead, long live rank logic!}, Proc.\ CSL 2015; journal version J.\ Symbolic Logic 84(1) (2019), 54--87, doi:10.1017/jsl.2018.33; arXiv:1503.05423v1 (numbering of theorems and lemmas as in this version).
+\bibitem{GT26} V.~Goenka and A.~Thakkar, \emph{Two primes suffice for definable graph canonisation}, arXiv:2611.29358v1, November 2026.
+\bibitem{GO15} M.~Grohe and M.~Otto, \emph{Pebble games and linear equations}, J.\ Symbolic Logic 80(3) (2015).
+\bibitem{Hel96} L.~Hella, \emph{Logical hierarchies in PTIME}, Information and Computation 129(1) (1996), 1--19.
+\bibitem{KW} B.~Kolesnik and N.~Wormald, \emph{Lower bounds for the isoperimetric numbers of random regular graphs}, arXiv:1311.6555v2.
+\bibitem{Lic23} M.~Lichter, \emph{Separating rank logic from polynomial time}, J.\ ACM 70(2) (2023), 1--53, doi:10.1145/3572918; conference version Proc.\ 36th ACM/IEEE Symposium on Logic in Computer Science (LICS 2021); arXiv:2104.12999v5 (numbering of sections, lemmas and theorems as in this version).
+\bibitem{PW26} Q.~Peng and P.~Wu, \emph{Exact counting constraint satisfaction problems in prime-field rank logic}, Hexagon preprint hexagon:2612.00692v1, December 2026.
+\end{thebibliography}
+
+\end{document}

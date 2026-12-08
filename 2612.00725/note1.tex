@@ -1,0 +1,270 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[shortlabels]{enumitem}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Multiplicative lower bounds for the sign-rank of Kronecker products with hyperplane-arrangement matrices},pdfauthor={Timothy Werby}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{question}[theorem]{Question}
+
+\newcommand{\sr}{\operatorname{sr}}
+\newcommand{\vcs}{\operatorname{vc}_{\pm}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+
+\title{Multiplicative lower bounds for the sign-rank of Kronecker products with hyperplane-arrangement matrices}
+\author{Timothy Werby\\ {\small ORCID 0009-0007-6424-8303}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a central arrangement $H$ of $e\ge r$ hyperplanes in general position in $\R^r$, let $T(H)$ be its tope matrix: one row for each pair of opposite cells, one column for each hyperplane, entries the side of the hyperplane on which the cell lies. Its sign-rank is $r$. We prove that for every sign matrix $B$ and every $d$ such that some $d$ rows of $B$ are shattered up to sign by its columns,
+\[
+  \sr(B\otimes T(H))\ \ge\ \min(dr,\ d+e-1).
+\]
+The proof builds an antipodal open cover of the sphere $S^{dr-1}$ (or of a lower-dimensional sphere) whose nerve lies in the sign complex of $B\otimes T(H)$ and applies the Borsuk--Ulam theorem. Consequences: (i) $\sr(H_1\otimes T(H))=\min(2r,e+1)$ for the $2\times 2$ Hadamard matrix $H_1$, so the sign-rank doubles exactly when $e\ge 2r-1$, for every $r$; (ii) $\sr(B\otimes T(H))=\sr(B)\cdot r$ whenever $\sr(B)$ rows of $B$ are shattered up to sign and $e\ge \sr(B)(r-1)+1$, for instance $\sr(H_2\otimes T(H))=3r$; (iii) if $B$ has $d$ rows, all shattered up to sign, then $\sr(B\otimes T(H))=\min(dr,d+e-1)$ for every $e\ge r$. The upper bounds $e+1$ and $d+e-1$ are Amano's bound $\sr(A\otimes B)\le \mathrm{rows}(A)+\mathrm{cols}(B)-1$, whose short proof we reproduce with credit.
+\end{abstract}
+
+\section{Introduction}
+
+A \emph{sign matrix} has entries in $\{-1,+1\}$. The \emph{sign-rank} $\sr(K)$ of a sign matrix $K$ is the least $s$ for which there are vectors $u_\rho\in\R^s$ (one for each row $\rho$) and $w_c\in\R^s$ (one for each column $c$) with $K[\rho,c]\,\ip{u_\rho}{w_c}>0$ for every $\rho$ and $c$. It is the dimension complexity of a concept class in learning theory, and Paturi and Simon~\cite{PS86} connected it to unbounded-error communication complexity.
+
+For the Kronecker product, $(A\otimes B)[(i,x),(j,c)]=A[i,j]\,B[x,c]$, tensoring two sign representations gives
+\begin{equation}\label{eq:product}
+  \sr(A\otimes B)\le \sr(A)\,\sr(B).
+\end{equation}
+This is far from tight in general. The Sylvester Hadamard matrices $H_k=H_1^{\otimes k}$, $H_1=\begin{pmatrix}1&1\\1&-1\end{pmatrix}$, have $\sr(H_1)=2$, but $\sr(H_2)=3$ (the upper bound is Forster and Simon's~\cite[Cor.~7]{FS06}; the lower bound follows from Lemma~\ref{lem:vc}), and Amano~\cite{Am26} recently proved $\sr(H_k)\le 2^{\lfloor k/2\rfloor}+2^{\lceil k/2\rceil}-1$, which with Forster's bound $\sr(H_k)\ge 2^{k/2}$ (\cite{For02}; see~\cite[Thm.~4 and Sec.~4]{FS06}) gives $\sr(H_k)=\Theta(2^{k/2})$. Amano's upper bound comes from a general inequality~\cite[eq.~(3)]{Am26}:
+\begin{equation}\label{eq:amano}
+  \sr(A\otimes B)\le \min\bigl(\mathrm{rows}(A)+\mathrm{cols}(B)-1,\ \mathrm{cols}(A)+\mathrm{rows}(B)-1\bigr).
+\end{equation}
+So a Kronecker product of two matrices with few rows or few columns can have sign-rank far below the product of the sign-ranks. This note asks the opposite question: \emph{when is the product bound~\eqref{eq:product} attained?} The simplest case is the doubling step $A\mapsto H_1\otimes A=\begin{pmatrix}A&A\\A&-A\end{pmatrix}$, for which \eqref{eq:product} gives $\sr(H_1\otimes A)\le 2\sr(A)$ and \eqref{eq:amano} gives $\sr(H_1\otimes A)\le \min(m,n)+1$ for an $m\times n$ matrix $A$. Hence $\sr(H_1\otimes A)=2\sr(A)$ requires at least $2\sr(A)-1$ rows and at least $2\sr(A)-1$ columns.
+
+\paragraph{Tope matrices.} Let $h_1,\dots,h_e\in\R^r$ ($e\ge r\ge 1$) be normal vectors such that every $r$ of them are linearly independent, and let $H$ be the arrangement of the hyperplanes $h_c^\perp$. A \emph{tope} of $H$ is a sign vector $X\in\{\pm1\}^e$ with $X_c=\sgn\ip{p}{h_c}$ for all $c$, for some point $p$ lying on none of the hyperplanes. Topes come in opposite pairs $\pm X$. The \emph{tope matrix} $T(H)$ has one row for each pair (a fixed representative $X$), the columns $1,\dots,e$, and entries $X_c$. Every sign matrix with $e\ge r$ columns and sign-rank at most $r$ is, up to negating and repeating rows, a row-submatrix of $T(H)$ for some such $H$ (perturb the column vectors of a representation in $\R^r$ into general position). Their sign-rank is $r$ (Lemma~\ref{lem:tope}).
+
+\paragraph{Results.} We say that rows $\beta_1,\dots,\beta_d$ of a sign matrix $B$ are \emph{shattered up to sign} if for every $\sigma\in\{\pm1\}^d$ some column $b$ of $B$ has $(\beta_1(b),\dots,\beta_d(b))\in\{\sigma,-\sigma\}$, and write $\vcs(B)$ for the largest such $d$. Always $\vcs(B)\le\sr(B)$ (Lemma~\ref{lem:vc}).
+
+\begin{theorem}[Main theorem]\label{thm:main}
+Let $B$ be a sign matrix, $1\le d\le \vcs(B)$, and let $H$ be an arrangement of $e\ge r\ge 1$ central hyperplanes in $\R^r$ whose normals are in general position (every $r$ of them linearly independent). Then
+\[
+  \sr\bigl(B\otimes T(H)\bigr)\ \ge\ \min\bigl(d\,r,\ d+e-1\bigr).
+\]
+\end{theorem}
+
+\begin{corollary}\label{cor:main}
+Let $H$ be as in Theorem~\ref{thm:main}.
+\begin{enumerate}[(a)]
+\item \emph{(Exact doubling.)} $\sr(H_1\otimes T(H))=\min(2r,e+1)$. In particular $\sr(H_1\otimes T(H))=2\,\sr(T(H))$ if and only if $e\ge 2r-1$.
+\item \emph{(Multiplicativity.)} If $\vcs(B)=\sr(B)=d$ and $e\ge d(r-1)+1$, then $\sr(B\otimes T(H))=\sr(B)\cdot\sr(T(H))=dr$.
+\item \emph{(Exact formula.)} If $B$ has exactly $d$ rows and they are shattered up to sign, then $\sr(B\otimes T(H))=\min(dr,d+e-1)$.
+\item \emph{(Examples.)} $\sr(H_2\otimes T(H))=3r$ for every $e\ge 3r-2$. For every $n\ge 3$, the $(n+1)\times(n+1)$ polygon matrix $P_n$ of Section~\ref{sec:cor} has $\sr(P_n\otimes T(H))=3r$ for every $e\ge 3r-2$.
+\item \emph{(Pairs of tope matrices.)} If $H'$ is a second such arrangement, of $e'$ hyperplanes in $\R^{r'}$, with $r,r'\ge 2$, $e\ge 2r-1$ and $e'\ge 2r'-1$, then $\sr(T(H')\otimes T(H))\ge 2\max(r,r')\ge \sr(T(H'))+\sr(T(H))$.
+\end{enumerate}
+\end{corollary}
+
+Part (a) gives, for every $r\ge1$, a matrix $A=T(H)$ (every $e\ge 2r-1$ works) with $\sr(A)=r$ and $\sr(H_1\otimes A)=2r$. With $e=2r-1$ the matrix $A$ has exactly the $2\sr(A)-1$ columns that~\eqref{eq:amano} requires, so in this sense the family is extremal; and for $e\le 2r-2$ the value $e+1<2r$ shows that the threshold $e\ge 2r-1$ cannot be lowered. For $e=r$ the tope matrix consists of all sign vectors of length $r$ up to sign, and (c) recovers the sharpness part of Amano's Theorem~2, $\sr(W_{d,r})=d+r-1$ for his matrix $W_{d,r}$, which equals $B\otimes T(H)$ for $B$ the $d\times 2^{d-1}$ matrix of all sign columns with first entry $+1$, up to negating and repeating rows and columns.
+
+Part (e) bears on the question whether $\sr(A\otimes B)\ge\sr(A)+\sr(B)-1$ holds for all sign matrices (Question~\ref{q:add}); \eqref{eq:amano} and (c) show that this inequality, if true, is attained by Amano's matrices $W_{d,r}$.
+
+\paragraph{Method and credit.} The lower bound uses the $\mathbb{Z}_2$-topological framework of Frick, Hosseini and Vasileuski~\cite{FHV26}: a sign matrix $K$ has a \emph{sign complex} $S(K)$ with a free $\mathbb{Z}_2$-action, and $\sr(K)\ge \mathrm{Ind}_{\mathbb{Z}_2}(S(K))+1$~\cite[Cor.~2]{FHV26}. We use only the easy consequence that an odd continuous map from a sphere $S^{N-1}$ into the realisation of $S(K)$ forces $\sr(K)\ge N$, in the form of a cover lemma (Lemma~\ref{lem:cover}) whose proof we include. Using the Borsuk--Ulam theorem against sign-rank through a weighted average of representation vectors goes back to Hatami, Hosseini and Meng~\cite[Thm.~1.5]{HHM23}. The new ingredient is the cover of $S^{N-1}$, $N=\min(dr,d+e-1)$, built from the cells of the arrangement and from an ordering cover of the simplex (Section~\ref{sec:main}). Zhang~\cite[Thm.~12.3]{Zh26} proves that for the \emph{signed join} $J(A,B)$, whose rows are all pairs $(a,\pm b)$ of rows of $A$ and $B$, the sign complex is the join $S(A)*S(B)$ and the coindex satisfies $\mathrm{coInd}\,S(J(A,B))\ge\mathrm{coInd}\,S(A)+\mathrm{coInd}\,S(B)+1$ (and the ordinary rank is additive). Iterating $A_{t+1}=J(A_t,A_t)^T$ gives matrices with $\mathrm{Ind}=\mathrm{coInd}=2^t-1=\mathrm{rank}-1$~\cite[Thm.~12.5(i)]{Zh26}; with~\cite[Cor.~2]{FHV26} this gives $\sr(A_t)=2^t$, a family whose sign-rank doubles exactly at each signed-join step. The matrix $H_1\otimes A$ is the part of $J(A,A)$ with $a=b$ only; its sign complex is in general a proper subcomplex of $S(A)*S(A)$, and no lower bound passes from the join to it (by Corollary~\ref{cor:main}(a), $\sr(H_1\otimes T(H))=e+1<2r$ for $e\le 2r-2$). Kadri~\cite[Lemma~5]{Ka26} extends~\eqref{eq:amano} to grids of blocks of sign-rank at most $b$ and shows it sharp by extending Amano's contraction argument; the extremal matrices there are not Kronecker products with tope matrices. Zhang~\cite[Thm.~20.2]{Zh26} also computes the index of the sign complex of the full tope class of an oriented matroid, which with~\cite{FHV26} gives $\sr(T(H))\ge r$; our Lemma~\ref{lem:tope} gives this directly.
+
+\paragraph{What is ours.} In (a) and (c) the upper bounds $e+1$ and $d+e-1$ are Amano's~\eqref{eq:amano}. Amano's sharpness theorem $\sr(W_{p,q})\ge p+q-1$ also gives part of the lower bound: the $d$ shattered rows of $B$ and $r$ columns of $T(H)$ with independent normals contain $W_{d,r}$ up to negating and repeating rows and columns, so $\sr(B\otimes T(H))\ge d+r-1$ for every $e\ge r$; this is Theorem~\ref{thm:main} for $e=r$, and in particular Corollary~\ref{cor:main}(a) and (c) for $e=r$ are Amano's. What is new here is the range $e>r$, where Theorem~\ref{thm:main} raises $d+r-1$ to $\min(dr,d+e-1)$; with it the cover of Section~\ref{sec:main}, Corollary~\ref{cor:main}(a)--(c) for $e>r$, and (d), (e). Exact doubling of sign-rank is known for a different two-copy operation, the signed join (Zhang~\cite[Thm.~12.5(i)]{Zh26}, see above); our doubling is for the Kronecker step $A\mapsto H_1\otimes A$. We did not find Theorem~\ref{thm:main} for $e>r$ or Corollary~\ref{cor:main}(a), (b), (d), (e) for $e>r$ in the literature (searches described in the AI-use statement).
+
+\section{Preliminaries}\label{sec:prelim}
+
+All matrices are sign matrices. We use the following facts, each immediate from the definition.
+\begin{enumerate}[(F1)]
+\item $\sr(K)=\sr(K^{T})$; $\sr$ does not change when rows or columns are permuted, negated or repeated, and does not increase when rows or columns are deleted.
+\item $\sr(A\otimes B)\le\sr(A)\sr(B)$: if $(u_i,w_j)$ represents $A$ and $(u'_x,w'_c)$ represents $B$, then $\ip{u_i\otimes u'_x}{w_j\otimes w'_c}=\ip{u_i}{w_j}\ip{u'_x}{w'_c}$. Also $A\otimes B$ and $B\otimes A$ differ by a permutation of rows and one of columns, so $\sr(A\otimes B)=\sr(B\otimes A)$.
+\item $\sr(K)\le\min(\mathrm{rows}(K),\mathrm{cols}(K))$: for $m$ rows take $u_\rho$ the standard basis of $\R^m$ and $w_c=(K[\rho,c])_\rho$; then use (F1).
+\end{enumerate}
+
+\begin{lemma}\label{lem:vc}
+For every sign matrix $B$: (a) $\vcs(B)\le\sr(B)$; (b) $\vcs(B)\ge 2$ if $B$ has two rows that are not equal up to sign; (c) $\vcs(H_k)= k+1$ for every $k\ge1$.
+\end{lemma}
+
+\begin{proof}
+(a) Let rows $\beta_1,\dots,\beta_d$ be shattered up to sign and let $(u_\rho,w_b)$ be a representation of $B$ in $\R^s$. Suppose $s<d$. Then $\sum_a\lambda_a u_{\beta_a}=0$ for some $\lambda\in\R^d\setminus\{0\}$. Put $\sigma_a=\sgn\lambda_a$ if $\lambda_a\neq0$ and $\sigma_a=+1$ otherwise, and pick a column $b$ and $\varepsilon\in\{\pm1\}$ with $\beta_a(b)=\varepsilon\sigma_a$ for all $a$ (it exists by shattering). For each $a$ with $\lambda_a\ne0$, $\sgn(\lambda_a\ip{u_{\beta_a}}{w_b})=\sgn(\lambda_a)\,\beta_a(b)=\varepsilon$. Hence $0=\ip{\sum_a\lambda_a u_{\beta_a}}{w_b}$ is a sum of terms that are all zero or of sign $\varepsilon$, with at least one nonzero term; a contradiction. So $s\ge d$. (This is the usual argument that the VC dimension is at most the sign-rank; compare~\cite[Sec.~1.1]{AMY16}.)
+
+(b) Let rows $X\ne\pm Y$. Since $X\ne Y$ there is a column $c$ with $X_c\neq Y_c$, and since $X\neq -Y$ a column $c'$ with $X_{c'}=Y_{c'}$. The pair of rows takes values in $\{(+,+),(-,-)\}$ at $c'$ and in $\{(+,-),(-,+)\}$ at $c$, so it is shattered up to sign.
+
+(c) Index rows and columns of $H_k$ by $x,y\in\{0,1\}^k$, so $H_k[x,y]=(-1)^{x\cdot y}$. On the rows $0,e_1,\dots,e_k$, column $y$ reads $(1,(-1)^{y_1},\dots,(-1)^{y_k})$; these are all $2^k$ sign vectors with first entry $+1$, and every $\sigma\in\{\pm1\}^{k+1}$ is $\sigma_0$ times one of them. So $\vcs(H_k)\ge k+1$. Conversely, shattering $d$ rows up to sign needs a different column for each of the $2^{d-1}$ pairs $\{\sigma,-\sigma\}$, and $H_k$ has $2^k$ columns, so $d\le k+1$.
+\end{proof}
+
+\begin{lemma}\label{lem:tope}
+Let $H$ be as in Theorem~\ref{thm:main}, and for $x\in\R^r$ put $Z(x)=\{c:\ip{x}{h_c}=0\}$.
+\begin{enumerate}[(a)]
+\item For every $x\neq0$, $|Z(x)|\le r-1$, and some tope $X$ has $X_c=\sgn\ip{x}{h_c}$ for every $c\notin Z(x)$.
+\item $\sr(T(H))=r$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) If $r$ of the normals were orthogonal to $x$, they would be independent and span $\R^r$, so $x=0$. The set $\{x':\sgn\ip{x'}{h_c}=\sgn\ip{x}{h_c}\text{ for all }c\notin Z(x)\}$ is open and contains $x$; a finite union of hyperplanes has empty interior, so this set contains a point $p$ on no hyperplane, and $X=(\sgn\ip{p}{h_c})_c$ is the required tope.
+
+(b) Upper bound: for each row $X$ of $T(H)$ pick a point $p_X$ with $X_c=\sgn\ip{p_X}{h_c}$ for all $c$, and take $u_X=p_X$, $w_c=h_c$. Lower bound: for $\sigma\in\{\pm1\}^r$, the system $\ip{x}{h_c}=\sigma_c$ ($c=1,\dots,r$) has a solution because $h_1,\dots,h_r$ are independent; by (a) some tope agrees with $\sigma$ on the columns $1,\dots,r$, and $T(H)$ contains it or its negative as a row. So the rows $1,\dots,r$ of $T(H)^{T}$ are shattered up to sign, and $\sr(T(H))=\sr(T(H)^T)\ge r$ by (F1) and Lemma~\ref{lem:vc}(a).
+\end{proof}
+
+The following upper bound and its proof are Amano's~\cite[eq.~(3) and Lemma~1]{Am26}; we reproduce the proof because the corollaries use it.
+
+\begin{theorem}[Amano]\label{thm:amano}
+For every $m_1\times\ell_1$ sign matrix $A$ and $m_2\times\ell_2$ sign matrix $B$, $\sr(A\otimes B)\le m_1+\ell_2-1$, and $\sr(A\otimes B)\le \ell_1+m_2-1$.
+\end{theorem}
+
+\begin{proof}
+The second bound is the first applied to $(A\otimes B)^T=A^T\otimes B^T$, by (F1). For the first, index the rows of $A$ by $i\in\{0,\dots,m_1-1\}$ and the columns of $B$ by $c\in\{0,\dots,\ell_2-1\}$. A row $(i,x)$ of $A\otimes B$ is determined, up to repeats, by $i$ and the row $X=B[x,\cdot]\in\{\pm1\}^{\ell_2}$; a column $(j,c)$ by $c$ and the column $Y=A[\cdot,j]\in\{\pm1\}^{m_1}$; the entry is $Y_iX_c$. Extend $X$ and $Y$ by $0$ outside their index ranges and define, for $s=0,\dots,m_1+\ell_2-2$,
+\[
+  u_{i,X}(s)=X_{s-i}\,2^{-(s-2i)^2},\qquad v_{c,Y}(s)=Y_{s-c}\,2^{-(s-2c)^2}.
+\]
+Since $(s-2i)^2+(s-2c)^2=2(s-i-c)^2+2(i-c)^2$,
+\[
+  \ip{u_{i,X}}{v_{c,Y}}=4^{-(i-c)^2}\sum_s X_{s-i}Y_{s-c}\,4^{-(s-i-c)^2}.
+\]
+The term $s=i+c$ (which lies in the index range) equals $X_cY_i$. Every other term has $\delta=s-i-c\neq0$ and absolute value at most $4^{-\delta^2}$, and each $\delta$ occurs once, so the other terms sum in absolute value to at most $2\sum_{\delta\ge1}4^{-\delta^2}\le2\sum_{\delta\ge1}4^{-\delta}=2/3<1$. Hence $\sgn\ip{u_{i,X}}{v_{c,Y}}=Y_iX_c$ for every row and column.
+\end{proof}
+
+\section{A cover lemma}\label{sec:cover}
+
+Let $K$ be a sign matrix with column set $C$. A \emph{signed column} is a pair $v=(c,s)$ with $c\in C$, $s\in\{\pm1\}$; write $c_v=c$, $s_v=s$ and $\bar v=(c,-s)$. For a row $\rho$ and $\varepsilon\in\{\pm1\}$, the set $\{(c,\varepsilon K[\rho,c]):c\in C\}$ is a \emph{facet}; in the language of~\cite{FHV26} the facets are the maximal simplices of $S(K)$, and condition (C3) below says that the nerve of the cover $\{V_v\}$ is a subcomplex of $S(K)$. $S^{N-1}$ is the unit sphere of $\R^N$ with the Euclidean distance.
+
+\begin{lemma}[Cover lemma]\label{lem:cover}
+Let $N\ge1$ and suppose there are open sets $V_v\subseteq S^{N-1}$, one for each signed column $v$ of $K$, such that
+\begin{enumerate}[(C1)]
+\item $\bigcup_v V_v=S^{N-1}$;
+\item $V_{\bar v}=-V_v$ for every $v$;
+\item for every $z\in S^{N-1}$ the set $\{v:z\in V_v\}$ is contained in a facet.
+\end{enumerate}
+Then $\sr(K)\ge N$.
+\end{lemma}
+
+\begin{proof}
+Let $(u_\rho,w_c)$ represent $K$ in $\R^s$. No $V_v$ is all of $S^{N-1}$: otherwise $V_{\bar v}=S^{N-1}$ by (C2), and a point would lie in $V_v$ and $V_{\bar v}$, which no facet contains together, against (C3). So $\delta_v(z)=\mathrm{dist}(z,S^{N-1}\setminus V_v)$ is a continuous function, positive exactly on $V_v$ because $V_v$ is open. By (C1), $D(z)=\sum_v\delta_v(z)>0$; put $\psi_v=\delta_v/D$. The antipodal map is an isometry mapping $S^{N-1}\setminus V_v$ onto $S^{N-1}\setminus V_{\bar v}$ by (C2), so $\delta_{\bar v}(-z)=\delta_v(z)$, $D(-z)=D(z)$ and $\psi_v(-z)=\psi_{\bar v}(z)$ for all $v$ and $z$. Define the continuous map
+\[
+  g(z)=\sum_v\psi_v(z)\,s_v\,w_{c_v}\in\R^s.
+\]
+\emph{$g$ is odd:} $g(-z)=\sum_v\psi_{\bar v}(z)s_vw_{c_v}=\sum_v\psi_v(z)s_{\bar v}w_{c_{\bar v}}=-g(z)$, re-indexing by the bijection $v\mapsto\bar v$.
+\emph{$g$ has no zero:} given $z$, (C3) gives a row $\rho$ and $\varepsilon$ with $s_v=\varepsilon K[\rho,c_v]$ whenever $\psi_v(z)>0$; then $\ip{u_\rho}{g(z)}=\varepsilon\sum_v\psi_v(z)K[\rho,c_v]\ip{u_\rho}{w_{c_v}}$, a sum of nonnegative terms with weights summing to $1$ and each $K[\rho,c]\ip{u_\rho}{w_c}>0$, so it is nonzero.
+If $s\le N-1$, regard $\R^s\subseteq\R^{N-1}$; then $g$ is an odd continuous map $S^{N-1}\to\R^{N-1}$ with no zero, contradicting the Borsuk--Ulam theorem~\cite[Thm.~2.1.1 (BU1b)]{Mat03}. Hence $s\ge N$.
+\end{proof}
+
+\section{Proof of the main theorem}\label{sec:main}
+
+Let $B$, $d$, $H$ be as in Theorem~\ref{thm:main}, $K=B\otimes T(H)$, and fix rows $\beta_1,\dots,\beta_d$ of $B$ shattered up to sign. The columns of $K$ are pairs $(b,c)$, $b$ a column of $B$ and $c\in\{1,\dots,e\}$, and the row $(\beta,X)$ of $K$ has entries $\beta(b)X_c$.
+
+\paragraph{Step 1: dimensions.} Put $M=\min(d(r-1),e-1)$; since $0\le M\le d(r-1)$ we can choose integers $1\le k_a\le r$ ($a=1,\dots,d$) with $\sum_a(k_a-1)=M$. Then $N:=\sum_ak_a=d+M=\min(dr,d+e-1)$, and
+\begin{equation}\label{eq:budget}
+  \textstyle\sum_{a=1}^d(k_a-1)\le e-1.
+\end{equation}
+
+\paragraph{Step 2: subspaces.} For each $a$ choose a subspace $L_a\subseteq\R^r$ of dimension $k_a$ such that $|Z(y)|\le k_a-1$ for every $y\in L_a\setminus\{0\}$. If $k_a=r$, take $L_a=\R^r$ (Lemma~\ref{lem:tope}(a)). If $k=k_a<r$: for each $k$-set $S\subseteq\{1,\dots,e\}$ the normals $h_c$, $c\in S$, are independent, so $W_S=\mathrm{span}\{h_c:c\in S\}^\perp$ has dimension $r-k$. Take a $k\times r$ matrix $Q$ of variables and a fixed basis matrix $R_S$ of $W_S$; the polynomial $\det\binom{Q}{R_S}$ in the entries of $Q$ is not identically zero (let the rows of $Q$ span a complement of $W_S$), so the product of these polynomials over all $k$-sets $S$ is not identically zero and is nonzero at some real $Q$. Then $Q$ has rank $k$, and its row space $L$ satisfies $L\cap W_S=\{0\}$ for every $S$. If some $y\in L\setminus\{0\}$ had $|Z(y)|\ge k$, then for a $k$-set $S\subseteq Z(y)$ we would have $y\in L\cap W_S$, a contradiction.
+
+\paragraph{Step 3: faces.} For $a\in\{1,\dots,d\}$ and $y\in L_a\setminus\{0\}$ let
+\[
+  F_a(y)=\bigl\{\,((b,c),\ \beta_a(b)\sgn\ip{y}{h_c}) : b\text{ a column of }B,\ c\notin Z(y)\,\bigr\}.
+\]
+\emph{Claim 3a: $F_a(y)$ is contained in a facet.} By Lemma~\ref{lem:tope}(a) some tope $X$ has $X_c=\sgn\ip{y}{h_c}$ for $c\notin Z(y)$; $T(H)$ has the row $X'=\varepsilon X$ for some $\varepsilon\in\{\pm1\}$. For $((b,c),s)\in F_a(y)$, $s=\beta_a(b)X_c=\varepsilon K[(\beta_a,X'),(b,c)]$.
+
+For a nonempty $A\subseteq\{1,\dots,d\}$ and vectors $y_a\in L_a\setminus\{0\}$ ($a\in A$) put $G_A=\bigcap_{a\in A}F_a(y_a)$.
+
+\emph{Claim 3b: $G_A\neq\emptyset$.} By Step 2 and~\eqref{eq:budget}, $\sum_{a\in A}|Z(y_a)|\le\sum_a(k_a-1)\le e-1<e$, so some $c$ lies in no $Z(y_a)$. Put $\sigma_a=\sgn\ip{y_a}{h_c}$ for $a\in A$ and $\sigma_a=+1$ for $a\notin A$. By shattering there are a column $b$ of $B$ and $\varepsilon$ with $\beta_a(b)=\varepsilon\sigma_a$ for all $a$. Then for every $a\in A$, $\beta_a(b)\sgn\ip{y_a}{h_c}=\varepsilon\sigma_a^2=\varepsilon$, so $((b,c),\varepsilon)\in F_a(y_a)$; hence $((b,c),\varepsilon)\in G_A$.
+
+\paragraph{Step 4: the cover.} Identify $\R^N$ with $L_1\oplus\dots\oplus L_d$ (orthogonal sum, each $L_a$ with the inner product of $\R^r$), write $z=(z_1,\dots,z_d)$ and $t_a(z)=|z_a|^2$, so $\sum_at_a=1$ on $S^{N-1}$. For nonempty $A\subseteq\{1,\dots,d\}$ let
+\[
+  O_A=\{z\in S^{N-1}:\ \min_{a\in A}t_a(z)>\max_{a\notin A}t_a(z)\}\qquad(\max\emptyset=0).
+\]
+On $O_A$, $t_a>0$, that is $z_a\neq0$, for every $a\in A$, so $G_A(z):=\bigcap_{a\in A}F_a(z_a)$ is defined there ($F_a$ depends only on the direction of $z_a$). For each signed column $v$ of $K$ let
+\[
+  V_v=\bigcup_{A}\{z\in O_A:\ v\in G_A(z)\}.
+\]
+\emph{Openness.} For $v=((b,c),s)$ we have $v\in F_a(z_a)$ if and only if $s\,\beta_a(b)\ip{z_a}{h_c}>0$. So $\{z\in O_A:v\in G_A(z)\}=O_A\cap\bigcap_{a\in A}\{z:s\beta_a(b)\ip{z_a}{h_c}>0\}$, an intersection of open sets ($O_A$ is open because the $t_a$ are continuous). Hence $V_v$ is open.
+
+\emph{(C2).} $t_a(-z)=t_a(z)$, so $O_A=-O_A$; and $F_a(-y)=\{\bar v:v\in F_a(y)\}$, so $\bar v\in G_A(-z)$ if and only if $v\in G_A(z)$. Hence $V_{\bar v}=-V_v$.
+
+\emph{(C1) and (C3).} Fix $z$ and call $A$ \emph{admissible} if $z\in O_A$. Two admissible sets are nested: if $a\in A\setminus A'$ and $a'\in A'\setminus A$, then $t_a>t_{a'}$ (as $a\in A$, $a'\notin A$) and $t_{a'}>t_a$, which is impossible. The set $A^*=\{a:t_a(z)=\max_{a'}t_{a'}(z)\}$ is admissible, so admissible sets exist; let $A_1$ be the smallest. Since $G_{A'}(z)\subseteq G_{A}(z)$ whenever $A\subseteq A'$,
+\[
+  \{v:z\in V_v\}=\bigcup_{A\text{ admissible}}G_A(z)=G_{A_1}(z).
+\]
+This set is nonempty by Claim~3b, giving (C1), and it is contained in $F_a(z_a)$ for every $a\in A_1$, hence in a facet by Claim~3a, giving (C3).
+
+\paragraph{Step 5.} Lemma~\ref{lem:cover} gives $\sr(K)\ge N=\min(dr,d+e-1)$. \hfill$\qed$
+
+\begin{remark}[Where the hypotheses enter]\label{rem:hyp}
+General position is used only through $|Z(y)|\le k_a-1$ on $L_a\setminus\{0\}$, and the number $e$ of hyperplanes only through~\eqref{eq:budget}, which makes the sets $G_A$ nonempty. The same proof with $k_a=r$ and $L_a=\R^r$ for all $a$ gives: \emph{if $h_1,\dots,h_e$ are nonzero, every nonzero $x\in\R^r$ is orthogonal to at most $m$ of them, and $e\ge dm+1$, then $\sr(B\otimes T(H))\ge dr$,} where $T(H)$ is defined from the topes exactly as before (Lemma~\ref{lem:tope}(a), second part, does not use general position). Monotonicity (F1) also gives: if a sign matrix $A$ has $e$ columns on which its rows include every tope of $H$ up to sign, then $\sr(B\otimes A)\ge\min(dr,d+e-1)$.
+\end{remark}
+
+\section{Proof of the corollaries}\label{sec:cor}
+
+\paragraph{(a)} $\vcs(H_1)=2$ (Lemma~\ref{lem:vc}(c) with $k=1$), so Theorem~\ref{thm:main} gives $\sr(H_1\otimes T(H))\ge\min(2r,e+1)$. Upper bounds: $2r$ by (F2) and Lemma~\ref{lem:tope}(b); $e+1$ by Theorem~\ref{thm:amano} ($H_1$ has $2$ rows, $T(H)$ has $e$ columns). Since $\sr(T(H))=r$, the value equals $2\sr(T(H))$ if and only if $e+1\ge2r$.
+
+\paragraph{(b)} Theorem~\ref{thm:main} gives $\ge\min(dr,d+e-1)=dr$, because $d+e-1\ge dr$ is equivalent to $e\ge d(r-1)+1$; (F2) and Lemma~\ref{lem:tope}(b) give $\le dr$.
+
+\paragraph{(c)} Lower bound: Theorem~\ref{thm:main}. Upper bounds: $\sr(B)\le d$ by (F3), so $\le dr$ by (F2); and $\le d+e-1$ by Theorem~\ref{thm:amano}.
+
+\paragraph{(d)} $\vcs(H_2)=3$ by Lemma~\ref{lem:vc}(c), and $\sr(H_2)\le 3$ by Theorem~\ref{thm:amano} with $A=B=H_1$ (also~\cite[Cor.~7]{FS06}); with Lemma~\ref{lem:vc}(a), $\sr(H_2)=\vcs(H_2)=3$, and (b) applies with $d=3$.
+
+\emph{Polygon matrices.} For $n\ge3$ let $Q$ be a convex $n$-gon in $\R^2$ with vertices $q_1,\dots,q_n$ in cyclic order and sides $s_j=q_jq_{j+1}$ (indices mod $n$). The rows of $P_n$ are a point $o$ inside $Q$ and, for each $i$, the point $o_i=q_i+\eta(q_i-o)$ for a small $\eta>0$. Writing each side as $s_j\subseteq\{p:\ell_j(p)=0\}$ with $\ell_j$ affine and $\ell_j>0$ on the interior of $Q$, we have $\ell_j(o_i)=\ell_j(q_i)+\eta(\ell_j(q_i)-\ell_j(o))$; for the two sides at $q_i$ this is $-\eta\,\ell_j(o)<0$, and for every other side $\ell_j(q_i)>0$, so $\ell_j(o_i)>0$ once $\eta$ is small. So $o_i$ lies outside exactly the two sides $s_{i-1},s_i$ at $q_i$. The columns are the line at infinity (entry $+1$ for every row) and the $n$ sides (entry $+1$ if the point is on the side of $Q$, $-1$ otherwise). Writing $\ell_j(p)=\ip{a_j}{p}+\alpha_j$, the vectors $(p,1)$ for the rows $p$ and $(a_j,\alpha_j)$, $(0,0,1)$ for the columns represent $P_n$ in $\R^3$, so $\sr(P_n)\le3$. On the rows $o,o_i,o_{i+1}$, the columns infinity, $s_i$, $s_{i-1}$, $s_{i+1}$ read $(+,+,+)$, $(+,-,-)$, $(+,-,+)$, $(+,+,-)$: the point $o_{i+1}$ is outside only $s_i,s_{i+1}$, and $s_{i-1}\neq s_{i+1}$ because $n\ge3$. These are all sign vectors of length $3$ with first entry $+$, so $\vcs(P_n)\ge3$, and with Lemma~\ref{lem:vc}(a), $\sr(P_n)=\vcs(P_n)=3$. Part (b) with $d=3$ gives $\sr(P_n\otimes T(H))=3r$ for $e\ge3r-2$. (For $n=3$, $P_3$ is $H_2$ up to permuting rows and columns, so this case is the first statement of (d).)
+
+\paragraph{(e)} $T(H')$ has two rows that are not equal up to sign: the proof of Lemma~\ref{lem:tope}(b) shows that the first $r'\ge2$ columns carry every sign pattern up to sign, so there are at least $2^{r'-1}\ge2$ rows pairwise not equal up to sign. By Lemma~\ref{lem:vc}(b), $\vcs(T(H'))\ge2$, and Theorem~\ref{thm:main} with $d=2$ gives $\sr(T(H')\otimes T(H))\ge\min(2r,e+1)=2r$. Exchanging the roles (F2) gives $\ge2r'$. Finally $2\max(r,r')\ge r+r'=\sr(T(H))+\sr(T(H'))$ by Lemma~\ref{lem:tope}(b). \hfill$\qed$
+
+\section{Remarks and open questions}
+
+\paragraph{Learning-theory reading.} Read a sign matrix as a concept class (rows are points, columns are concepts); its sign-rank is the least dimension in which the class is realised by homogeneous halfspaces. The class of homogeneous halfspaces restricted to $e$ points in general position in $\R^r$ is, up to complements, $T(H)^T$, and $H_1\otimes T(H)$ is that class with the label multiplied by $(-1)^{ab}$ for a free bit $a$ on the point and a free bit $b$ on the concept. By (F1) and Corollary~\ref{cor:main}(a), this costs exactly $\min(2r,e+1)$ dimensions: the dimension doubles once the class has at least $2r-1$ points.
+
+\paragraph{When the shattering number is smaller than the sign-rank.} For $B=H_k$, $\vcs(H_k)=k+1$ while $\sr(H_k)=\Theta(2^{k/2})$ (\cite{For02}, \cite{Am26}), so for $e\ge(k+1)(r-1)+1$ Theorem~\ref{thm:main}, (F2) and Theorem~\ref{thm:amano} give only
+\[
+  (k+1)\,r\ \le\ \sr(H_k\otimes T(H))\ \le\ \min\bigl(\sr(H_k)\,r,\ 2^k+e-1\bigr).
+\]
+For $k\ge2$, $\sr(H_k)\le 2^{\lfloor k/2\rfloor}+2^{\lceil k/2\rceil}-1<2^k$, so the matrices $H_k\otimes T(H)$ never have sign-rank $2^k\,r$: doubling twice is never exact for them.
+
+\begin{question}\label{q:add}
+Is $\sr(A\otimes B)\ge\sr(A)+\sr(B)-1$ for all sign matrices $A,B$? Corollary~\ref{cor:main}(c) with Theorem~\ref{thm:amano} shows equality for Amano's matrices $W_{d,r}$, and Corollary~\ref{cor:main}(e) proves the inequality for pairs of tope matrices with $r,r'\ge2$, $e\ge2r-1$, $e'\ge2r'-1$ (if $r=1$ or $r'=1$ it holds with equality: a tope matrix with $r=1$ is a single row, so then $\sr(T(H')\otimes T(H))=\max(r,r')=r+r'-1$).
+\end{question}
+
+\begin{question}
+Determine $\sr(H_k\otimes T(H))$ in the range above; more generally, find a lower bound for $\sr(B\otimes T(H))$ that uses more of $B$ than $\vcs(B)$.
+\end{question}
+
+\begin{question}
+Characterise the sign matrices $A$ with $\sr(H_1\otimes A)=2\sr(A)$.
+\end{question}
+
+\section*{AI use statement}
+
+This note follows the Simons Institute working-group template for AI-use statements.
+
+\begin{center}
+\begin{tabular}{ll}
+Asking the research question & Yes\\
+Coming up with the approach & Yes\\
+Proof development & Yes\\
+Writing and exposition & Yes\\
+Checking for bugs & Yes\\
+Other supporting tasks (literature search, computation) & Yes
+\end{tabular}
+\end{center}
+
+AI systems are not authors. The author directed the project and is responsible for this note. The questions, results, proofs and text were produced by Anthropic's Claude models working through Claude Code. Claude Opus 5.5 posed the doubling question for tope matrices (as a follow-up of exact computations of $\sr(H_1\otimes A)$ for small $A$), found the cover of Section~\ref{sec:main}, wrote the proofs and drafted this text; it also ran exploratory computations (oriented-matroid satisfiability tests and a Stiefel--Whitney-height program in the sense of~\cite[p.~32]{FHV26}), which agreed with Corollary~\ref{cor:main}(a) on the ten cases tried with $r\le5$ and are not used here. A separate instance of Claude Opus 5.5 re-derived every proof from the statements alone (it found one missing hypothesis in a side remark that is not part of this note), and an instance of Claude Sonnet 5.5 re-implemented the computations without seeing the first code; a further Opus 5.5 instance read this note against its statements. These agent checks are not peer review. Literature searches (arXiv, ECCC, citation lists of~\cite{FHV26,HHM23} in OpenAlex, the Hexagon and Zenodo repositories, GitHub and web search) were run by Claude Sonnet 5.5 and Claude Opus 5.5. The upper bound~\eqref{eq:amano} and its consequence $\sr(H_1\otimes A)\le\min(m,n)+1$ were also found independently in this project and then found in~\cite{Am26}, which has priority and is credited throughout.
+
+\begin{thebibliography}{99}
+\bibitem{Am26} K.~Amano, \emph{The sign-rank of Sylvester Hadamard matrices is $\Theta(\sqrt N)$}, Hexagon preprint hexagon:2612.00218v1, 2 December 2026.
+\bibitem{AMY16} N.~Alon, S.~Moran and A.~Yehudayoff, \emph{Sign rank versus VC dimension}, Proc.\ 29th Conference on Learning Theory, PMLR 49 (2016), 47--80.
+\bibitem{For02} J.~Forster, \emph{A linear lower bound on the unbounded error probabilistic communication complexity}, J.\ Comput.\ System Sci.\ 65(4) (2002), 612--625.
+\bibitem{FS06} J.~Forster and H.~U.~Simon, \emph{On the smallest possible dimension and the largest possible margin of linear arrangements representing given concept classes}, Theoret.\ Comput.\ Sci.\ 350(1) (2006), 40--48.
+\bibitem{FHV26} F.~Frick, K.~Hosseini and A.~Vasileuski, \emph{A $\mathbb{Z}_2$-topological framework for sign-rank lower bounds}, arXiv:2604.01510v2, 2026.
+\bibitem{HHM23} H.~Hatami, K.~Hosseini and X.~Meng, \emph{A Borsuk--Ulam lower bound for sign-rank and its applications}, ECCC TR22-130 (2022); Proc.\ STOC 2023.
+\bibitem{Ka26} H.~Kadri, \emph{The sign-rank of point--line incidence over finite fields}, Zenodo record 24947206, version 2.0, 7 December 2026.
+\bibitem{Mat03} J.~Matou\v{s}ek, \emph{Using the Borsuk--Ulam Theorem}, Universitext, Springer, 2003.
+\bibitem{PS86} R.~Paturi and J.~Simon, \emph{Probabilistic communication complexity}, J.\ Comput.\ System Sci.\ 33(1) (1986), 106--123.
+\bibitem{Zh26} G.~Zhang, \emph{Sharp logarithmic-product bounds for list replicability of sign matrices}, arXiv:2611.10408v1, 2026.
+\end{thebibliography}
+
+\end{document}

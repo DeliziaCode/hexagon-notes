@@ -1,0 +1,25 @@
+# Hexagon notes
+
+Short mathematics notes by Timothy Werby, deposited on [Hexagon](https://hexagonmath.org). This repository keeps a copy of
+the current Hexagon version of each note. The Hexagon page of each note is the record of publication; this copy adds the
+checksums and timestamp proofs.
+
+| Hexagon | Version | Title | Files |
+|---|---|---|---|
+| [2612.00725](https://hexagonmath.org/2612.00725) | 3 | Multiplicative lower bounds for the sign-rank of Kronecker products with hyperplane-arrangement matrices | [`2612.00725/`](2612.00725/) |
+| [2612.00731](https://hexagonmath.org/2612.00731) | 1 | The number of independent sets modulo an odd prime is not definable in the uniform rank logic IFP+R | [`2612.00731/`](2612.00731/) |
+
+## What each folder holds
+
+- `<name>.pdf`: the PDF built from the source below. Hexagon compiles its own PDF from the same source.
+- `<name>.tex`: the LaTeX source exactly as uploaded to Hexagon.
+- `<name>-source.zip`: the same source as a zip.
+- `SHA256SUMS`: SHA-256 checksums of the PDF and the zip. Check them with `shasum -a 256 -c SHA256SUMS`.
+- `*.ots`: [OpenTimestamps](https://opentimestamps.org) proofs of the PDF and the zip. Check them with `ots verify <file>.ots`.
+
+How each note was produced, including the use of AI systems, is stated in the note itself.
+
+## License
+
+The notes are released under the Creative Commons Attribution 4.0 International License (CC BY 4.0), as on Hexagon. See
+`LICENSE`.
