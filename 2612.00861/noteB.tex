@@ -1,0 +1,291 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[shortlabels]{enumitem}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Inner product against linearly many halfspaces: an exponentially small correlation bound at any circuit depth},pdfauthor={Timothy Werby}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{question}[theorem]{Question}
+
+\newcommand{\IP}{\mathrm{IP}}
+\newcommand{\corr}{\operatorname{corr}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\one}{\mathbf{1}}
+
+\title{Inner product against linearly many halfspaces:\\ an exponentially small correlation bound at any circuit depth}
+\author{Timothy Werby\\ {\small ORCID 0009-0007-6424-8303}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $\IP_N(x,y)=\sum_i x_iy_i \bmod 2$ on $\{0,1\}^N\times\{0,1\}^N$. We show that every Boolean function $h$ of $k$ halfspaces $[\alpha_j(x)+\beta_j(y)\ge\theta_j]$ with arbitrary real weights, where each threshold $\theta_j$ may depend on the values of the earlier halfspaces, satisfies
+\[
+\bigl|\mathbb E_{x,y}(-1)^{h(x,y)+\IP_N(x,y)}\bigr|\;\le\;\sum_{j=0}^{N}c_j\min\bigl(2^{-N/2},2^{j-N}\bigr)\;\le\;2(1-z)^{-k}(2z)^{-N/2}
+\]
+for every $z\in[1/2,1)$, with $c_j=\binom{N-j+k-1}{k-1}$ for $j\ge1$ and $c_0=2\binom{N+k-1}{k-1}$. In particular, for every $0<\varepsilon\le1/2$ and every $k\le\varepsilon N$ the correlation is at most $2\cdot2^{-\beta(\varepsilon)N}$ with $\beta(\varepsilon)=\tfrac12-\varepsilon\log_2\frac{1+2\varepsilon}{2\varepsilon}-\tfrac12\log_2(1+2\varepsilon)$, which is positive exactly for $\varepsilon<\varepsilon_0=0.146907\ldots$ The class covers every threshold circuit of any depth, with arbitrary real weights and an arbitrary readout of its gate values, in which $k$ gates have a wire from an input. The earlier bounds of this kind that we know of (Nisan's communication argument; a range-tree argument in a recent unrefereed draft) are stated for $k=O(N/\log N)$; the range-tree argument with the exact number of its types already gives $k\le0.0818N$, and pooling the cells and bounding small nodes trivially raise this to $\varepsilon_0N$. The same argument gives: for adaptive decision trees whose queries are $[a(x)\ge b(y)]$ with arbitrary real functions $a,b$ (linear decision trees on the $2N$ bits, greater-than-oracle protocols), correlation $2^{-\Omega(N)}$ at every depth $k\le\varepsilon N$ with $\varepsilon<\varepsilon_1$, $\varepsilon_1=0.1315515$ to seven decimals, so every such protocol with correlation at least $\delta$ with $\IP_N$ makes at least $\varepsilon_1N-0.3706\,(1+\log_2(1/\delta))$ oracle calls; the same statements for every matrix $M$ on $X\times Y$ with entries in $[-1,1]$ and operator norm at most $2^{-\gamma n}\sqrt{|X||Y|}$, $|Y|=2^n$, for a fixed $\gamma>0$ (Paley matrices, bent-function matrices); and a leakage statement: inner-product masking hides its bit, up to statistical distance $2^{-\beta(\varepsilon)N}$, from $\varepsilon N$ joint threshold leaks of both shares. We also show that the accounting behind the bound cannot certify any correlation below $1$ beyond $\varepsilon_0N$ halfspaces without information about which node families halfspaces produce. The range $\varepsilon_0N<k<N/2$ is left open.
+\end{abstract}
+
+\section{Introduction}
+
+For $x,y\in\{0,1\}^N$ let $\IP_N(x,y)=\sum_{i=1}^Nx_iy_i\bmod 2$, and for a function $h:\{0,1\}^N\times\{0,1\}^N\to\{0,1\}$ let
+\[
+\corr(h)=\bigl|\mathbb E_{x,y}(-1)^{h(x,y)+\IP_N(x,y)}\bigr|,
+\]
+with $x,y$ independent and uniform. So $h$ agrees with $\IP_N$ on a $\frac12+\frac12\corr(h)$ fraction of the inputs, if $\corr(h)$ is attained with the right sign.
+
+Inner product is the standard example of a function with small discrepancy: every combinatorial rectangle $A\times S$ has $|\sum_{x\in A,y\in S}(-1)^{\IP_N(x,y)}|\le2^{N/2}\sqrt{|A||S|}$ (Lindsey's lemma; see Chor and Goldreich~\cite{CG88}). Threshold gates (halfspaces) are not rectangles, and the question how many halfspaces a function needs before it can correlate with $\IP_N$ has a long history. Nisan~\cite[Thms.~1 and~1a]{Nis94} showed that a threshold gate on $m$ variables has a public-coin randomized protocol of cost $O(\log m+\log(1/\delta))$ with error $\delta$; as Chen, Santhanam and Srinivasan explain~\cite[Sect.~1 and the paragraph after Cor.~3.1]{CSS18}, this gives exponentially small correlation bounds for inner product against threshold circuits of any depth with $n^{1-\Omega(1)}$ gates. Nisan also proved that every circuit of threshold gates computing $\IP_N$ exactly needs $\Omega(N/\log N)$ gates and every majority vote of threshold gates computing it needs $2^{\Omega(N)}$ of them~\cite[Thms.~2 and~4]{Nis94}. Gr\"oger and Tur\'an~\cite[Thm.~3]{GT91} proved that randomized linear decision trees computing $\IP_N$ with error $\epsilon<1/4$ on every input make, on some input, at least $(1-4\epsilon)(N/2+\log(1-4\epsilon))/(4\log3)$ queries in expectation; their distributional form (eq.~(6) in the proof of their Thm.~3) bounds the advantage of depth-$k$ trees under the uniform distribution by $O(k/N)$, which says nothing for $k\ge N/(4\log_23)=0.158N$; by their Sect.~5 these bounds hold for trees with arbitrary separable tests $f(x)+g(y)\ge\gamma$, the model of Theorem~\ref{thm:treeintro} below. For exact computation, every threshold circuit computing $\IP_N$ has at least $N/2$ gates (Roychowdhury, Orlitsky and Siu~\cite[Example~4]{ROS94}). A recent unrefereed research draft of Schlesinger~\cite[Lemma~3.5, Thm.~3.6]{Sch26} decomposes the cells of a tree of halfspace queries by a multi-level dyadic range tree and obtains agreement at most $\frac12+(2N+2)^k2^{-N/2-1}$ for every threshold circuit with $k$ input-reading gates, which is nontrivial for $k=O(N/\log N)$; the draft shows that exact computation needs at least $N/2-2$ input-reading gates~\cite[Thm.~7.2, as quoted on p.~16]{Sch26} and states as open whether $k=(\frac12-\epsilon)N$ input-reading gates can have advantage $\Omega(1)$~\cite[p.~16]{Sch26}. Kabanets, Koroth, Lu, Myrisiotis and Oliveira~\cite[Thm.~19]{KKLMO20} prove average-case lower bounds for (generalised) inner product against de Morgan formulas of size $s$ up to nearly quadratic whose leaves are threshold gates or other functions of low communication complexity; their bound involves $\log^2(1/\epsilon)$ and, as we read it, certifies for $s$ of order $N$ an advantage bound of the form $2^{-\Theta(N^{1/4})}$, and it concerns formulas, not arbitrary functions of the leaves.
+
+We show that for every fixed $\varepsilon<\varepsilon_0=0.1469\ldots$, functions of $k\le\varepsilon N$ halfspaces have correlation $2^{-\Omega(N)}$ with $\IP_N$. The range $\varepsilon_0N<k<N/2$ of the question in~\cite[p.~16]{Sch26} stays open.
+
+\paragraph{The model.} A \emph{comparison gate} on $X\times Y$ is a function $[a(x)\ge b(y)]$ with $a:X\to\R$ and $b:Y\to\R$ arbitrary. A halfspace $[\alpha(x)+\beta(y)\ge\theta]$ on $\{0,1\}^N\times\{0,1\}^N$ with real weights is the comparison gate with $a=\alpha-\theta$, $b=-\beta$. A \emph{sequential comparison family} of length $k$ is a list of gates
+\begin{equation}\label{eq:family}
+v_j(x,y)=\bigl[a_j(x;v_1,\dots,v_{j-1})\ge b_j(y)\bigr],\qquad j=1,\dots,k,
+\end{equation}
+in which $b_j:Y\to\R$ is fixed and $a_j$ may depend on $x$ and on the values $v_1,\dots,v_{j-1}$ of the earlier gates. Let $h$ be any function of $(v_1,\dots,v_k)$. This covers every threshold circuit of any depth, with arbitrary real weights, in which exactly $k$ gates have a wire from an input (\emph{input-reading gates}): list the input-reading gates $G_1,\dots,G_k$ in the order in which they appear in a topological order of the whole circuit; by induction along that order, every gate without input wires is a function of the input-reading gates before it, so $G_j=[\alpha_j(x)+\beta_j(y)+\lambda_j(v_1,\dots,v_{j-1})\ge t_j]$ for some real function $\lambda_j$, which has the form~\eqref{eq:family}; and any readout of the gate values is a function of $(v_1,\dots,v_k)$. Gates without input wires are not counted and may compute arbitrary Boolean functions.
+
+\begin{theorem}[Theorem~\ref{thm:gen} for $\IP_N$]\label{thm:main}
+For every $N\ge1$, $k\ge1$, every sequential comparison family~\eqref{eq:family} of length $k$ on $\{0,1\}^N\times\{0,1\}^N$ and every $h:\{0,1\}^k\to\{0,1\}$,
+\[
+\corr(h(v_1,\dots,v_k))\;\le\;B(N,k):=\sum_{j=0}^{N}c_j\min\bigl(2^{-N/2},2^{j-N}\bigr),
+\]
+where $c_j=\binom{N-j+k-1}{k-1}$ for $1\le j\le N$ and $c_0=2\binom{N+k-1}{k-1}$.
+\end{theorem}
+
+\begin{corollary}[linear regime]\label{cor:lin}
+For every $N,k\ge1$ and every $z\in[1/2,1)$, $B(N,k)\le2(1-z)^{-k}(2z)^{-N/2}$. Hence, for every $0<\varepsilon\le1/2$ and every $k\le\varepsilon N$,
+\[
+\corr(h)\le2\cdot2^{-\beta(\varepsilon)N},\qquad \beta(\varepsilon)=\tfrac12-\varepsilon\log_2\tfrac{1+2\varepsilon}{2\varepsilon}-\tfrac12\log_2(1+2\varepsilon)=\tfrac12-\bigl(\tfrac12+\varepsilon\bigr)H\!\Bigl(\tfrac{2\varepsilon}{1+2\varepsilon}\Bigr),
+\]
+$H$ the binary entropy. The function $\beta$ is strictly decreasing on $(0,1/2]$, tends to $1/2$ as $\varepsilon\to0$, and has a unique zero $\varepsilon_0=0.1469076867\ldots$; so the bound is $2^{-\Omega(N)}$ for every fixed $\varepsilon<\varepsilon_0$. Values: $\beta(0.01)=0.4290$, $\beta(0.05)=0.2583$, $\beta(0.10)=0.1100$, $\beta(0.14)=0.0150$ (rounded to four decimals).
+\end{corollary}
+
+The bound of Theorem~\ref{thm:main} is below $1$ for the first time at $N=5,10,16,22$ for $k=1,2,3,4$ (computed exactly). A majority vote of $t$ functions, each a function of $k\le\varepsilon N$ halfspaces, that computes $\IP_N$ on every input has $t\ge 2^{\beta(\varepsilon)N-1}$ (Remark~\ref{rem:maj}); this extends Nisan's bound for majorities of single threshold gates~\cite[Thm.~4]{Nis94}.
+
+\begin{theorem}[adaptive trees; Theorem~\ref{thm:tree}]\label{thm:treeintro}
+Let $T$ be a decision tree of depth at most $k$ on $\{0,1\}^N\times\{0,1\}^N$ whose internal nodes query comparison gates $[a(x)\ge b(y)]$, with $a,b$ arbitrary real functions chosen by the node, and whose leaves carry arbitrary labels. Then for every $z\in[1/2,1)$
+\[
+\corr(T)\le 2\Bigl(\frac{2-z}{1-z}\Bigr)^k(2z)^{-N/2}.
+\]
+Let $\varepsilon_1$ ($=0.1315515$ to seven decimals) be the unique $\varepsilon>0$ with $\min_{1/2\le z<1}\bigl[\varepsilon\log_2\frac{2-z}{1-z}-\frac12\log_2(2z)\bigr]=0$, attained at $z_1$ ($=0.8179421$ to seven decimals). For every $0<\varepsilon<\varepsilon_1$ and every $k\le\varepsilon N$, $\corr(T)\le2\cdot2^{-\varphi(\varepsilon)N}$ with $\varphi(\varepsilon)=-\min_{1/2\le z<1}\bigl[\varepsilon\log_2\frac{2-z}{1-z}-\frac12\log_2(2z)\bigr]>0$.
+\end{theorem}
+
+Such trees include linear decision trees on the $2N$ bits, and deterministic protocols with a greater-than oracle.
+
+\begin{corollary}[greater-than-oracle protocols]\label{cor:gt}
+Let $\Pi$ be a deterministic two-party protocol for $\IP_N$ in which every step is a call $[a(x)\ge b(y)]$ to a greater-than oracle, with $a,b$ arbitrary real functions chosen by the transcript so far (an ordinary bit sent by either party is such a call with $b$, respectively $a$, constant). If $\Pi$ makes at most $k$ calls on every input and $\corr(\Pi)\ge\delta>0$, then
+\[
+k\;\ge\;\varepsilon_1N-c_1\bigl(1+\log_2(1/\delta)\bigr),\qquad c_1=1/\log_2\tfrac{2-z_1}{1-z_1}=0.3705308\ldots<0.3706.
+\]
+By Yao's principle, the same holds for public-coin randomized protocols that are correct with probability at least $\frac12+\frac\delta2$ on every input.
+\end{corollary}
+
+\begin{corollary}[leakage from inner-product masking]\label{cor:leak}
+Let $(x,y)$ be uniform on $\{0,1\}^N\times\{0,1\}^N$, $b=\IP_N(x,y)$, $u$ a uniform bit independent of $(x,y)$, and $L=(v_1,\dots,v_k)$ a sequential comparison family~\eqref{eq:family} (for example $k$ halfspaces of the $2N$ share bits, each threshold depending on the earlier leaked bits). Then the statistical distance satisfies
+\[
+\mathrm{SD}\bigl((L,b),(L,u)\bigr)=\tfrac12\max_h\corr(h(L))\le 2^{-\beta(\varepsilon)N}
+\]
+for every $0<\varepsilon\le1/2$ and $k\le\varepsilon N$, and $\mathrm{SD}(L\mid b=0,\;L\mid b=1)\le4\cdot2^{-\beta(\varepsilon)N}$. If the queries are chosen adaptively (a tree as in Theorem~\ref{thm:treeintro}, $L$ its transcript), $\mathrm{SD}((L,b),(L,u))\le2^{-\varphi(\varepsilon)N}$ and $\mathrm{SD}(L\mid b=0,\;L\mid b=1)\le4\cdot2^{-\varphi(\varepsilon)N}$ for every $0<\varepsilon<\varepsilon_1$ and $k\le\varepsilon N$.
+\end{corollary}
+
+So a secret bit stored as the inner product of two random shares stays hidden from a linear number of threshold-type leakage functions of the two shares taken jointly. Goyal, Ishai, Maji, Sahai and Sherstov~\cite[Def.~10, Thm.~3]{GIMSS16} treat leakage given by $c$-bit deterministic communication protocols between the shares, which splits the input into $2^c$ rectangles; a single halfspace of both shares is not of this kind for small $c$.
+
+Theorem~\ref{thm:main} is the case $M=((-1)^{\IP_N(x,y)})$ of a statement for every matrix $M$ with entries in $[-1,1]$ (Theorem~\ref{thm:gen}); it uses only the operator norm of $M$. Section~\ref{sec:apps} gives Paley (quadratic-character) matrices and the matrices $(-1)^{f(x\oplus y)}$ of bent functions $f$. Section~\ref{sec:limit} shows that the accounting of the proof cannot pass $\varepsilon_0$ (Proposition~\ref{prop:acc}).
+
+\paragraph{What is ours, and what is not.} The decomposition of the $y$-sections of a cell into the nodes of a nested dyadic range tree, grouped into classes with pairwise disjoint sides, and the Cauchy--Schwarz step per class are Schlesinger's~\cite[Lemma~3.5, Thm.~3.6]{Sch26}; his Theorem~3.6 is stated for adaptive trees of separable comparisons and for every matrix through its spectral norm. The rectangle bound is Lindsey's lemma~\cite{CG88}. His proof bounds the number of classes by $(N+1)^k$; their exact number is $\binom{N+k}{k}$ (multisets of $k$ sizes), the standard count of the nodes of a range tree (see, for example, the node count in~\cite[Lemma~4.1]{IPS13}). With it, his Theorem~3.6 already gives correlation at most $2^k\binom{N+k}{k}2^{-N/2}$, which is $2^{-\Omega(N)}$ for every $k\le\varepsilon N$ with $\varepsilon<0.0818$, for adaptive comparison trees and for every $\pm1$ matrix of norm $2^{N/2}$. So the existence of a linear regime is a one-line consequence of~\cite{Sch26}, which the draft does not state. What the present note adds, to our knowledge, is the following: (i) one hierarchy on $Y$ serves every $x$ and all $2^k$ answer patterns at once (``pooling''), because the dyadic intervals are cut in the order of $b_j$, which depends neither on $x$ nor on the earlier answers (Lemma~\ref{lem:tree}(b), (c)); this removes the factor $2^k$ and moves the threshold to $0.1048$; (ii) the trivial bound for the nodes of size below $2^{N/2}$ (``damping''; a size cut-off of this kind for rectangles appears in the remark after~\cite[Thm.~3.6]{Sch26}), which moves it to $\varepsilon_0=0.1469$; (iii) the pooled count for adaptive trees ($\varepsilon_1=0.1316$), Corollaries~\ref{cor:gt} and~\ref{cor:leak} with these constants, the formulation for sequential families and for matrices with entries in $[-1,1]$ on unequal sides, and the limit of the method in Proposition~\ref{prop:acc}. (Thresholds computed numerically to four decimals.) The constant $\varepsilon_0$ is not new as a number: Impagliazzo, Paturi and Schneider~\cite[Cor.~4.2]{IPS13} compare the same binomial $\binom{(1/2+\delta)n}{\delta n}$ with $2^{n/2}$ in a satisfiability algorithm for $0$-$1$ programs with $\delta n$ constraints and state the threshold $0.136$ from an entropy estimate; the exact threshold of that comparison is $\varepsilon_0$. The steps are short; we describe the result as a sharpening of a range-tree discrepancy argument, modest in its technique. Our literature search is described in the AI-use statement.
+
+\section{The pooled range tree}\label{sec:tree}
+
+Throughout, $X$ and $Y$ are finite sets, $n\ge1$ is an integer with $|Y|\le2^n$, and $v_1,\dots,v_k$ is a sequential comparison family~\eqref{eq:family} on $X\times Y$. Add $2^n-|Y|$ dummy elements to $Y$ to obtain $\hat Y$ with $|\hat Y|=2^n$, and set $b_j(\text{dummy})=+\infty$; fix once and for all a linear order of $\hat Y$ (the \emph{index order}) used to break ties.
+
+\paragraph{The hierarchy.} Level $0$ has the single node $\hat Y$. Let $B$ be a node at level $j-1$ ($1\le j\le k$) with $|B|=2^e$. List $B$ in increasing order of $b_j$, ties broken by the index order, as positions $0,1,\dots,2^e-1$. The \emph{dyadic intervals} of $B$ are the sets of positions $[i2^s,(i+1)2^s)$, $0\le s\le e$; they form a complete binary tree with root $B$. The children of $B$ at level $j$ are: $B$ itself (slot \emph{root}); every dyadic interval of size $2^s$ for $0\le s\le e-1$ (slot \emph{off}$(s)$); and every single position (slot \emph{leaf}). A node is a set together with the sequence of slots that leads to it; its \emph{type} is that sequence $(\sigma_1,\dots,\sigma_j)$. Off$(0)$ and leaf are different slots, although both give single positions.
+
+\paragraph{The nodes used by $x$.} Fix $x\in X$. We define the nodes used by $x$ at each level, together with the values of $v_1,\dots,v_j$ on them. The node $\hat Y$ is used. Let $B$ be used at level $j-1$, with $v_1,\dots,v_{j-1}$ constant on $(\{x\}\times B)\cap(X\times Y)$, with value $w$. For $y\in B$ we have $v_j(x,y)=1$ exactly when $b_j(y)\le a_j(x;w)$, so the positions of $B$ with $v_j=1$ form a prefix $[0,L)$ (dummies come last and are not in $Y$). If $L\in\{0,2^e\}$, $x$ uses $B$ in slot root. Otherwise follow the path of the binary tree of dyadic intervals from $B$ down to the single position $L$; at each step, the child that does not contain $L$ lies wholly inside $[0,L)$ if it is a left child and wholly inside $(L,2^e)$ if it is a right child. Then $x$ uses these children, one of each size $2^s$, $0\le s\le e-1$ (slot off$(s)$), and the position $\{L\}$ (slot leaf), which lies in the suffix. These nodes are pairwise disjoint, their union is $B$, and $v_j(x,\cdot)$ is constant on each of them.
+
+\begin{lemma}\label{lem:tree}
+For every $x\in X$:
+\begin{enumerate}[(a)]
+\item the nodes used by $x$ at level $k$ partition $\hat Y$, and $v_1,\dots,v_k$ are constant on each of them (restricted to $Y$);
+\item two different nodes of the same type are disjoint;
+\item $x$ uses at most one node of each type;
+\item every node of a type whose last size is $2^e$ has at most $2^e$ elements; and the number of types $(\sigma_1,\dots,\sigma_k)$ of level $k$ whose last size is $2^e$ is at most $c_e(n,k)$, where $c_e(n,k)=\binom{n-e+k-1}{k-1}$ for $1\le e\le n$ and $c_0(n,k)=2\binom{n+k-1}{k-1}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) By induction on the level, from the last paragraph. (b) Let $S\neq S'$ have the same type and let $i$ be the first level at which their ancestors differ; their ancestors at level $i-1$ coincide, say $B$, and both level-$i$ ancestors are children of $B$ in the same slot. The slot root has one child; two different dyadic intervals of the same size are disjoint; two different positions are disjoint. Descendants are subsets, so $S\cap S'=\emptyset$. (c) For fixed $x$ and a used node $B$, the used children of $B$ have pairwise different slots. So given a type, the used node of that type is determined level by level, if it exists. (d) A node of a type with last size $2^e$ is a set of size $2^e$ in $\hat Y$. For the count, write $e_0=n$ and $e_j$ for the size exponent after slot $\sigma_j$: root keeps $e_j=e_{j-1}$, off$(s)$ gives $e_j=s<e_{j-1}$, leaf gives $e_j=0<e_{j-1}$ (when $e_{j-1}=0$ only root is possible). For $e\ge1$ the map from types to sequences $n\ge e_1\ge\dots\ge e_{k-1}\ge e_k=e$ is a bijection, and these sequences are the multisets of size $k-1$ from the $n-e+1$ values $e,\dots,n$, of which there are $\binom{n-e+k-1}{k-1}$. For $e=0$ the sequence $n\ge e_1\ge\dots\ge e_{k-1}\ge0=e_k$ has exactly one step from a positive exponent to $0$ (as $n\ge1$), which is taken by off$(0)$ or by leaf; there are $\binom{n+k-1}{k-1}$ sequences, so at most $2\binom{n+k-1}{k-1}$ types.
+\end{proof}
+
+\section{The main bound}\label{sec:main}
+
+\begin{theorem}\label{thm:gen}
+Let $X$, $Y$ be finite, $n\ge1$ with $|Y|\le2^n$, $M:X\times Y\to\R$ with $|M[x,y]|\le1$ for all $x,y$ and operator norm $\|M\|\le\sigma$, and $\delta=\sigma/\sqrt{|X||Y|}$. For every $k\ge1$, every sequential comparison family $v_1,\dots,v_k$ on $X\times Y$ and every $h:\{0,1\}^k\to\{0,1\}$,
+\[
+\frac{1}{|X||Y|}\Bigl|\sum_{x\in X,\,y\in Y}(-1)^{h(v(x,y))}M[x,y]\Bigr|\;\le\;\sum_{e=0}^{n}c_e(n,k)\min\Bigl(\delta,\frac{2^e}{|Y|}\Bigr).
+\]
+\end{theorem}
+
+\begin{proof}
+Extend $M$ by zero columns to $X\times\hat Y$; this changes neither the sum nor $\|M\|$. For a node $S$ of level $k$ let $A_S$ be the set of $x$ that use $S$, and for $x\in A_S$ let $\eta_S(x)\in\{\pm1\}$ be the value of $(-1)^{h(v(x,y))}$ for $y\in S\cap Y$ (well defined by Lemma~\ref{lem:tree}(a)). By Lemma~\ref{lem:tree}(a),
+\[
+\sum_{x,y}(-1)^{h(v(x,y))}M[x,y]=\sum_{\tau}\sum_{S\text{ of type }\tau}\ \sum_{x\in A_S}\eta_S(x)\,(M\one_{S\cap Y})(x),
+\]
+the outer sum over the types $\tau$ of level $k$. Fix a type $\tau$ with last size $2^e$. For each $S$ of type $\tau$, the inner sum is $u_S^{\top}M\one_{S\cap Y}$ with $u_S=\eta_S\one_{A_S}$, so its absolute value is at most $\sigma\sqrt{|A_S|\,|S\cap Y|}$, and also at most $|A_S|\,|S|\le|A_S|2^e$. The sets $A_S$ for $S$ of type $\tau$ are pairwise disjoint by Lemma~\ref{lem:tree}(c), and the sets $S\cap Y$ are pairwise disjoint by Lemma~\ref{lem:tree}(b). By Cauchy--Schwarz,
+\[
+\sum_{S\text{ of type }\tau}\bigl|u_S^\top M\one_{S\cap Y}\bigr|\le\min\Bigl(\sigma\sqrt{\textstyle\sum_S|A_S|}\sqrt{\textstyle\sum_S|S\cap Y|},\ 2^e\textstyle\sum_S|A_S|\Bigr)\le\min\bigl(\sigma\sqrt{|X||Y|},\ 2^e|X|\bigr).
+\]
+Divide by $|X||Y|$ and sum over the types, using Lemma~\ref{lem:tree}(d).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Take $X=Y=\{0,1\}^N$, $n=N$ and $M[x,y]=(-1)^{\IP_N(x,y)}$. Then $M=H^{\otimes N}$ with $H=\left(\begin{smallmatrix}1&1\\1&-1\end{smallmatrix}\right)$, so $MM^\top=2^NI$ and $\|M\|=2^{N/2}$, $\delta=2^{-N/2}$, $2^e/|Y|=2^{e-N}$.
+\end{proof}
+
+\begin{lemma}\label{lem:z}
+Let $a_0,a_1,\dots$ be the coefficients of a power series $F(z)=\sum_ma_mz^m$ with $a_m\ge0$ that converges on $[0,1)$, let $n\ge1$, $0<\gamma\le1$ and $z\in[1/2,1)$. Then
+\[
+\sum_{m=0}^{n}a_m\min(2^{-\gamma n},2^{-m})+a_n\min(2^{-\gamma n},2^{-n})\le2F(z)(2z)^{-\gamma n}.
+\]
+\end{lemma}
+
+\begin{proof}
+If $m\le\gamma n$ then $2^{-\gamma n}\le2^{-\gamma n}z^{m-\gamma n}=z^m(2z)^{-\gamma n}$, as $z\le1$. If $m\ge\gamma n$ then $2^{-m}=z^m(2z)^{-m}\le z^m(2z)^{-\gamma n}$, as $2z\ge1$. So every term, the doubled one included, is at most $a_mz^m(2z)^{-\gamma n}$, and the sum is at most $2\sum_ma_mz^m(2z)^{-\gamma n}$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:lin}]
+Since $(1-z)^{-k}=\sum_{m\ge0}\binom{m+k-1}{k-1}z^m$, we have $c_e(N,k)=[z^{N-e}](1-z)^{-k}$ for $e\ge1$ and $c_0(N,k)=2[z^N](1-z)^{-k}$; Lemma~\ref{lem:z} with $m=N-e$ and $\gamma=1/2$ gives $B(N,k)\le2(1-z)^{-k}(2z)^{-N/2}$. Take $z=1/(1+2\varepsilon)\in[1/2,1)$. As $(1-z)^{-1}=(1+2\varepsilon)/(2\varepsilon)>1$ and $k\le\varepsilon N$,
+\[
+\log_2\bigl((1-z)^{-k}(2z)^{-N/2}\bigr)\le N\Bigl(\varepsilon\log_2\tfrac{1+2\varepsilon}{2\varepsilon}+\tfrac12\log_2\tfrac{1+2\varepsilon}{2}\Bigr)=-\beta(\varepsilon)N.
+\]
+With $p=2\varepsilon/(1+2\varepsilon)$ one has $(\frac12+\varepsilon)H(p)=-\varepsilon\log_2p-\frac12\log_2(1-p)=\varepsilon\log_2\frac{1+2\varepsilon}{2\varepsilon}+\frac12\log_2(1+2\varepsilon)$, which gives the second form of $\beta$. Its derivative is $\frac{d}{d\varepsilon}\bigl[(\frac12+\varepsilon)H(p)\bigr]=\log_2\frac{1+2\varepsilon}{2\varepsilon}>0$, so $\beta$ is strictly decreasing; $\beta(\varepsilon)\to1/2$ as $\varepsilon\to0$ and $\beta(1/2)=\frac12-\frac12\log_22-\frac12\log_22<0$, so $\beta$ has exactly one zero in $(0,1/2]$. Its value and the listed values of $\beta$ were computed numerically (bisection, double precision).
+\end{proof}
+
+\begin{remark}[small $N$]\label{rem:small}
+For $k=1$ the bound is $B(N,1)=(N/2+2)2^{-N/2}$ for even $N$ and $((N+1)/2+\sqrt2)2^{-N/2}$ for odd $N$. Computed exactly, $B(N,k)<1$ holds for the first time at $N=5,10,16,22$ for $k=1,2,3,4$; for instance $B(10,2)=0.904$, $B(20,4)=1.44$, $B(40,4)=0.0124$, $B(200,20)=2.89\cdot10^{-8}$ (rounded to three significant digits).
+\end{remark}
+
+\begin{remark}[majority votes]\label{rem:maj}
+If $\IP_N=\mathrm{MAJ}(f_1,\dots,f_t)$ on every input with $t$ odd, then $\sum_i(-1)^{f_i+\IP_N}\ge1$ pointwise, so some $f_i$ has $\corr(f_i)\ge1/t$. If every $f_i$ is a function of a sequential comparison family of length $k\le\varepsilon N$, Corollary~\ref{cor:lin} gives $t\ge2^{\beta(\varepsilon)N-1}$ (for even $t$ with either tie rule, add a constant function: $t+1\ge2^{\beta(\varepsilon)N-1}$).
+\end{remark}
+
+\section{Adaptive trees}\label{sec:adaptive}
+
+\begin{theorem}\label{thm:tree}
+Let $X,Y,n,M,\sigma,\delta$ be as in Theorem~\ref{thm:gen}, and let $T$ be a decision tree of depth at most $k$ on $X\times Y$ whose internal nodes $\pi$ query comparison gates $[a_\pi(x)\ge b_\pi(y)]$ with arbitrary real functions $a_\pi,b_\pi$, and whose leaves carry labels in $\{0,1\}$. Let $F(z)=(2-z)/(1-z)$ and $W_k(e)=[z^{n-e}]F(z)^k$ for $1\le e\le n$, $W_k(0)=2[z^n]F(z)^k$. Then
+\[
+\frac{1}{|X||Y|}\Bigl|\sum_{x,y}(-1)^{T(x,y)}M[x,y]\Bigr|\le\sum_{e=0}^{n}W_k(e)\min\Bigl(\delta,\frac{2^e}{|Y|}\Bigr).
+\]
+If $|Y|=2^n$ and $\delta\le2^{-\gamma n}$ with $0<\gamma\le1$, the right-hand side is at most $2F(z)^k(2z)^{-\gamma n}$ for every $z\in[1/2,1)$.
+\end{theorem}
+
+\begin{proof}
+Pad every root-to-leaf path to length exactly $k$ with constant queries ($a\equiv0$, $b\equiv1$), and pad $Y$ to $\hat Y$ as in Section~\ref{sec:tree}, with $b_\pi(\text{dummy})=+\infty$ for every $\pi$. A node at level $j-1$ is now a pair $(B,\pi)$ of a set $B$ and a path $\pi$ of $j-1$ answers in $T$, which fixes the query $[a_\pi(x)\ge b_\pi(y)]$ asked next; the level-$0$ node is $(\hat Y,\emptyset)$. List $B$ in increasing order of $b_\pi$ (ties by the index order) and form its dyadic intervals. The children of $(B,\pi)$, for $|B|=2^e\ge2$, are: $(B,\pi0)$ and $(B,\pi1)$ (slots root-$0$ and root-$1$); each dyadic interval $I$ of size $2^s$, $0\le s\le e-1$, as $(I,\pi c)$ with $c=1$ if $I$ is a left child in the binary tree of dyadic intervals and $c=0$ if it is a right child (slot off$(s)$); and each single position $\{p\}$ as $(\{p\},\pi0)$ (slot leaf). A node with $|B|=1$ carries no path (it is given by its set and its type), and its only child is itself (slot root).
+
+For fixed $x$, the used nodes are defined as in Section~\ref{sec:tree}: if $(B,\pi)$ with $|B|\ge2$ is used, every $y\in B\cap Y$ follows the path $\pi$ in $T$ on input $(x,y)$; the answers $[a_\pi(x)\ge b_\pi(y)]$, $y\in B$, are $1$ exactly on a prefix $[0,L)$ of positions; if $L\in\{0,2^e\}$ the used child is $(B,\pi c)$ with $c$ the common answer, and otherwise the used children are the off-path dyadic intervals (left children on the side with answer $1$, right children on the side with answer $0$) and the position $L$ (answer $0$), each with its answer recorded. A used singleton stays used. As in Lemma~\ref{lem:tree}: (a) the used nodes of level $k$ partition $\hat Y$, and $T(x,\cdot)$ is constant on each of them: on a node with a path, all of its $y$ reach the same leaf of $T$, and a singleton has one element; (b) two different nodes of the same type have disjoint sets (at the first level where their ancestors differ, the common parent and the slot determine the child, except for off$(s)$ and leaf, whose different children are disjoint; nodes of size $1$ carry no path, so this argument applies to them as well); (c) $x$ uses at most one node of each type; (d) a node whose type ends at size exponent $e$ has $2^e$ elements.
+
+Count of types, weighted: from size exponent $e\ge1$ the slots are root-$0$ and root-$1$ (staying at $e$), off$(s)$ for $1\le s\le e-1$ (one each) and the two slots off$(0)$ and leaf (to exponent $0$); from exponent $0$ there is one slot. Types of level $k$ ending at $e\ge1$ never visit exponent $0$, so their number is the coefficient of $z^{n-e}$ in $(2+z+z^2+\cdots)^k=F(z)^k$, where a step of weight $z^d$ lowers the exponent by $d$. A type ending at $0$ first reaches $0$ at some step $i$; its number of realisations is (product over the first $i-1$ steps)$\times2\times1^{k-i}$, while the term of $F(z)^k$ with the same exponents, the step $i$ counted once inside $z^{d}$ and the later steps as the weight-$2$ stays, is (product over the first $i-1$ steps)$\times1\times2^{k-i}$. So the number of types ending at $0$ is at most $2[z^n]F(z)^k=W_k(0)$. The rest of the proof of Theorem~\ref{thm:gen} applies unchanged. The last statement is Lemma~\ref{lem:z} with $a_m=[z^m]F(z)^k$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:treeintro}]
+Apply Theorem~\ref{thm:tree} to $M=((-1)^{\IP_N})$ with $n=N$, $\gamma=1/2$. For $k\le\varepsilon N$ the bound is at most $2\cdot2^{N g(\varepsilon)}$ with $g(\varepsilon)=\inf_{1/2\le z<1}[\varepsilon\log_2F(z)-\frac12\log_2(2z)]$ (as $F(z)>1$). For fixed $\varepsilon>0$ the bracket tends to $+\infty$ as $z\to1$, so the infimum is a minimum. Each bracket is affine and strictly increasing in $\varepsilon$ (because $\log_2F(z)\ge\log_23>0$), so $g$ is strictly increasing and continuous. At $z=9/10$, $\varepsilon\log_2 11-\frac12\log_2 1.8<0$ for $\varepsilon<0.12$, so $g<0$ there; at $\varepsilon=1/2$ every bracket equals $\frac12\log_2\frac{2-z}{2z(1-z)}>0$, since $2z(1-z)\le\frac12<1\le 2-z$. So $g$ has exactly one zero $\varepsilon_1\in(0.12,1/2)$, and $\varphi=-g>0$ on $(0,\varepsilon_1)$. The decimals of $\varepsilon_1$ and of the minimising point $z_1$ were computed numerically; at $\varepsilon_1$ the minimum is attained where the derivative in $z$ vanishes, $2\varepsilon z=(1-z)(2-z)$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:gt}]
+A protocol of the stated kind is a decision tree as in Theorem~\ref{thm:treeintro}; an ordinary bit $\mu(x)\in\{0,1\}$ sent by the first party is the call $[\mu(x)\ge\frac12]$, and a bit $\mu(y)$ of the second party is $[\frac12\ge1-\mu(y)]$, both of the form $[a(x)\ge b(y)]$. Theorem~\ref{thm:tree} gives $\delta\le2F(z)^k(2z)^{-N/2}$ for every $z\in[1/2,1)$, so $k\log_2F(z)\ge\frac N2\log_2(2z)-1-\log_2(1/\delta)$. At $z=z_1$, where $\varepsilon_1\log_2F(z_1)=\frac12\log_2(2z_1)$, this is the stated bound. Yao's principle: a public-coin protocol correct with probability $\ge\frac12+\frac\delta2$ on every input has, for some fixed value of the coins, $\mathbb E_{x,y}(-1)^{\Pi(x,y)+\IP_N(x,y)}\ge\delta$ under the uniform distribution.
+\end{proof}
+
+\section{Leakage}\label{sec:leak}
+
+\begin{proof}[Proof of Corollary~\ref{cor:leak}]
+For each value $\ell$ of $L$ write $A_\ell=\Pr[L=\ell,b=0]$ and $B_\ell=\Pr[L=\ell,b=1]$. Then $\Pr[L=\ell,u=c]=(A_\ell+B_\ell)/2$ for $c\in\{0,1\}$, and
+\[
+\begin{split}
+\mathrm{SD}\bigl((L,b),(L,u)\bigr)&=\tfrac12\sum_\ell\Bigl(\bigl|A_\ell-\tfrac{A_\ell+B_\ell}{2}\bigr|+\bigl|B_\ell-\tfrac{A_\ell+B_\ell}2\bigr|\Bigr)\\
+&=\tfrac12\sum_\ell|A_\ell-B_\ell|=\tfrac12\max_h\Bigl|\sum_\ell(-1)^{h(\ell)}(A_\ell-B_\ell)\Bigr|,
+\end{split}
+\]
+the maximum attained by $h(\ell)=[A_\ell<B_\ell]$; and $\sum_\ell(-1)^{h(\ell)}(A_\ell-B_\ell)=\mathbb E(-1)^{h(L)+b}$. So $\mathrm{SD}=\frac12\max_h\corr(h(L))$, and Corollary~\ref{cor:lin} (Theorem~\ref{thm:treeintro} for trees, $L$ the transcript) gives the bounds. For the conditional form let $p=\Pr[b=0]$ (here $p=\frac12+2^{-N-1}$; for the matrices of Section~\ref{sec:apps} exchange the roles of $b=0$ and $b=1$ if $p<\frac12$, so we may assume $p\ge\frac12$) and $C=\max_h\corr(h(L))$, so $\sum_\ell|A_\ell-B_\ell|=C$ and $|1-2p|=\corr(\text{constant})\le C$. From $\frac{A_\ell}{p}-\frac{B_\ell}{1-p}=\frac{A_\ell-B_\ell}{p}+\frac{B_\ell(1-2p)}{p(1-p)}$ and $\sum_\ell B_\ell=1-p$,
+\[
+\mathrm{SD}(L\mid b=0,\;L\mid b=1)=\tfrac12\sum_\ell\Bigl|\tfrac{A_\ell}{p}-\tfrac{B_\ell}{1-p}\Bigr|\le\frac{C+|1-2p|}{2p}\le 2C\le4\cdot2^{-\beta(\varepsilon)N}.\qedhere
+\]
+\end{proof}
+
+The secret-sharing reading: to store a bit $s$, draw $(x,y)$ uniformly with $\IP_N(x,y)=s$. For every $0<\varepsilon\le1/2$, any $k\le\varepsilon N$ threshold functions of the two shares together, each threshold allowed to depend on the earlier leaked bits, leave the two possible secrets at statistical distance at most $4\cdot2^{-\beta(\varepsilon)N}$; if the threshold functions themselves are chosen adaptively, the bound is $4\cdot2^{-\varphi(\varepsilon)N}$ for every $0<\varepsilon<\varepsilon_1$.
+
+\section{Other matrices}\label{sec:apps}
+
+Theorem~\ref{thm:gen} needs only $|M|\le1$ and $\|M\|$. Two families where the same linear-regime statements follow:
+
+\paragraph{Bent functions.} Let $N$ be even and $f:\F_2^N\to\F_2$ bent, that is, every Walsh coefficient $\hat f(s)=\sum_w(-1)^{f(w)+s\cdot w}$ has $|\hat f(s)|=2^{N/2}$. The matrix $M[x,y]=(-1)^{f(x\oplus y)}$ satisfies $M\chi_s=\hat f(s)\chi_s$ for the characters $\chi_s(y)=(-1)^{s\cdot y}$, so it is symmetric with eigenvalues $\pm2^{N/2}$ and $\|M\|=2^{N/2}$, as for $\IP_N$. So Theorem~\ref{thm:main}, Corollaries~\ref{cor:lin}, \ref{cor:gt} and~\ref{cor:leak} and Theorem~\ref{thm:treeintro} hold verbatim (in Corollary~\ref{cor:leak}, $p=\Pr[f(x\oplus y)=0]=\frac12\pm2^{-N/2-1}$, and the proof uses only $|1-2p|\le C$ and $\max(p,1-p)\ge\frac12$) with $(-1)^{f(x\oplus y)}$ in place of $(-1)^{\IP_N(x,y)}$; examples are $f=\IP_{N/2}$ and the Maiorana--McFarland functions $f(u,w)=u\cdot\pi(w)\oplus g(w)$ with $\pi$ a permutation of $\F_2^{N/2}$.
+
+\paragraph{Paley matrices.} Let $q$ be an odd prime, $\chi$ the quadratic character of $\F_q$ ($\chi(0)=0$), and $Q[x,y]=\chi(y-x)$ on $\F_q\times\F_q$. The matrix $Q$ is a circulant on $\F_q$, so it is diagonalised by the additive characters $\psi$; its eigenvalues are $\sum_d\chi(d)\psi(d)$, which is $0$ for the trivial $\psi$ and a quadratic Gauss sum of absolute value $\sqrt q$ otherwise. So $\|Q\|=\sqrt q$ and $\delta=q^{-1/2}$. Let $n=\lceil\log_2q\rceil$; since $2^{n-1}<q\le2^n$ we have $\min(q^{-1/2},2^e/q)\le2\min(2^{-n/2},2^{e-n})$, and Theorem~\ref{thm:gen} with Corollary~\ref{cor:lin} gives, for every function $h$ of a sequential comparison family of length $k\le\varepsilon\log_2q$ on $\F_q\times\F_q$ (the gates $[a_j(x;v_{<j})\ge b_j(y)]$ with arbitrary real functions, so any encoding of $\F_q$ is allowed),
+\[
+\frac1{q^2}\Bigl|\sum_{x,y}(-1)^{h(x,y)}\chi(y-x)\Bigr|\le2B(n,k)\le4q^{-\beta(\varepsilon)}\qquad(0<\varepsilon\le\varepsilon_0).
+\]
+
+\begin{remark}
+For three-party inner product $\mathrm{GIP}_3(x,y,w)=\bigoplus_ix_iy_iw_i$, viewed as a matrix with rows $x$ and columns $(y,w)$, $MM^\top=\bigotimes_{i=1}^N\left(\begin{smallmatrix}4&2\\2&4\end{smallmatrix}\right)$, so $\|M\|=6^{N/2}$ and $\delta=(3/4)^{N/2}$. Applying Theorem~\ref{thm:gen} to $M^\top$ (decomposing the $x$ side, $n=N$, $\gamma=\frac12\log_2\frac43$) and Lemma~\ref{lem:z} gives correlation $2^{-\Omega(N)}$ against functions of $k\le\varepsilon N$ gates $[a_j(y,w;v_{<j})\ge b_j(x)]$ for every fixed $\varepsilon<0.0609$; the threshold is the zero of $\gamma-(\gamma+\varepsilon)H(\varepsilon/(\gamma+\varepsilon))$, which is $0.060972$ to six decimals.
+\end{remark}
+
+\section{Where the accounting stops}\label{sec:limit}
+
+The proof of Theorem~\ref{thm:gen} uses about the configuration only properties (a)--(c) of Lemma~\ref{lem:tree} and the number of types of each final size, and about $M$ only $|M|\le1$ and $\|M\|$. For $\IP_N$, the types ending at size $2^{\lceil N/2\rceil}$ alone contribute $c_{\lceil N/2\rceil}(N,k)\,2^{-N/2}$; since $c_{\lceil N/2\rceil}(N,k)=\binom{\lfloor N/2\rfloor+k-1}{k-1}$ grows like $2^{(\frac12-\beta(\varepsilon)+o(1))N}$ at $k=\varepsilon N$, this term exceeds $1$ for every fixed $\varepsilon>\varepsilon_0$ and all sufficiently large $N$. The next proposition shows that this is a limit of the inputs, not of the estimates.
+
+\begin{proposition}\label{prop:acc}
+For every $q=2^m$, $m\ge1$, let $X=\F_q\times\F_q^*$, $Y=\F_q^*\times\F_q$ (so $|X|=|Y|=q(q-1)$) and $M'[(j,\kappa),(a,b)]=(-1)^{\Tr(\kappa(aj+b))}$, $\Tr$ the trace of $\F_q$ over $\F_2$. Then $\|M'\|=q$. The sets $B_{j,\tau}=\{(a,b)\in Y:aj+b=\tau\}$ ($j,\tau\in\F_q$) have $q-1$ elements; for each $\tau$ the $q$ sets $B_{j,\tau}$, $j\in\F_q$, are pairwise disjoint (one ``type'' per $\tau$, so $q$ types); the row $x=(j,\kappa)$ ``uses'' $B_{j,\tau}$ for every $\tau$, these sets partition $Y$, the sets of rows using $B_{j,\tau}$ are pairwise disjoint within each type, and $M'$ is constant, equal to $(-1)^{\Tr(\kappa\tau)}$, on $\{x\}\times B_{j,\tau}$. With $h(x,y)$ chosen so that $(-1)^{h}M'\equiv1$, the correlation $\frac1{|X||Y|}\sum(-1)^hM'$ equals $1$.
+\end{proposition}
+
+\begin{proof}
+If $(a,b)\in B_{j,\tau}\cap B_{j',\tau}$ then $a(j-j')=0$ with $a\ne0$, so $j=j'$. For fixed $j$, each $(a,b)$ lies in exactly one $B_{j,\tau}$, namely $\tau=aj+b$; for each $a\in\F_q^*$ there is one $b$, so $|B_{j,\tau}|=q-1$. Constancy is immediate. For the norm, in characteristic $2$,
+\[
+(M'M'^{\top})[(j,\kappa),(j',\kappa')]=\sum_{b}(-1)^{\Tr((\kappa+\kappa')b)}\sum_{a\ne0}(-1)^{\Tr(a(\kappa j+\kappa'j'))}=q[\kappa=\kappa']\bigl(q[j=j']-1\bigr),
+\]
+so $M'M'^\top$ is block diagonal with $q-1$ blocks $q(qI-J)$, $J$ the all-ones $q\times q$ matrix; its largest eigenvalue is $q^2$.
+\end{proof}
+
+Here $\delta=\|M'\|/\sqrt{|X||Y|}=1/(q-1)$, which is $|Y|^{-1/2}$ (the value $2^{-N/2}$ of $\IP_N$ at $|Y|=2^N$) up to the factor $\sqrt{q/(q-1)}$, and the proof's estimate, $q$ types times $\min(\delta,(q-1)/|Y|)=1/q$, equals $1$, the true correlation. So, for every fixed $\varepsilon>\varepsilon_0$, all sufficiently large even $N$ and $k=\lceil\varepsilon N\rceil$, the inputs of the proof for $\IP_N$ (properties (a)--(c), at least $2^{N/2}$ types of final size $2^{N/2}$, $|M|\le1$, $\|M\|=2^{N/2}$) are met by Proposition~\ref{prop:acc} at $q=2^{N/2}$, up to node sizes $q-1$ instead of $q$ and padding $X$ and $Y$ to $2^N$ elements with zero entries; there the correlation is $(1-2^{-N/2})^2$. No bound computed from these inputs alone can certify correlation below any constant less than $1$ beyond $\varepsilon_0N$ halfspaces. What the example lacks is the nesting of the $k$ levels and the origin of the nodes in comparison gates; we do not know whether halfspaces can produce such a family. (Splitting the row sets $A_S$ further, or grouping several types into one Cauchy--Schwarz step, does not help: the former only weakens the operator-norm estimate, and the latter is never stronger than the per-type estimate, since $\sum_\tau\sqrt{a_\tau b_\tau}\le\sqrt{\sum_\tau a_\tau\sum_\tau b_\tau}$.)
+
+\begin{question}
+Is $\corr(h)\le2^{-\Omega(N)}$ for every function $h$ of $k\le N/3$ halfspaces? For $k=N$ the correlation can be $1$: the $N$ gates $[x_i+y_i\ge2]$ and a parity readout compute $\IP_N$. Between $\varepsilon_0N$ and $N$ we know nothing beyond the exact-computation bounds ($N/2$ gates~\cite{ROS94}, $N/2-2$ input-reading gates~\cite{Sch26}) and the $O(k/N)$ advantage bound of~\cite{GT91} for trees with $k<0.158N$. A positive answer by the present method would need an inner-product-specific bound, better than Cauchy--Schwarz, for families of pairwise disjoint nodes of size about $2^{N/2}$ with pairwise disjoint row sets that arise from comparison gates.
+\end{question}
+
+\section*{AI use statement}
+
+This note follows the Simons Institute working-group template for AI-use statements.
+
+\begin{center}
+\begin{tabular}{ll}
+Asking the research question & Yes\\
+Coming up with the approach & Yes\\
+Proof development & Yes\\
+Writing and exposition & Yes\\
+Checking for bugs & Yes\\
+Other supporting tasks (literature search, computation) & Yes
+\end{tabular}
+\end{center}
+
+AI systems are not authors. The author directed the project and is responsible for this note. The results, proofs and text were produced by Anthropic's Claude models working through Claude Code. The question (correlation $2^{-\Omega(N)}$ against $\Theta(N)$ halfspaces) arose in our own work on threshold circuits for inner product; the range-tree decomposition it builds on was found by a Claude Sonnet 5.5 literature helper in Schlesinger's draft~\cite{Sch26}. Claude Opus 5.5 proved Theorem~\ref{thm:main}, Corollary~\ref{cor:lin} and the unpooled tree bound; later it proved the pooled tree bound (Theorem~\ref{thm:tree}), the $z$-form, Theorem~\ref{thm:gen}, Corollary~\ref{cor:gt} and Proposition~\ref{prop:acc}; then it derived Corollary~\ref{cor:leak}. Separate Claude Opus 5.5 instances checked these in three separate checking runs, re-deriving the proofs from the statements before reading them and running their own programs: $2{,}700$ random instances of Theorem~\ref{thm:main} and $2{,}700$ random adaptive trees against the bounds for small $N$; $8{,}835$ exact tests of the $z$-forms, $600$ random adaptive trees, the operator norms, and Proposition~\ref{prop:acc} for $q\le16$; and a re-derivation of the identity in Corollary~\ref{cor:leak}. They found no false claim; they supplied a proof of a matching lower bound for the weighted count (which this note does not use), and corrected constants and wording, all built in. For this note the numbers printed here were computed again by a new program (first $N$ with $B(N,k)<1$ exactly, $4{,}650$ exact rational tests of Corollary~\ref{cor:lin}'s first inequality for even $N\le60$, the constants $\varepsilon_0,\varepsilon_1,z_1,c_1$ and the norms of Proposition~\ref{prop:acc} for $q=2,4,8$). Claude Opus 5.5 drafted this text. These agent checks are not peer review. Literature searches (two passes with $35$ web, $75$ arXiv and $18$ ECCC queries, the citing works of Gr\"oger--Tur\'an and of Nisan in OpenAlex, GitHub; an originality audit; scans of the Hexagon and Zenodo repositories and a web search for this note) were run by Claude Sonnet 5.5 and Claude Opus 5.5 and found no earlier statement of an exponentially small correlation bound for $k$ of larger order than $N/\log N$ halfspaces, or of Theorem~\ref{thm:treeintro} or Corollary~\ref{cor:gt} with these constants (as said in Section~1, Schlesinger's argument with the exact count of its types already gives $k\le0.0818N$, and the constant $\varepsilon_0$ is the exact threshold of~\cite[Cor.~4.2]{IPS13}; an independent blind reader of this note, a separate Claude Opus 5.5 instance, pointed out both); a Google Scholar search and a DBLP author-list search could not be run.
+
+\begin{thebibliography}{99}
+\bibitem{CSS18} R.~Chen, R.~Santhanam and S.~Srinivasan, \emph{Average-case lower bounds and satisfiability algorithms for small threshold circuits}, Theory of Computing 14(9) (2018), 1--55; conference version CCC 2016.
+\bibitem{CG88} B.~Chor and O.~Goldreich, \emph{Unbiased bits from sources of weak randomness and probabilistic communication complexity}, SIAM J.\ Comput.\ 17(2) (1988), 230--261.
+\bibitem{GIMSS16} V.~Goyal, Y.~Ishai, H.~K.~Maji, A.~Sahai and A.~A.~Sherstov, \emph{Bounded-communication leakage resilience via parity-resilient circuits}, Proc.\ 57th IEEE Symposium on Foundations of Computer Science (FOCS 2016).
+\bibitem{GT91} H.~D.~Gr\"oger and Gy.~Tur\'an, \emph{On linear decision trees computing Boolean functions}, Proc.\ 18th ICALP (1991), LNCS 510, 707--718; we read the preliminary version, University of Illinois at Chicago Research Report in Computer Science No.~44 (1990), whose numbering we cite.
+\bibitem{IPS13} R.~Impagliazzo, R.~Paturi and S.~Schneider, \emph{A satisfiability algorithm for sparse depth two threshold circuits}, Proc.\ 54th IEEE Symposium on Foundations of Computer Science (FOCS 2013); arXiv:1212.4548.
+\bibitem{KKLMO20} V.~Kabanets, S.~Koroth, Z.~Lu, D.~Myrisiotis and I.~C.~Oliveira, \emph{Algorithms and lower bounds for de Morgan formulas of low-communication leaf gates}, Proc.\ 35th Computational Complexity Conference (CCC 2020); arXiv:2002.08533.
+\bibitem{Nis94} N.~Nisan, \emph{The communication complexity of threshold gates}, in: Combinatorics, Paul Erd\H{o}s is Eighty, Vol.~1, Bolyai Society Mathematical Studies (1993), 301--315.
+\bibitem{ROS94} V.~P.~Roychowdhury, A.~Orlitsky and K.-Y.~Siu, \emph{Lower bounds on threshold and related circuits via communication complexity}, IEEE Trans.\ Inform.\ Theory 40(2) (1994), 467--474.
+\bibitem{Sch26} S.~Schlesinger, \emph{Threshold circuits as decision trees and finite-state programs: exact scalar models, average activity, geometric lower bounds, and counting through additive summaries}, research draft (unrefereed), 18 October 2026, GitHub repository SamuelSchlesinger/threshold-circuits, commit 451c4f8 (page numbers as in that version).
+\end{thebibliography}
+
+\end{document}

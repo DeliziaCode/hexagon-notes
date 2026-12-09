@@ -8,6 +8,7 @@ checksums and timestamp proofs.
 |---|---|---|---|
 | [2612.00725](https://hexagonmath.org/2612.00725) | 3 | Multiplicative lower bounds for the sign-rank of Kronecker products with hyperplane-arrangement matrices | [`2612.00725/`](2612.00725/) |
 | [2612.00731](https://hexagonmath.org/2612.00731) | 1 | The number of independent sets modulo an odd prime is not definable in the uniform rank logic IFP+R | [`2612.00731/`](2612.00731/) |
+| [2612.00861](https://hexagonmath.org/2612.00861) | 1 | Inner product against linearly many halfspaces: an exponentially small correlation bound at any circuit depth | [`2612.00861/`](2612.00861/) |
 
 ## What each folder holds
 
