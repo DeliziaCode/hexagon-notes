@@ -1,0 +1,456 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[shortlabels]{enumitem}
+\usepackage{upquote}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Exact second-order nonlinearity of cubic power functions on GF(2\textasciicircum{}4r) and GF(2\textasciicircum{}5r)},pdfauthor={Timothy Werby}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{question}[theorem]{Question}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\nl}{\operatorname{nl}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\E}{\mathbb{E}}
+
+\title{Exact second-order nonlinearity of the cubic power functions\\ $x^{2^{2r}+2^r+1}$ on $\F_{2^{4r}}$ and $\F_{2^{5r}}$}
+\author{Timothy Werby\\ {\small ORCID 0009-0007-6424-8303}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $Q=2^r$, $n=sr$ and $g_\mu(x)=\Tr_n(\mu x^{Q^2+Q+1})$ on $\F_{2^n}$, $\mu\neq0$. Mesnager, Kim and Jo asked for better lower bounds on the second-order nonlinearity $\nl_2(g_\mu)$ when $\gcd(n,r)\neq1$ (their Problem~34). We determine it exactly for $n=4r$ and $n=5r$, for every $r\ge1$ and every $\mu\neq0$: $\nl_2(g_\mu)=2^{n-1}-2^{2r-1}(2Q-1)$ and $2^{n-1}-2^{2r-1}(Q^2+Q-1)$, respectively. At $n=5r$ the same value holds for every exponent $2^{ar}+2^{br}+2^{cr}$ with $a,b,c$ distinct modulo $5$. The printed bounds left a gap $2^{n-1}-\nl_2(g_\mu)$ of order $2^{7n/8}$ and $2^{9n/10}$; the exact gaps have order $2^{3n/4}$ and $2^{4n/5}$. For $n=6r$, $n=7r$ and $n=sr$ with odd $s\ge7$ we prove gaps of order at most $2^{3n/4}$, $2^{5n/7}$ and $2^{(3s+1)n/(4s)}$. The tools are a self-bounding form of the derivative method and an exact formula for cubic forms over $\F_{2^r}$ with an isotropic hyperplane.
+\end{abstract}
+
+\section{Introduction}
+
+For a Boolean function $f:\F_2^n\to\F_2$, the \emph{second-order nonlinearity} $\nl_2(f)$ is the Hamming distance from $f$ to the Reed--Muller code $\mathrm{RM}(2,n)$ of functions of algebraic degree at most $2$. A function with small $\nl_2$ is close to a quadratic function, which opens it to quadratic approximation attacks on stream and block ciphers, and $\max_f\nl_2(f)$ is the covering radius of $\mathrm{RM}(2,n)$. Exact values of $\nl_2$ are known for few explicit families; most results are lower bounds obtained from Carlet's recursive bound~\cite{Car08} (in the form of~\cite[Thm.~7]{MKJ})
+\[
+\nl_2(f)\ \ge\ 2^{n-1}-\tfrac12\sqrt{2^{2n}-2\textstyle\sum_{a\in\F_2^n}\nl(D_af)},\qquad D_af(x)=f(x+a)+f(x),
+\]
+which needs the first-order nonlinearities of the derivatives, that is, for cubic $f$, the kernel dimensions of the quadratic functions $D_af$.
+
+Let $Q=2^r$, $\F=\F_Q$, $n=sr$, $K=\F_{2^n}$, and
+\[
+g_\mu(x)=\Tr_n\big(\mu x^{d}\big),\qquad d=2^{2r}+2^r+1=Q^2+Q+1,\quad \mu\in K^*.
+\]
+Mesnager, Kim and Jo~\cite[Thm.~32, Cor.~33]{MKJ} proved lower bounds on $\nl_2(g_\mu)$ for every $\mu$ when $\gcd(n,r)\neq1$, collected the earlier results for $s=3,4,5,6$ in~\cite[Example~27]{MKJ} (Table~1 of~\cite{GKLXW} lists these lower bounds with their original sources), and posed~\cite[Problem~34]{MKJ}: to improve the lower bound of their Theorem~32 for $g_\mu$, $\gcd(n,r)\neq1$, $n\ge4$, using a fact on the non-solvability of a linearized equation. The table summarises what we prove; ``deficit'' is $2^{n-1}-\nl_2(g_\mu)$, and the printed order is that of the best bound among~\cite[(24)--(28), (47), (48)]{MKJ} and Gong--Li~\cite[Thm.~3.3]{GL22}.
+
+\medskip
+\begin{center}
+\begin{tabular}{llll}
+$s$ & deficit here, every $\mu\neq0$ & order & printed order\\\hline
+$3$ & $=2^{r-1}(2Q-1)$ if $\Tr^n_r(\mu)\neq0$ & $2^{2n/3}$ & $2^{5n/6}$\\
+$4$ & $=2^{2r-1}(2Q-1)$ & $2^{3n/4}$ & $2^{7n/8}$\\
+$5$ & $=2^{2r-1}(Q^2+Q-1)$ & $2^{4n/5}$ & $2^{9n/10}$\\
+$6$ & $<2^{3n/4-1/2}+3\cdot2^{2n/3-2}$ & $2^{3n/4}$ & $2^{5n/6}$\\
+$7$ & $<\frac{1+\sqrt{17}}2\,2^{5n/7-1}+2^{2n/7-1}/\sqrt{17}$ & $2^{5n/7}$ & $2^{6n/7}$\\
+odd $s\ge7$ & $\le(\sqrt2+o(1))\,2^{n-1-(s-1)r/4}$ as $r\to\infty$ & $2^{(3s+1)n/(4s)}$ & $2^{(3s+3)n/(4s)}$
+\end{tabular}
+\end{center}
+\medskip
+
+\noindent For $s=3$ the function is $\Tr_r(\Tr^n_r(\mu)\cdot x^d)$ and vanishes identically when $\Tr^n_r(\mu)=0$. The main result is the following (Theorems~\ref{thm:s4} and~\ref{thm:s5}).
+
+\begin{theorem}\label{thm:main}
+Let $r\ge1$, $Q=2^r$ and $\mu\in\F_{2^n}^*$.
+\begin{enumerate}[(i)]
+\item If $n=4r$, then $\nl_2(\Tr_n(\mu x^{Q^2+Q+1}))=2^{n-1}-2^{2r-1}(2Q-1)$.
+\item If $n=5r$, then $\nl_2(\Tr_n(\mu x^{d}))=2^{n-1}-2^{2r-1}(Q^2+Q-1)$ for every $d=2^{ar}+2^{br}+2^{cr}$ with $a,b,c$ distinct modulo $5$.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Scope.} Theorem~\ref{thm:main} gives exact values, for every $r\ge1$ and every $\mu\neq0$, only when $n=4r$ or $n=5r$ (the case $r=1$ is outside Problem~34, as $\gcd(n,1)=1$). Problem~34 also covers $n$ with $1<\gcd(n,r)<r$; nothing here applies there. For $n=sr$ with $s=6$, $s=7$ or odd $s\ge9$ we prove only upper bounds on the gap $2^{n-1}-\nl_2(g_\mu)$ (an order of at most $2^{3n/4}$, $2^{5n/7}$, $2^{(3s+1)n/(4s)}$); this does not give the order of the gap for any $s\ge6$. Problem~34 suggested a route through the non-solvability of a linearized equation; our proofs do not use it. The point $r=1$, $\mu=1$ of (i) is in~\cite[Example~26]{MKJ}, where $\nl_2(\Tr(x^{13}))=2$ on $\F_{2^4}$ (note $\Tr(x^{13})=\Tr(x^{7})$).
+
+\paragraph{Tools.} The proofs rest on two statements.
+
+\emph{(A) A self-bounding inequality} (Theorem~\ref{thm:gen}). For a cubic form $C$ over $\F$ in $s$ variables, let $M$ be the largest correlation of $\Tr(\lambda C)$, $\lambda\in\F^*$, with quadratic functions. The usual first step $M^2=\E_h\E_x(-1)^{D_h(\Tr(\lambda C)+q)}$ is combined with the observation that the quadratic $D_h(\Tr(\lambda C)+q)$ can be unbiased only if it is constant on the line $\F h$; the number of such $h$ is a character sum that is again a correlation of the same family with a quadratic, hence at most $Q^{s-1}(2+(Q-2)M)$. The result is a quadratic inequality for $M$. For $C=x_1x_2x_3$ it gives $M=(2Q-1)/Q^2$ exactly (Theorem~\ref{thm:trace}).
+
+\emph{(B) Cubic forms with an isotropic hyperplane} (Theorem~\ref{thm:hyp}, Corollary~\ref{cor:iso}). If the trilinear form of $C$ vanishes on an $\F$-hyperplane $W$ and $2m$ is the $\F$-rank of its restriction to $W$ against a transversal direction, then for every $\lambda\in\F^*$ and every quadratic $q_0$,
+\[
+\nl_2(\Tr(\lambda C)+q_0)=2^{n-1}\big(1-Q^{-1}-Q^{-m}+Q^{-m-1}\big).
+\]
+For the power functions, $s=4$ gives $m=1$ and $s=5$ gives $m=2$, for every $\mu$.
+
+\paragraph{Credit.} For $f(x,y)=F(x)\cdot y^{t}$ with $F:\F_2^{n'}\to\F_2^{m'}$ a quadratic perfect nonlinear function and $m'\le n'/2$, Kolokotronis and Limniotis~\cite[Cor.~1]{KL11} state $\nl_2(f)=2^{n'+m'-1}-2^{n'/2-1}(2^{n'/2}+2^{m'}-1)$. The normal form $\Tr(t\,P(w))$ of Theorem~\ref{thm:hyp} has this shape ($F=P:\F^{2m}\to\F$, $n'=2mr$, $m'=r$), so the values in Theorems~\ref{thm:trace} and~\ref{thm:hyp} are theirs. Our proof is independent. It writes out two steps that~\cite{KL11} treats briefly: in Case~2 of the proof of their Theorem~1, competing quadratics other than the one evaluated are said to give larger distances~\cite[p.~8]{KL11}, and for a general $F$ an affine $L$ with $(F+L)^\star=0$ is taken from that proof~\cite[p.~9]{KL11}. When every component of $F$ is elliptic (such as the norm $\F_{Q^2}\to\F_Q$) and $r\ge2$, no $\F$-linear $L$ works, and Lemma~\ref{lem:hyperbolic} gives an $\F_2$-linear one.
+
+To our knowledge, Theorems~\ref{thm:main} and~\ref{thm:gen}, the reduction of Corollary~\ref{cor:iso}, the bounds for $s\ge6$, Proposition~\ref{prop:dprod} and Theorems~\ref{thm:fid} and~\ref{thm:fidhyp} are new.
+
+\section{Preliminaries}\label{sec:prelim}
+
+Throughout, $Q=2^r$, $\F=\F_Q$ and $\Tr=\Tr_r:\F\to\F_2$ is the absolute trace; for $K=\F_{Q^s}$, $\Tr^n_r:K\to\F$ is the relative trace and $\Tr_n=\Tr\circ\Tr^n_r$. A \emph{quadratic function} is a function of algebraic degree at most $2$ over $\F_2$ (constants and affine functions included). For $f$ on an $\F_2$-space $V$ of dimension $n$ put
+\[
+M(f)=\max_{q}\,\big|\E_{x\in V}(-1)^{f(x)+q(x)}\big|,\qquad \nl_2(f)=2^{n-1}\big(1-M(f)\big),
+\]
+the maximum over quadratic $q$ (replacing $q$ by $q+1$ changes the sign, so the second formula is the distance to $\mathrm{RM}(2,n)$).
+
+\begin{definition}
+An \emph{$\F$-cubic form} on $V=\F^s$ is $C(x)=\sum_{i\le j\le l}c_{ijl}x_ix_jx_l$, $c_{ijl}\in\F$. Its \emph{trilinear form} is the third difference $T(a,b,c)=\Delta_a\Delta_b\Delta_cC$ (a constant), which is $\F$-trilinear, symmetric and \emph{alternating}: $T(a,a,b)=0$. Only the coefficients $c_{ijl}$ with $i<j<l$ enter $T$, since the third differences of $x_i^2x_j$ and $x_i^3$ are $2(\cdots)$ and $6(\cdots)$. For $h\in V$ let $H(h)=T(h,\cdot,\cdot)$, an alternating $\F$-bilinear form with $h\in\ker H(h)$, and $\rho(h)=\rk_\F H(h)$ (even). Put
+\[
+M(C)=\max_{\lambda\in\F^*}M(\Tr(\lambda C)).
+\]
+\end{definition}
+
+Since $x\mapsto x^2$ is $\F_2$-linear, $\Tr(\lambda c\,x_i^2x_j)$ and $\Tr(\lambda c\,x_i^3)$ are quadratic functions; so $\Tr(\lambda C)$ is a quadratic function plus $\Tr(\lambda\sum_{i<j<l}c_{ijl}x_ix_jx_l)$, and it is quadratic for one (equivalently every) $\lambda\in\F^*$ if and only if $T\equiv0$. Since $C(tx)=t^3C(x)$ for $t\in\F^*$, $M(\Tr(\lambda C))$ depends only on the class of $\lambda$ modulo the cubes of $\F^*$.
+
+\begin{lemma}[bias of a quadratic function]\label{lem:bias}
+Let $\varphi$ be a quadratic function on an $\F_2$-space $U$ of dimension $N$, with polar form $\beta(u,v)=\varphi(u+v)+\varphi(u)+\varphi(v)+\varphi(0)$, radical $R$, and $N-\dim R=2\ell$. Then $|\E(-1)^{\varphi}|=2^{-\ell}$ if $\varphi(x)=\varphi(0)$ for every $x\in R$, and $\E(-1)^{\varphi}=0$ otherwise.
+\end{lemma}
+\begin{proof}
+$|\E(-1)^\varphi|^2=\E_h\E_x(-1)^{\varphi(x+h)+\varphi(x)}=\E_h(-1)^{\varphi(h)+\varphi(0)}\E_x(-1)^{\beta(x,h)}=2^{-N}\sum_{h\in R}(-1)^{\varphi(h)+\varphi(0)}$. On $R$, $h\mapsto\varphi(h)+\varphi(0)$ is $\F_2$-linear, so the last sum is $|R|=2^{N-2\ell}$ or $0$.
+\end{proof}
+
+\begin{lemma}[derivatives]\label{lem:deriv}
+Let $C$ be an $\F$-cubic form on $V=\F^s$, $\lambda\in\F^*$, $q$ quadratic, $f=\Tr(\lambda C)+q$ and $h\in V$. Then $D_hf$ is a quadratic function whose polar form is $(u,w)\mapsto\Tr(\lambda T(h,u,w))$, with radical $\ker H(h)$. Hence $|\E_x(-1)^{D_hf(x)}|$ is $Q^{-\rho(h)/2}$ or $0$, and it is $0$ unless $D_hf(th)=D_hf(0)$ for every $t\in\F$.
+\end{lemma}
+\begin{proof}
+The polar form of $D_hf$ is the third difference $\Delta_u\Delta_w\Delta_hf=\Tr(\lambda T(h,u,w))$, as third differences of $q$ vanish. If $T(h,u,\cdot)\neq0$ it is a nonzero $\F$-linear functional, onto $\F$, so $w\mapsto\Tr(\lambda T(h,u,w))$ is not identically $0$; hence the radical is $\ker H(h)$, of $\F_2$-dimension $r(s-\rho(h))$. Apply Lemma~\ref{lem:bias}, and note $\F h\subseteq\ker H(h)$.
+\end{proof}
+
+For any $f$, $\big(\E(-1)^f\big)^2=\E_h\E_x(-1)^{D_hf(x)}$; this is the first step of Carlet's bound and of everything below.
+
+\section{The self-bounding inequality}\label{sec:gen}
+
+\begin{theorem}\label{thm:gen}
+Let $C$ be an $\F$-cubic form on $V=\F^s$, $M=M(C)$, and let $\lambda\in\F^*$ and a quadratic $q$ attain $M=|\E(-1)^{f}|$, $f=\Tr(\lambda C)+q$. Let $Z=\{h\in V:\ D_hf(th)=D_hf(0)\text{ for all }t\in\F\}$. Then
+\[
+\text{(i)}\ \ M^2\le Q^{-s}\sum_{h\in Z}Q^{-\rho(h)/2},\qquad\text{(ii)}\ \ |Z|\le 2Q^{s-1}+(Q-2)Q^{s-1}M.
+\]
+Consequently, if $\rho(h)\ge\rho$ for every $h\neq0$, then
+\begin{equation}\label{eq:gen}
+M^2\le Q^{-s}\big(1-Q^{-\rho/2}\big)+2Q^{-1-\rho/2}+(Q-2)Q^{-1-\rho/2}M.
+\end{equation}
+\end{theorem}
+\begin{proof}
+(i) is $M^2=\E_h\E_x(-1)^{D_hf}$ with Lemma~\ref{lem:deriv}; $0\in Z$ and $\rho(0)=0$.
+
+(ii) Let $\beta$ be the polar form of $q$. Since $C(th)=t^3C(h)$ and $(t+1)^3+t^3+1=t^2+t$ in characteristic $2$,
+\[
+\varphi_h(t):=D_hf(th)+D_hf(0)=f((t+1)h)+f(th)+f(h)+f(0)=\Tr\big(\lambda(t^2+t)C(h)\big)+\beta(th,h),
+\]
+an $\F_2$-linear function of $t\in\F$. So $[h\in Z]=Q^{-1}\sum_{u\in\F}(-1)^{\varphi_h(u)}$ and
+\[
+|Z|=Q^{-1}\sum_{u\in\F}\ \sum_{h\in V}(-1)^{\Tr(\lambda(u^2+u)C(h))+\beta(uh,h)}.
+\]
+For $u\in\{0,1\}$ the exponent is $0$ ($\beta$ is alternating), giving $Q^s$ each. For the other $Q-2$ values, $\lambda(u^2+u)\in\F^*$ and $h\mapsto\beta(uh,h)$ is a quadratic function, so the inner sum is at most $Q^sM$ in absolute value. This is (ii); \eqref{eq:gen} follows by bounding $Q^{-\rho(h)/2}\le Q^{-\rho/2}$ for $h\in Z\setminus\{0\}$.
+\end{proof}
+
+Solving \eqref{eq:gen} for fixed $\rho\ge2$ gives $M=O(Q^{-(\rho+2)/4})$ as $r\to\infty$.
+
+\begin{theorem}\label{thm:trace}
+For every $r\ge1$, $M(x_1x_2x_3)=(2Q-1)/Q^2$ on $\F^3$. Hence, with $n=3r$,
+\[
+\nl_2\big(\Tr(\lambda xyz)+q_0\big)=2^{n-1}-2^{r-1}(2^{r+1}-1)\qquad\text{for every }\lambda\in\F^*\text{ and quadratic }q_0 .
+\]
+\end{theorem}
+\begin{proof}
+At $q=0$: $\E(-1)^{\Tr(\lambda x_1x_2x_3)}=\Pr[x_1x_2=0]=(2Q-1)/Q^2$. For $h\neq0$, $H(h)$ is a nonzero alternating $3\times3$ matrix, so $\rho(h)=2$, and \eqref{eq:gen} with $s=3$, $\rho=2$ reads $M^2-(Q-2)Q^{-2}M-(2Q^{-2}+Q^{-3}-Q^{-4})\le0$, that is,
+\[
+\Big(M-\frac{2Q-1}{Q^2}\Big)\Big(M+\frac{Q+1}{Q^2}\Big)\le0 .
+\]
+Finally $2^{n-1}(2Q-1)/Q^2=2^{r-1}(2Q-1)$, and adding $q_0$ or scaling by $\lambda$ does not change $M$.
+\end{proof}
+
+The value is~\cite[Cor.~1]{KL11} for $F(y,z)=yz$ on $\F^2$; at $q=0$ every inequality in the proof is an equality.
+
+\section{Cubic forms with an isotropic hyperplane}\label{sec:hyp}
+
+\begin{lemma}\label{lem:hyperbolic}
+Let $P$ be an $\F$-quadratic form on $\F^{2m}$ whose polar form $B$ is nondegenerate, and $(a_i,b_i)_{i\le m}$ a symplectic basis of $B$. Put $P_h(w)=\sum_iB(w,b_i)B(w,a_i)$. Then $P-P_h=\ell(w)^2$ for an $\F$-linear form $\ell$; in particular $w\mapsto\Tr(t\,(P-P_h)(w))$ is $\F_2$-linear in $w$ for each $t$, and $(t,w)\mapsto \Tr(t\,\ell(w)^2)$ is a quadratic function.
+\end{lemma}
+\begin{proof}
+$P_h$ has polar form $B$ on the basis, so $P-P_h$ has polar form $0$; it is then $\sum_ic_iw_i^2=(\sum_ic_i^{1/2}w_i)^2$ ($\F$ is perfect).
+\end{proof}
+
+\begin{theorem}\label{thm:hyp}
+Let $m\ge1$, $n=(2m+1)r$, and let $P$ be an $\F$-quadratic form on $\F^{2m}$ with nondegenerate polar form. For every quadratic function $q_0$ on $\F^{2m}\times\F$,
+\[
+M\big(\Tr(tP(w))+q_0\big)=Q^{-1}+Q^{-m}-Q^{-m-1},\qquad \nl_2=2^{n-1}-2^{n-r-1}-2^{n-mr-1}+2^{n-(m+1)r-1}.
+\]
+\end{theorem}
+\begin{proof}
+\emph{Lower bound.} By Lemma~\ref{lem:hyperbolic}, $\Tr(tP(w))=\Tr(tP_h(w))+\Tr(t\ell(w)^2)$ with the second term quadratic. Summing over $t$, $\E(-1)^{\Tr(tP_h(w))}=\Pr_w[P_h(w)=0]=N_m/Q^{2m}$, where $N_m$, the number of zeros of $\sum_{i\le m}x_iy_i$, satisfies $N_m=(2Q-1)N_{m-1}+(Q-1)(Q^{2m-2}-N_{m-1})$, $N_0=1$, so $N_m=Q^{2m-1}+Q^m-Q^{m-1}$. So the quadratic $q_0+\Tr(t\ell(w)^2)$ has correlation $Q^{-1}+Q^{-m}-Q^{-m-1}$ with $\Tr(tP(w))+q_0$.
+
+\emph{Upper bound.} $C(w,t)=tP(w)$ is, up to quadratic terms, an $\F$-cubic form on $V=\F^{2m+1}$, and $t\mapsto\lambda^{-1}t$ shows that every $\lambda\in\F^*$ gives the same $M$. Its trilinear form is $T((w_0,t_0),(w,t),(w',t'))=t_0B(w,w')+tB(w_0,w')+t'B(w_0,w)$. For $h=(w_0,t_0)$: if $t_0\neq0$, $H(h)$ has the block $t_0B$ of rank $2m$, so $\rho(h)=2m$; if $t_0=0\neq w_0$, $H(h)$ has rank $2$. Counting the $Q^{2m}-1$ points with $t_0=0$ with bias $Q^{-1}$ whether or not they lie in $Z$, Theorem~\ref{thm:gen} gives
+\[
+M^2\le Q^{-2m-1}\big[1+(|Z|-1)Q^{-m}+(Q^{2m}-1)(Q^{-1}-Q^{-m})\big],\quad |Z|\le2Q^{2m}+(Q-2)Q^{2m}M,
+\]
+hence $M^2\le Q^{-2}+Q^{-m-1}+Q^{-2m-1}-Q^{-2m-2}+(Q-2)Q^{-m-1}M$. With $y=Q^{m+1}M$ this is $y^2-(Q-2)y-(Q^{2m}+Q^{m+1}+Q-1)\le0$, i.e.\ $(y-(Q^m+Q-1))(y+Q^m+1)\le0$, so $M\le(Q^m+Q-1)/Q^{m+1}$.
+\end{proof}
+
+For $m=1$ and $P=w_1w_2$ this is Theorem~\ref{thm:trace}. Both types of $P$ are covered: for the elliptic norm form $P(y)=y^{Q+1}$ on $\F_{Q^2}$ ($m=1$) it gives $\nl_2(\Tr(t\,y^{Q+1}))=2^{3r-1}-2^{r-1}(2Q-1)$, $t\in\F$, $y\in\F_{Q^2}$; there every component $\Tr(c\,y^{Q+1})$, $c\in\F^*$, has Walsh value $-Q$ at $0$, and the attaining quadratic uses the Frobenius-twisted map $\ell^2$ of Lemma~\ref{lem:hyperbolic}.
+
+\begin{corollary}\label{cor:iso}
+Let $C$ be an $\F$-cubic form on an $\F$-space $V$ of dimension $s$, with trilinear form $T$, and $W$ an $\F$-hyperplane with $T|_{W\times W\times W}=0$. For $e\notin W$ let $2m=\rk_\F T(e,\cdot,\cdot)|_{W\times W}$; it does not depend on $e$. If $m\ge1$, then for every $\lambda\in\F^*$ and quadratic $q_0$, with $n=sr$,
+\[
+\nl_2(\Tr(\lambda C)+q_0)=2^{n-1}\big(1-Q^{-1}-Q^{-m}+Q^{-m-1}\big).
+\]
+If $m=0$, $\Tr(\lambda C)$ is quadratic.
+\end{corollary}
+\begin{proof}
+$T(t_0e+w_0,\cdot,\cdot)|_W=t_0T(e,\cdot,\cdot)|_W$ for $w_0\in W$, since $T|_{W^3}=0$; so $m$ does not depend on $e$. Write $C(w+te)=C(w)+tP_e(w)+t^2\ell_e(w)+t^3C(e)$, where $P_e$ is an $\F$-quadratic form on $W$ with polar form $T(e,\cdot,\cdot)|_W$ and $\ell_e$ is $\F$-linear. As $T|_{W^3}=0$, $C|_W$ has no term $x_ix_jx_l$ with $i<j<l$ in a basis of $W$, so $\Tr(\lambda C(w))$ is quadratic; so are $\Tr(\lambda t^2\ell_e(w))$ and $\Tr(\lambda t^3C(e))$. Let $R$ be the radical of $T(e,\cdot,\cdot)|_W$ and $W=W'\oplus R$. Then $P_e(w'+\rho)=P_e(w')+\ell'(\rho)^2$ with $\ell'$ $\F$-linear, so $\Tr(\lambda tP_e(w))=\Tr(\lambda tP_e(w'))+(\text{quadratic})$, and $P_e|_{W'}$ is nondegenerate of dimension $2m$. A function that does not depend on a block of coordinates has the same $M$ with or without that block (for each value of the block a quadratic stays quadratic), so Theorem~\ref{thm:hyp} applies after $t\mapsto\lambda t$.
+\end{proof}
+
+\begin{corollary}\label{cor:small}
+Every $\F$-cubic form $C$ in $s\le4$ variables with $T\not\equiv0$ has $\nl_2(\Tr(\lambda C)+q_0)=2^{sr-1}(1-(2Q-1)/Q^2)$ for every $\lambda\in\F^*$ and quadratic $q_0$.
+\end{corollary}
+\begin{proof}
+For $s=4$ the map $c\mapsto\det(c,\cdot,\cdot,\cdot)$ is an injective linear map from $\F^4$ to the $4$-dimensional space of alternating trilinear forms on $\F^4$, so $T=\det(c,\cdot,\cdot,\cdot)$ with $c\neq0$, whose radical is $\F c$. For a complement $U$ of $\F c$, $C(u+tc)=C(u)+tP_c(u)+t^2\ell(u)+t^3C(c)$ with $P_c$ of polar form $T(c,\cdot,\cdot)|_U=0$, so all terms but $C(u)$ are quadratic after $\Tr(\lambda\,\cdot)$, and $T|_U=c'\det$ with $c'\neq0$: in a basis of $U$, $\Tr(\lambda C)=\Tr(\lambda c'u_1u_2u_3)+(\text{quadratic})$. Now apply Theorem~\ref{thm:trace} (the free coordinate $t$ does not change $M$). The case $s=3$ is the same without $t$.
+\end{proof}
+
+\section{The power functions}\label{sec:power}
+
+Let $K=\F_{Q^s}$, $\mu\in K^*$, $d\in\{Q^2+Q+1,\ Q^3+Q+1\}$, $C_\mu(x)=\Tr^n_r(\mu x^d)$ and $g_\mu=\Tr(C_\mu)=\Tr_n(\mu x^d)$. As $x\mapsto x^{Q^j}$ is $\F$-linear, $C_\mu$ is an $\F$-cubic form on $K\cong\F^s$, with trilinear form
+\begin{equation}\label{eq:T}
+T_\mu(h,u,v)=\Tr^n_r\Big(\mu\sum_{(a,b,c)}h^{Q^a}u^{Q^b}v^{Q^c}\Big)=\Tr^n_r\big(L_h(u)\,v\big),\qquad L_h(u)=\sum_{(a,b,c)}\big(\mu h^{Q^a}\big)^{Q^{-c}}u^{Q^{b-c}},
+\end{equation}
+the sums over the six orderings $(a,b,c)$ of the exponent set ($\{0,1,2\}$ or $\{0,1,3\}$), exponents modulo $s$. As the trace form is nondegenerate, $\ker H(h)=\{u:L_h(u)=0\}$.
+
+\begin{lemma}\label{lem:roots}
+Let $d=Q^2+Q+1$ and $s\ge5$, or $d=Q^3+Q+1$ and $s=5$. For every $\mu\in K^*$ and $h\in K^*$, $\dim_\F\ker H(h)\le4$ and $\dim_\F\ker H(h)\equiv s\pmod2$.
+\end{lemma}
+\begin{proof}
+For $d=Q^2+Q+1$ the $u$-exponents in $L_h$ are $Q^{b-c}$ with $b-c\in\{\pm1,\pm2\}$, distinct modulo $s\ge5$; $L_h(u)^{Q^2}$ has exponents $1,Q,Q^3,Q^4<Q^s$, and the coefficient of $u^{Q^4}$ comes from the single ordering $(a,b,c)=(1,2,0)$ and equals $\mu^{Q^2}h^{Q^3}\neq0$. For $d=Q^3+Q+1$, $s=5$, the exponents are $Q^{j}$, $j=1,2,3,4$, and $u^{Q^4}$ comes only from $(a,b,c)=(3,0,1)$, with coefficient $(\mu h^{Q^3})^{Q^{-1}}\neq0$. In both cases a nonzero polynomial of degree $Q^4$ has at most $Q^4$ roots, and the roots form an $\F$-subspace. The parity holds because $H(h)$ is alternating.
+\end{proof}
+
+For $s\le4$ the bound $\dim\le4$ is trivial.
+
+\begin{theorem}[$n=3r$]\label{thm:s3}
+For every $r\ge1$, $n=3r$ and $\mu\in K$ with $\Tr^n_r(\mu)\neq0$: $\nl_2(\Tr_n(\mu x^{Q^2+Q+1}))=2^{n-1}-2^{r-1}(2^{r+1}-1)$. If $\Tr^n_r(\mu)=0$ the function is $0$.
+\end{theorem}
+\begin{proof}
+$x^{1+Q+Q^2}$ is the norm $K\to\F$, so $g_\mu=\Tr(\Tr^n_r(\mu)\,x^{d})$. Its univariate representation $\sum_{j<r}\lambda^{2^j}x^{2^jd}$, $\lambda=\Tr^n_r(\mu)\neq0$, contains $x^d$ with coefficient $\lambda$, so $g_\mu$ has algebraic degree $\mathrm{wt}_2(d)=3$ and $T\not\equiv0$. Apply Corollary~\ref{cor:small} with $s=3$.
+\end{proof}
+
+\begin{theorem}[$n=4r$]\label{thm:s4}
+For every $r\ge1$, $n=4r$ and $\mu\in K^*$: $\nl_2(\Tr_n(\mu x^{2^{2r}+2^r+1}))=2^{n-1}-2^{2r-1}(2^{r+1}-1)$.
+\end{theorem}
+\begin{proof}
+The bits of $d$ sit at $\{0,r,2r\}\subset\mathbb Z/4r$, with gaps $r,r,2r$, which no nonzero rotation preserves; so the cyclotomic coset of $d$ modulo $2^n-1$ has size $n$, the univariate representation of $g_\mu$ contains $x^d$ with coefficient $\mu\neq0$, and $g_\mu$ has degree $3$. Hence $T\not\equiv0$, and Corollary~\ref{cor:small} with $s=4$ gives $M=(2Q-1)/Q^2$.
+\end{proof}
+
+At $r=1$ this is $\nl_2(\Tr(\mu x^7))=2$ on $\F_{16}$, the value of~\cite[Example~26]{MKJ} for $\mu=1$. Through Corollary~\ref{cor:small}, the value for every $r$ is the case $F(y,z)=yz$ of~\cite[Cor.~1]{KL11} with $r$ further free variables; what Theorem~\ref{thm:s4} adds is that $g_\mu$ has this form for every $\mu\neq0$.
+
+\begin{lemma}[coefficient classes]\label{lem:class}
+Let $(s,d)\in\{(5,Q^2+Q+1),(5,Q^3+Q+1),(7,Q^2+Q+1)\}$. Then $\gcd(d,Q^s-1)=\gcd(3,Q-1)$, and every $\mu\in K^*$ is $\lambda a^d$ with $\lambda\in\F^*$, $a\in K^*$; then $C_\mu(x)=C_\lambda(ax)=\lambda C_1(ax)$.
+\end{lemma}
+\begin{proof}
+$Q^s-1=(Q-1)\Phi_s(Q)$. For $s=5$: the resultants of $x^2+x+1$ and of $x^3+x+1$ with $\Phi_5(x)$ are $1$, so $d(Q)$ and $\Phi_5(Q)$ are coprime. For $(7,Q^2+Q+1)$: $Q^3\equiv1\pmod d$ gives $Q^7-1\equiv Q-1$. In all cases $\gcd(d,Q^s-1)=\gcd(d,Q-1)=\gcd(3,Q-1)$, as $d\equiv3\pmod{Q-1}$. For $r$ odd this is $1$ and $\lambda=1$ works. For $r$ even the $d$-th powers are the cubes, of index $3$, and a generator of $\F^*$ is a cube in $K^*$ only if $3$ divides $\Phi_s(Q)\equiv s\pmod 3$, which fails for $s=5,7$; so $\F^*$ meets every coset of the cubes.
+\end{proof}
+
+\begin{lemma}[isotropic hyperplane]\label{lem:W}
+Let $s=5$, $\lambda\in\F^*$ and $W_0=\ker\Tr^n_r$. For both $d$, $\Tr_n(\lambda x^d)$ is quadratic on $W_0$; equivalently $T_\lambda$ vanishes on $W_0^3$.
+\end{lemma}
+\begin{proof}
+On $W_0$, $\sum_{j=0}^4x^{Q^j}=0$. For $d=1+Q+Q^2$ substitute $x^Q=x+x^{Q^2}+x^{Q^3}+x^{Q^4}$ in $x^{1+Q^2}\cdot x^Q$: the terms $x^{2+Q^2}$ and $x^{1+2Q^2}$ are quadratic, and $(x^{1+Q^2+Q^3})^{Q^3}=x^{1+Q+Q^3}=(x^{1+Q^2+Q^4})^{Q}$, so the remaining two terms have equal $\Tr_n(\lambda\,\cdot)$ (as $\lambda^Q=\lambda$) and cancel. For $d=1+Q+Q^3$ substitute $x^{Q^3}=x+x^Q+x^{Q^2}+x^{Q^4}$ in $x^{1+Q}\cdot x^{Q^3}$: $x^{2+Q}$, $x^{1+2Q}$ are quadratic and $(x^{1+Q+Q^4})^{Q}=x^{1+Q+Q^2}$, so the other two terms cancel. A function whose third differences on the $\F$-subspace $W_0$ are $\Tr(\lambda T(a,b,c))=0$ for all $a,b,c\in W_0$ has $T|_{W_0^3}=0$ by scaling $a$ over $\F$.
+\end{proof}
+
+\begin{lemma}\label{lem:dist}
+Let $C$ be an $\F$-cubic form on $\F^5$ with an $\F$-hyperplane $W$, $T|_{W^3}=0$, and $\dim_\F\ker H(h)\le4$ for every $h\neq0$. Then $\rk T(e,\cdot,\cdot)|_W=4$ for $e\notin W$.
+\end{lemma}
+\begin{proof}
+The rank is even and at most $4$. If it were at most $2$, some $w_0\in W\setminus0$ would have $T(e,w_0,W)=0$; with $T(w_0,W,W)=0$ and $T(w_0,e,e)=0$ this gives $T(w_0,\cdot,\cdot)\equiv0$ on $\F e\oplus W$, i.e.\ $\dim\ker H(w_0)=5$.
+\end{proof}
+
+\begin{theorem}[$n=5r$]\label{thm:s5}
+For every $r\ge1$, $n=5r$, $\mu\in K^*$ and every exponent $d=2^{ar}+2^{br}+2^{cr}$ with $a,b,c$ distinct modulo $5$:
+\[
+\nl_2(\Tr_n(\mu x^d))=2^{n-1}-2^{2r-1}(Q^2+Q-1)=2^{n-1}-2^{4n/5-1}-2^{3n/5-1}+2^{2n/5-1}.
+\]
+\end{theorem}
+\begin{proof}
+The ten $3$-subsets of $\mathbb Z/5$ form two rotation classes, those of $\{0,1,2\}$ and $\{0,1,3\}$, and $\Tr_n(\mu x^{Q^kd})=\Tr_n(\mu^{Q^{-k}}x^d)$; so we may take $d\in\{Q^2+Q+1,Q^3+Q+1\}$. By Lemma~\ref{lem:class}, $\mu=\lambda a^d$ and $C_\mu(x)=C_\lambda(ax)$; by Lemma~\ref{lem:W}, $W=a^{-1}W_0$ is an isotropic $\F$-hyperplane of $C_\mu$. By Lemmas~\ref{lem:roots} and~\ref{lem:dist}, $m=2$. Corollary~\ref{cor:iso} gives $M=(Q^2+Q-1)/Q^3$ and the value; $2^{n-1}(Q^2+Q-1)/Q^3=2^{2r-1}(Q^2+Q-1)$.
+\end{proof}
+
+\begin{remark}[an attaining quadratic]\label{rem:quad}
+With $\tau(x)=\Tr^n_r(a x)/\Tr^n_r(ae)$ for a fixed $e\notin W$, $w(x)=x-\tau(x)e\in W$, and $(a_i,b_i)_{i\le2}$ a symplectic basis of $B(w,w')=T_\mu(w,w',e)$ on $W$, the proof of Corollary~\ref{cor:iso} shows that $g_\mu+\Tr\big(\tau(x)\sum_{i\le2}T_\mu(x,b_i,e)T_\mu(x,a_i,e)\big)$ is a quadratic function at distance $2^{n-1}-2^{2r-1}(Q^2+Q-1)$ from $g_\mu$ (note $T_\mu(x,v,e)=T_\mu(w(x),v,e)$ since $T_\mu(e,e,\cdot)=0$). A computer check for $r\le4$, both exponent classes and $\mu$ in every coset of the $d$-th powers confirms the distance.
+\end{remark}
+
+\begin{corollary}[vectorial]\label{cor:vec}
+The vectorial second-order nonlinearity $\min_{\mu\neq0}\nl_2(\Tr_n(\mu F))$ of $F(x)=x^{2^{2r}+2^r+1}$ is $2^{n-1}-2^{2r-1}(2^{r+1}-1)$ on $\F_{2^{4r}}$ and $2^{n-1}-2^{2r-1}(Q^2+Q-1)$ on $\F_{2^{5r}}$; every component attains it.
+\end{corollary}
+
+\section{Orders for other \texorpdfstring{$s$}{s}}\label{sec:orders}
+
+\begin{theorem}\label{thm:genodd}
+For every odd $s\ge5$, $r\ge1$ and $\mu\in K^*$ ($d=Q^2+Q+1$), $\nl_2(g_\mu)\ge2^{n-1}(1-M)$ with
+\[
+M\le\tfrac12\big(b+\sqrt{b^2+4c}\big),\qquad b=(Q-2)Q^{-(s-1)/2},\quad c=2Q^{-(s-1)/2}+Q^{-s}\big(1-Q^{-(s-3)/2}\big).
+\]
+In particular $M<\sqrt2\,Q^{-3/2}+Q^{-2}$ for $s=7$, and $M\le(\sqrt2+o(1))Q^{-(s-1)/4}$ as $r\to\infty$ for fixed $s\ge7$, so $2^{n-1}-\nl_2(g_\mu)$ is of order at most $2^{(3s+1)n/(4s)}$, against $2^{(3s+3)n/(4s)}$ in~\cite[(47)]{MKJ}.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:roots}, $\rho(h)\ge s-3$ for $h\neq0$; apply \eqref{eq:gen} with $\rho=s-3$ and solve. For $s=7$, at $y=\sqrt2Q^{-3/2}+Q^{-2}$ one finds $y^2-by-c=\sqrt2Q^{-7/2}+2\sqrt2Q^{-9/2}+2Q^{-5}-Q^{-7}+Q^{-9}>0$. For $s\ge7$, $b^2=O(Q^{-(s-3)})=o(Q^{-(s-1)/2})$.
+\end{proof}
+
+\begin{lemma}[rank-drop locus]\label{lem:pf}
+Let $s=2p+1$ and $C$ an $\F$-cubic form on $\F^s$. There is a homogeneous polynomial $N$ of degree $p-1$ over $\F$ such that, for $h\neq0$, $\rho(h)<s-1$ if and only if $N(h)=0$.
+\end{lemma}
+\begin{proof}
+Let $\kappa_i(h)$ be the Pfaffian of $H(h)$ with row and column $i$ deleted (a form of degree $p$ in $h$). For an alternating $(2p+1)\times(2p+1)$ matrix $A$ over a commutative ring, $A\kappa=0$; over a field, $\rk A=2p$ if and only if $\kappa\neq0$, as the rank of an alternating matrix is the largest size of a nonsingular principal submatrix and $\det=\mathrm{Pf}^2$. Over the algebraic closure, if $\rk H(h)=2p$ then $\ker H(h)$ is the line through $h$ and contains $\kappa(h)$; otherwise $\kappa(h)=0$. So $\kappa_i(h)h_j=\kappa_j(h)h_i$ identically, hence $h_i\mid\kappa_i$ and $\kappa_i=N h_i$ with $N$ independent of $i$.
+\end{proof}
+
+To identify $N$ for the power functions we use conjugate coordinates. Write $X_j=h^{Q^j}$, $U_j=u^{Q^j}$, $V_j=v^{Q^j}$ ($j\in\mathbb Z/s$). Expanding $\Tr^n_r=\sum_k(\cdot)^{Q^k}$ in~\eqref{eq:T} gives $T_\mu(h,u,v)=U^{\top}A\,V$ with $A[b+k][c+k]=\sum\mu^{Q^k}X_{a+k}$, summed over the orderings $(a,b,c)$ and $k$. If $\omega_1,\dots,\omega_s$ is an $\F$-basis of $K$ and $\Omega=(\omega_i^{Q^j})$ its (invertible) Moore matrix, the $\F$-Gram matrix of $H(h)$ is $\Omega^{\top}A\,\Omega$, so $\rho(h)=\rk_KA(X(h))$. For $d=Q^2+Q+1$, $\mu=\lambda\in\F^*$ and $s\ge5$, $A=\lambda A_s$ where $A_s$ is symmetric with zero diagonal and
+\[
+A_s[k][k+1]=X_{k-1}+X_{k+2},\qquad A_s[k][k+2]=X_{k+1},\qquad\text{other off-diagonal entries }0 .
+\]
+These are polynomial matrices over $\F_2$ that do not depend on $r$.
+
+\begin{lemma}\label{lem:pfmono}
+In $\F_2[X_0,\dots,X_{s-1}]$, $A_sX=0$ and the sub-Pfaffians satisfy $\kappa_k=N_sX_k$ with $N_5=\sum_jX_j$ and $N_7=\sum_jX_jX_{j+2}$. Hence, for $\lambda\in\F^*$, $h\neq0$ and $n=sr$, $s\in\{5,7\}$: $\rho(h)<s-1$ if and only if $\Tr^n_r(h)=0$ ($s=5$), respectively $\Tr^n_r(h^{1+Q^2})=0$ ($s=7$).
+\end{lemma}
+\begin{proof}
+The identities were verified by computer algebra over $\F_2$ (Appendix~\ref{app:cas}); substituting $X_j=h^{Q^j}$ turns $N_5$ and $N_7$ into the stated traces, and $X(h)\neq0$.
+\end{proof}
+
+\begin{theorem}[$n=7r$]\label{thm:s7}
+For every $r\ge1$, $n=7r$ and $\mu\in K^*$:
+\[
+\nl_2(g_\mu)>2^{n-1}-\tfrac{1+\sqrt{17}}2\,2^{5n/7-1}-2^{2n/7-1}/\sqrt{17}.
+\]
+Moreover $C_\mu$ has no isotropic $\F$-subspace of codimension $1$ or $2$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:class}, $\mu=\lambda a^d$ and $\rho_\mu(h)=\rho_\lambda(ah)$. Let $N(h)=\Tr^n_r(h^{1+Q^2})$, an $\F$-quadratic form on $K$ with polar form $\Tr^n_r(k(h^{Q^2}+h^{Q^{-2}}))$, whose radical is $\{h:h^{Q^4}=h\}\cap K=\F$ ($\gcd(4,7)=1$); and $N(t)=t^2N(1)=t^2\neq0$ for $t\in\F^*$. For $w$ in a complement of $\F$, $N(w+t)=N(w)+t^2$ has exactly one zero $t$; so $\bar E:=\{h:N(ah)=0\}$ has exactly $Q^6$ points, and by Lemma~\ref{lem:pfmono} it is $\{0\}$ together with the $h$ with $\rho(h)<6$. By Lemma~\ref{lem:roots}, $\rho(h)=4$ on $\bar E\setminus0$ and $\rho(h)=6$ off $\bar E$. Theorem~\ref{thm:gen}(i) gives $M^2\le Q^{-7}[1+Q^{-3}|Z|+Q^{-2}|Z\cap\bar E|]$. To bound $|Z\cap\bar E|$ write $[h\in\bar E]=Q^{-1}\sum_{v\in\F}(-1)^{\Tr(vN(ah))}$ in the character sum of Theorem~\ref{thm:gen}(ii): for $u\notin\{0,1\}$ the exponent is $\Tr(\lambda'C_\mu(h))$ plus a quadratic function of $h$, so $|Z\cap\bar E|\le Q^{-1}[2|\bar E|+(Q-2)Q^7M]=2Q^5+(Q-2)Q^6M$. With $|Z|\le2Q^6+(Q-2)Q^6M$:
+\[
+M^2\le Q^{-7}+4Q^{-4}+(Q-2)(Q+1)Q^{-4}M .
+\]
+Here $b=(Q-2)(Q+1)Q^{-4}<Q^{-2}$ and $\sqrt{b^2+4c}<\sqrt{17Q^{-4}+4Q^{-7}}\le\sqrt{17}Q^{-2}+(2/\sqrt{17})Q^{-5}$, so $M<\frac{1+\sqrt{17}}2Q^{-2}+Q^{-5}/\sqrt{17}$.
+An isotropic subspace $U$ of codimension $j\le2$ lies in $\bar E$ ($H(h)$ vanishes on $U\times U$, so $\rho(h)\le2j\le4$ for $h\in U$), so $aU$ is totally singular for $N$; it meets $\F$ in $0$, and its projection to a complement of $\F$ is a totally isotropic subspace of dimension $\ge5$ for a nondegenerate alternating form in dimension $6$, which is impossible.
+\end{proof}
+
+Without Lemma~\ref{lem:pfmono}, Lemma~\ref{lem:pf} gives $\bar E$ as the zero set of a nonzero quadratic form ($N\not\equiv0$ because $L_1(u)=\lambda(u^{Q^2}+u^{Q^{-2}})$ has kernel $\F$), hence $|\bar E|\le2Q^6$, and the same argument gives the constant $3$ in place of $(1+\sqrt{17})/2$.
+
+\begin{theorem}[$n=6r$]\label{thm:s6}
+For every $r\ge1$, $n=6r$ and $\mu\in K^*$: every $h\neq0$ has $\rho(h)\in\{2,4\}$, at most $2(Q^3-1)$ of them have $\rho(h)=2$, and
+\[
+\nl_2(g_\mu)>2^{n-1}-2^{3n/4-1/2}-3\cdot2^{2n/3-2}.
+\]
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:roots} gives $\dim\ker H(h)\in\{2,4\}$. With $\mu$ symbolic ($M_k=\mu^{Q^k}$), the ideal generated by the fifteen $4\times4$ principal sub-Pfaffians of $A$ contains $\gamma=M_0M_4X_0^2+(M_0M_3+M_1M_4+M_2M_5)X_0X_3+M_1M_3X_3^2$ (Appendix~\ref{app:cas}); these sub-Pfaffians vanish where $\rho(h)\le2$. With $z=X_3/X_0=h^{Q^3-1}$ this gives a quadratic equation in $z$ with leading coefficient $\mu^{Q+Q^3}\neq0$, so $z$ takes at most two values, and $h\mapsto h^{Q^3-1}$ has fibres of size $Q^3-1$. By Theorem~\ref{thm:gen},
+\[
+M^2\le Q^{-6}\big[1+Q^{-2}|Z|+2(Q^3-1)(Q^{-1}-Q^{-2})\big]\le Q^{-6}+2Q^{-3}+2Q^{-4}+(Q-2)Q^{-3}M,
+\]
+and since $b^2+4c<8Q^{-3}+9Q^{-4}+4Q^{-6}\le(\sqrt8Q^{-3/2}+2Q^{-2})^2$, $M<\sqrt2Q^{-3/2}+\frac32Q^{-2}$.
+\end{proof}
+
+\begin{remark}[a kernel lemma of Gong and Li]\label{rem:gl}
+For $n=7r$ and $\lambda\in\F_{2^r}^*$, \cite[Lemma~3.2]{GL22} states that the kernel of the bilinear form of $D_a(\Tr(\lambda x^d))$ has dimension $3r$ or $5r$. By Lemma~\ref{lem:roots} its $\F_2$-dimension is $r$ or $3r$: by Lemma~\ref{lem:pfmono} and the count $|\bar E|=Q^6$ in the proof of Theorem~\ref{thm:s7}, it is $3r$ for the $Q^6-1$ values $a\neq0$ with $\Tr^n_r(a^{1+Q^2})=0$ and $r$ for the other $Q^7-Q^6$ values. So the dimension $5r$ never occurs, and the dimension $r$ occurs, contrary to the statement of~\cite[Lemma~3.2]{GL22}; at $r=1$, $64$ of the $127$ nonzero $a$ give dimension $1$. The proof in~\cite{GL22} uses $\F_{2^{4r}}$ and $\F_{2^{3r}}$, which are not subfields of $\F_{2^{7r}}$. The bound of~\cite[Thm.~3.3]{GL22} remains valid: with kernels of dimension at most $3r$, every $a\neq0$ has $\nl(D_af)\ge2^{7r-1}-2^{5r-1}$, so $2^{2n}-2\sum_a\nl(D_af)\le2^{12r}+2^{7r}-2^{5r}<2^{13r}+2^{9r}$. Theorems~\ref{thm:genodd} and~\ref{thm:s7} improve it.
+\end{remark}
+
+\section{Two further consequences}\label{sec:more}
+
+\subsection{Products of \texorpdfstring{$d$}{d} variables}
+Let $M_d$ be the largest correlation of $\Tr(\lambda x_1\cdots x_d)$, $\lambda\in\F^*$, $x\in\F^d$, with $\F_2$-polynomials of degree at most $d-1$. Then $M_2=Q^{-1}$ and $M_3=(2Q-1)/Q^2$ (Theorem~\ref{thm:trace}).
+
+\begin{proposition}\label{prop:dprod}
+For every $d\ge3$ and $r\ge1$, $M_d^2\le Q^{-d}+(1-Q^{-d})M_{d-1}$. Hence $M_d=O(Q^{-1/2^{d-3}})$ for fixed $d$.
+\end{proposition}
+\begin{proof}
+Take $F=\Tr(\lambda x_1\cdots x_d)+g$ attaining $M_d$; $M_d^2=\E_h\E_x(-1)^{D_hF}$. Fix $h\neq0$, $S=\{i:h_i\neq0\}$, $|S|=\sigma$, $Y$ the complementary coordinates. The terms of $D_h(x_1\cdots x_d)$ with two or more factors $h_i$ are multilinear of $\F$-degree $\le d-2$, so of $\F_2$-degree $\le d-2$ after the trace, as is $D_hg$. The rest is $c\,x_Y\,e_{\sigma-1}(y)$ with $c=\prod_{i\in S}h_i$, $y_i=x_i/h_i$ ($i\in S$). Substitute $y_i=w_i+t$ for the first $\sigma-1$ indices of $S$ and $y_i=t$ for the last; then $e_{\sigma-1}(y)=\sum_{T}(\sigma-|T|)\,w_T\,t^{\sigma-1-|T|}$ over $T\subseteq\{1,\dots,\sigma-1\}$. The term $T=\{1,\dots,\sigma-1\}$ is $w_1\cdots w_{\sigma-1}$; for $|T|=\sigma-2$ the coefficient is $2=0$; for $|T|=j\le\sigma-3$ and $m'=\sigma-1-j\ge2$, $\Tr(c'\,x_Y w_Tt^{m'})$ has $\F_2$-degree $\le(d-\sigma)+j+\mathrm{wt}_2(m')\le d-2$. So $D_hF=\Tr(\lambda c\,x_Yw_1\cdots w_{\sigma-1})+(\text{degree}\le d-2)$, and for each fixed $t$ this is a $(d-1)$-fold product in $d-1$ independent $\F$-coordinates plus a polynomial of degree $\le d-2$; hence $|\E_x(-1)^{D_hF}|\le M_{d-1}$. The term $h=0$ contributes $Q^{-d}$.
+\end{proof}
+
+The recursion started at $M_2$ gives only $M_3=O(Q^{-1/2})$; the gain comes from the exact base case $M_3$. At $q=0$ the correlation is $1-(1-Q^{-1})^{d-1}$, of order $Q^{-1}$; we do not know whether $M_d$ is of that order for $d\ge4$.
+
+\subsection{Stabilizer fidelity and extent}
+For $f:\F_2^N\to\F_2$ let $|\psi_f\rangle=2^{-N/2}\sum_x(-1)^{f(x)}|x\rangle$. The stabilizer fidelity $F(\psi)$ is $\max|\langle\phi|\psi\rangle|^2$ over stabilizer states $\phi$, and the stabilizer extent $\xi(\psi)$ is the least $\|c\|_1^2$ over decompositions $\psi=\sum_jc_j\phi_j$ into stabilizer states~\cite[Defs.~3,~4]{BBCCGH19}. Taking $\omega=\psi$ in~\cite[Thm.~4]{BBCCGH19}, or directly from $1=\sum_jc_j\langle\psi|\phi_j\rangle\le\|c\|_1F^{1/2}$, gives $\xi\ge1/F$.
+
+\begin{lemma}\label{lem:atoms}
+$F(\psi_f)=\max_A2^{-c}\max_q\big(\E_{x\in A}(-1)^{f(x)+q(x)}\big)^2$, over affine subspaces $A$ of codimension $c$ and quadratic functions $q$ on $A$.
+\end{lemma}
+\begin{proof}
+Every stabilizer state is $2^{-m/2}\sum_{x\in A}i^{\ell(x)}(-1)^{q(x)}|x\rangle$ with $A$ affine of dimension $m$, $\ell:A\to\F_2$ affine, $q$ quadratic and the exponent of $i$ read in $\{0,1\}$~\cite[Thm.~5]{DD03} (there the factor is $(-i)^{\ell}=i^{\ell}(-1)^{\ell}$, and $(-1)^{\ell}$ is absorbed into $q$); the squared overlap is $2^{-c}|\E_{x\in A}(-1)^{f(x)}i^{-\ell(x)}(-1)^{q(x)}|^2$. Since $i^{-p}=\frac12((1-i)+(1+i)(-1)^p)$ for $p\in\{0,1\}$, the phase $i^{-\ell}(-1)^{q}$ is $\frac12((1-i)a_1+(1+i)a_2)$ with the real quadratic phases $a_1=(-1)^{q}$, $a_2=(-1)^{q+\ell}$, and for real $\alpha=\E f a_1$, $\beta=\E fa_2$ the modulus is $\sqrt{(\alpha^2+\beta^2)/2}\le\max(|\alpha|,|\beta|)$.
+\end{proof}
+
+\begin{theorem}\label{thm:fid}
+For every $r\ge2$ and $n=3r$, the state $|\psi\rangle=2^{-n/2}\sum_{x,y,z\in\F}(-1)^{\Tr(xyz)}|x,y,z\rangle$ has $F(\psi)=2^{-r}$ and $\xi(\psi)=2^r$. For $r=1$ the values are $9/16$ and $16/9$~\cite[(31), (33)]{BBCCGH19}.
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:atoms}; let $M_A$ be the inner maximum. If $c\ge r$: $2^{-c}M_A^2\le2^{-r}$, with equality for $A=\{x=x_0\}$, where $\Tr(x_0yz)$ is quadratic. If $c=0$: $M_A^2=(2Q-1)^2/Q^4<Q^{-1}$ for $Q\ge4$ (Theorem~\ref{thm:trace}). If $1\le c\le r-1$: as in Theorem~\ref{thm:gen}(i), $M_A^2\le2^{-m}(1+\sum_{h\in A_0\setminus0}b(h))$, $A_0$ the direction space, $m=n-c$, with $b(h)\le2^{-\rk_A(h)/2}$, where $\rk_A(h)$ is the rank of the polar form $B_h$ of $D_h\Tr(xyz)$ restricted to $A_0$. The orthogonal of $A_0$ under $B_h$ has dimension $c+\dim(A_0\cap\F h)$, so $\rk_A(h)\ge m-c-\dim(A_0\cap\F h)\ge2r-2c$, and $\ge2r-2c+2$ unless $\F h\subseteq A_0$. The $h$ with $\F h\subseteq A_0$ form an $\F$-subspace inside the proper subspace $A_0$, so there are at most $Q^2$ of them. Hence
+\[
+2^{-c}M_A^2\le2^{-c-m}\big[1+(Q^2-1)2^{c-r}+(2^m-Q^2)2^{c-r-1}\big]=2^{-3r}-2^{-r-m}+2^{-r-1}+2^{r-m-1}\le2^{-r}\big(\tfrac34+4^{-r}\big)<2^{-r},
+\]
+using $m\ge2r+1$. So $F=2^{-r}$ and $\xi\ge2^r$. Conversely $|\psi\rangle=\sum_{x_0\in\F}Q^{-1/2}|x_0\rangle\otimes|\phi_{x_0}\rangle$ with $\phi_{x_0}$ the stabilizer state of the quadratic $\Tr(x_0yz)$, so $\xi\le(Q\cdot Q^{-1/2})^2=Q$.
+\end{proof}
+
+\begin{theorem}\label{thm:fidhyp}
+For $m\ge2$, $P$ and $q_0$ as in Theorem~\ref{thm:hyp}, the phase state of $\Tr(tP(w))+q_0$ has stabilizer fidelity $2^{-r}$ and stabilizer extent $2^r$.
+\end{theorem}
+\begin{proof}
+For $c\ge r$ as before, with equality on $\{t=t_0\}$. For $c<r$: writing $1_A$ as $2^{-c}$ times a signed sum of $2^c$ characters and extending $q$ to a quadratic on the whole space, $M_A\le2^cM$, so $2^{-c}M_A^2\le2^{r-1}M^2=Q^{-1}(1+(Q-1)Q^{-m})^2/2<Q^{-1}$, since $(Q-1)Q^{-m}\le1/4$ for $m\ge2$. The extent bound is the decomposition over $t_0\in\F$.
+\end{proof}
+
+\section{Open questions}\label{sec:open}
+
+\begin{enumerate}[1.]
+\item For $s=6$ and $s=7$, what is the order of $2^{n-1}-\nl_2(g_\mu)$? An isotropic subspace of codimension $j$ gives $M\ge Q^{-j}$ (write its indicator as an average of $Q^{j}$ characters, as in the proof of Theorem~\ref{thm:fidhyp}); by Theorem~\ref{thm:s7} this needs $j\ge3$ at $s=7$.
+\item For odd $s\ge9$, is the rank-drop locus given by $\Tr^n_r(h^{1+Q^2+\cdots+Q^{s-5}})=0$, as Lemma~\ref{lem:pfmono} shows for $s=5,7$, and does the character argument of Theorem~\ref{thm:s7} extend?
+\item Is $M_d=O(Q^{-1})$ for fixed $d\ge4$ (Proposition~\ref{prop:dprod})?
+\item Does $\nl_2(\Tr((x*y)z))$ equal the weight of $\Tr((x*y)z)$ for every commutative presemifield multiplication $*$? The proof of Theorem~\ref{thm:trace} uses that the radical of $D_h$ is the line $\F h$, which fails for proper presemifields.
+\item For a quadratic perfect nonlinear $F$ without field structure, is there always an affine $L$ with $(F+L)^\star=0$, as used in~\cite[Cor.~1]{KL11}?
+\end{enumerate}
+
+\appendix
+\section{Computer algebra}\label{app:cas}
+The identities of Lemma~\ref{lem:pfmono} and the ideal membership in the proof of Theorem~\ref{thm:s6} are statements in polynomial rings over $\F_2$ that do not involve $r$. The following Sage script checks them (it runs in seconds); the ideal membership was also confirmed with Singular.
+\begin{verbatim}
+from itertools import permutations, combinations
+def gram(s, coeff, X, e=(0, 1, 2)):
+    R = X[0].parent(); A = [[R(0)]*s for _ in range(s)]
+    for (a, b, c) in permutations(e):
+        for k in range(s):
+            A[(b+k) % s][(c+k) % s] += coeff[k]*X[(a+k) % s]
+    return matrix(R, A)
+def pf(A):   # expansion along the first row; no signs in char. 2
+    n = A.nrows()
+    if n == 0: return A.base_ring()(1)
+    tot = A.base_ring()(0)
+    for j in range(1, n):
+        if A[0, j] != 0:
+            idx = [i for i in range(1, n) if i != j]
+            tot += A[0, j]*pf(A.matrix_from_rows_and_columns(idx, idx))
+    return tot
+for s, N in [(5, lambda X: sum(X)),
+             (7, lambda X: sum(X[j]*X[(j+2) % 7] for j in range(7)))]:
+    R = PolynomialRing(GF(2), ['X%d' % i for i in range(s)]); X = R.gens()
+    A = gram(s, [R(1)]*s, X)
+    assert A*vector(R, X) == 0
+    for k in range(s):
+        idx = [i for i in range(s) if i != k]
+        assert pf(A.matrix_from_rows_and_columns(idx, idx)) == N(X)*X[k]
+R = PolynomialRing(GF(2), ['X%d' % i for i in range(6)]
+                       + ['M%d' % i for i in range(6)])
+X = R.gens()[:6]; M = R.gens()[6:]; A = gram(6, M, X)
+I = R.ideal([pf(A.matrix_from_rows_and_columns(list(S), list(S)))
+             for S in combinations(range(6), 4)])
+g = (M[0]*M[4]*X[0]^2 + (M[0]*M[3]+M[1]*M[4]+M[2]*M[5])*X[0]*X[3]
+     + M[1]*M[3]*X[3]^2)
+assert g in I
+\end{verbatim}
+
+\section*{Use of AI}\label{sec:ai}
+AI systems are not authors. The author directed the project and is responsible for this paper. The results, proofs and text were produced by Anthropic's Claude models working through Claude Code. Claude Sonnet 5.5 found Theorems~\ref{thm:gen}, \ref{thm:trace} and~\ref{thm:s3} and the recursion of Proposition~\ref{prop:dprod}; Claude Opus 5.5 found the other results and drafted the paper. Separate Claude Opus 5.5 instances, with Claude Sonnet 5.5 for computation, re-derived the proofs from the statements and recomputed the small exact values, the attaining quadratics and the identities of Appendix~\ref{app:cas} with their own code. These agent checks are not peer review.
+
+\begin{thebibliography}{99}
+\bibitem{BBCCGH19} S.~Bravyi, D.~Browne, P.~Calpin, E.~Campbell, D.~Gosset and M.~Howard, \emph{Simulation of quantum circuits by low-rank stabilizer decompositions}, Quantum 3 (2019), 181; arXiv:1808.00128.
+\bibitem{Car08} C.~Carlet, \emph{Recursive lower bounds on the nonlinearity profile of Boolean functions and their applications}, IEEE Trans.\ Inform.\ Theory 54(3) (2008), 1262--1272.
+\bibitem{DD03} J.~Dehaene and B.~De~Moor, \emph{The Clifford group, stabilizer states, and linear and quadratic operations over GF(2)}, Phys.\ Rev.\ A 68 (2003), 042318; arXiv:quant-ph/0304125.
+\bibitem{GKLXW} J.~Gao, H.~Kan, Y.~Li, J.~Xu and Q.~Wang, \emph{Trace monomial Boolean functions with large high-order nonlinearities}, arXiv:2309.11229v1 (2023); journal version \emph{Monomial Boolean functions with large high-order nonlinearities}, Inform.\ and Comput.\ (2024), 105152.
+\bibitem{GL22} L.~Gong and S.~Li, \emph{The lower bound of second-order nonlinearity of a class of Boolean functions}, IEICE Trans.\ Fundamentals E105.A(9) (2022), 1317--1321, doi:10.1587/transfun.2021EAP1146 (cited from the advance-publication version).
+\bibitem{KL11} N.~Kolokotronis and K.~Limniotis, \emph{Maiorana--McFarland functions with high second-order nonlinearity}, IACR Cryptology ePrint Archive 2011/212 (page numbers as in this version); published in Proc.\ ISITA 2012.
+\bibitem{MKJ} S.~Mesnager, K.~H.~Kim and M.~S.~Jo, \emph{Improved upper bound on root number of linearized polynomials and its application to nonlinearity estimation of Boolean functions}, arXiv:1811.11280v1 (2018) (numbering as in this version); journal version \emph{On the number of the rational zeros of linearized polynomials and the second-order nonlinearity of cubic Boolean functions}, Cryptogr.\ Commun.\ 12(4) (2020), 659--674.
+\end{thebibliography}
+
+\end{document}
