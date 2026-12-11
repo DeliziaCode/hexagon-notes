@@ -1,0 +1,205 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[shortlabels]{enumitem}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Majority votes of threshold gates computing the parity of the number of inversions need size 2\textasciicircum((1/2-o(1))n)},pdfauthor={Timothy Werby}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\INV}{\mathrm{INV}}
+
+\title{Majority votes of threshold gates computing the parity\\ of the number of inversions need size $2^{(1/2-o(1))n}$}
+\author{Timothy Werby\\ {\small Independent researcher, San Francisco}\\ {\small ORCID 0009-0007-6424-8303}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $\INV$ read $d$ numbers of $b=\lceil\log_2d\rceil$ bits each ($n=db$ input bits) and output the parity of the number of inversions among them. We prove that every majority vote of threshold gates with arbitrary real weights that computes $\INV$ has size at least $2^{(1/2-o(1))n}$. This follows from a bound for the sign of a permutation $\sigma\in S_d$ given by its $d\times d$ permutation matrix: every majority vote of $s$ such gates that computes it has $s\ge d!/(2d^{(d+5)/2})$, and a top gate with integer weights over such gates needs total weight at least this bound. The tool is a correlation bound: in each halfspace in the entries of the permutation matrix, the numbers of even and odd permutations differ by at most $d^{(d+5)/2}$, because $\sum_\sigma\sgn(\sigma)e^{i\langle W,P_\sigma\rangle}=\det[e^{iW_{jk}}]$, which Hadamard's inequality bounds by $d^{d/2}$. A second application concerns bottom gates with few weight directions.
+\end{abstract}
+
+\section{Introduction}
+
+For $\sigma\in S_d$ let $P_\sigma\in\{0,1\}^{d\times d}$ be its permutation matrix, $(P_\sigma)_{jk}=1$ exactly when $\sigma(j)=k$, and let $\sgn(\sigma)=(-1)^{\mathrm{inv}(\sigma)}$, where $\mathrm{inv}(\sigma)$ is the number of pairs $j<k$ with $\sigma(j)>\sigma(k)$. The \emph{sign function} receives the $n=d^2$ entries of $P_\sigma$ and outputs $1$ when $\sigma$ is odd and $0$ when $\sigma$ is even. It is a partial function on $\{0,1\}^{d\times d}$, and every lower bound below holds for every total extension. Dafni, Filmus, Lifshitz, Lindzey and Vinyals~\cite[Sect.~9]{DFLLV} ask what the complexity of computing the sign of a permutation is. They note that the sign is analogous to parity, that counting inversions gives a circuit of size $O(d^2)$ over AND, OR and NOT gates of unbounded fan-in on this encoding and a formula of size $O(d^5\log d)$ with gates of bounded fan-in, and that the best formula lower bound they could obtain is $\Omega(d^3)$.
+
+We write $[A]$ for $1$ if the statement $A$ holds and $0$ otherwise. A \emph{threshold gate} on $\{0,1\}^N$ computes $[\ip wx\ge\theta]$ with $w\in\R^N$ and $\theta\in\R$. A \emph{majority vote} of $s$ threshold gates $g_1,\dots,g_s$ outputs $[\sum_{\ell=1}^sg_\ell(x)\ge\tau]$ for a real $\tau$; the gates need not be distinct, so a majority vote is the same as a top threshold gate with positive integer weights, and the threshold $\tau$ is arbitrary.
+
+\begin{theorem}\label{thm:main}
+Let $d\ge2$. Let $g_1,\dots,g_s$ be threshold gates on $\{0,1\}^{d\times d}$ with arbitrary real weights, let $v_1,\dots,v_s$ be integers and $\tau$ a real number, and suppose that for every $\sigma\in S_d$
+\[
+\Big[\sum_{\ell=1}^sv_\ell\,g_\ell(P_\sigma)\ge\tau\Big]=1\quad\text{exactly when $\sigma$ is odd.}
+\]
+Then $\sum_{\ell=1}^s|v_\ell|\ge d!/(2d^{(d+5)/2})$. In particular, every majority vote of $s$ threshold gates with arbitrary real weights that computes the sign of a permutation in $S_d$ from its permutation matrix has
+\[
+s\;\ge\;\frac{d!}{2\,d^{(d+5)/2}}\;=\;2^{(1/2-o(1))\,d\log_2d}\;=\;2^{(1/4-o(1))\sqrt n\,\log_2n}\qquad(d\to\infty).
+\]
+\end{theorem}
+
+\paragraph{Scope.} The inequality holds for every $d\ge2$. Its right side is below $1$ for $d\le14$, exceeds $1$ for every $d\ge15$ (it is increasing from $d=8$ on, and equals $15!/(2\cdot15^{10})>1.13$ at $d=15$), and at $d=100$ it is $100!/(2\cdot10^{105})>4.6\cdot10^{52}$. The bound concerns the total weight $\sum_\ell|v_\ell|$ of a top gate with integer weights; for a majority vote this is the number of bottom gates counted with repetition, and if every $|v_\ell|\le W$ it gives $s\ge d!/(2Wd^{(d+5)/2})$, which is super-polynomial in $d$ when $W$ is polynomial in $d$. For a top gate with arbitrary real weights the theorem bounds only the total weight of an integer form of that gate, and it does not give a super-polynomial lower bound on the size of depth-two threshold circuits with arbitrary weights in both layers; we do not know whether the sign of a permutation has such circuits of polynomial size.
+
+\medskip
+The same kind of bound is known for the inner product modulo $2$ of two $m$-bit strings, a function of $N=2m$ input bits. Hajnal, Maass, Pudl\'ak, Szegedy and Tur\'an~\cite[Thm.~3.6]{HMPST} proved that for every $\varepsilon>0$ and every polynomial $p$, depth-two threshold circuits computing it with arbitrary weights at the bottom and top weights at most $p(m)$ have size at least $2^{(1/3-\varepsilon)m}=2^{(1/6-\varepsilon/2)N}$ for all sufficiently large $m$, and Nisan~\cite[Thm.~4]{Nis94} proved that every majority vote of threshold gates computing it has size $2^{\Omega(m)}=2^{\Omega(N)}$. Theorem~\ref{thm:main} is the analogue for the sign of a permutation. The sign has polynomial-size threshold circuits of depth three: the gates $y_{jk}=[\sum_hh\,x_{jh}-\sum_hh\,x_{kh}\ge1]$ for $j<k$ compute $[\sigma(j)>\sigma(k)]$ on $x=P_\sigma$, the gates $z_t=[\sum_{j<k}y_{jk}\ge t]$ for $t=1,\dots,\binom d2$ compute $[\mathrm{inv}(\sigma)\ge t]$, and the top gate $[\sum_t(-1)^{t+1}z_t\ge1]$ outputs the parity of $\mathrm{inv}(\sigma)$; this uses $d(d-1)+1$ gates with integer weights of absolute value at most $d$. For depth-two threshold circuits with arbitrary weights in both layers, Kane and Williams~\cite{KW16} proved that a function computable in linear time needs $\Omega(n^{3/2}/\log^3n)$ gates, and Chen, Tal and Wang~\cite{CTW26} that a function in $\mathsf E^{\mathsf{NP}}$ needs size $n^{2.5-\varepsilon}$ for every $\varepsilon>0$.
+
+Theorem~\ref{thm:main} transfers to a total function on the Boolean cube. For $d\ge2$ and $b\ge\lceil\log_2d\rceil$ let $\INV_{d,b}:\{0,1\}^{db}\to\{0,1\}$ read $d$ numbers $u_1,\dots,u_d\in\{0,\dots,2^b-1\}$, each in binary, and output the parity of the number of pairs $j<k$ with $u_j>u_k$.
+
+\begin{corollary}\label{cor:total}
+Let $d\ge2$ and $b\ge\lceil\log_2d\rceil$. If threshold gates $g_1,\dots,g_s$ on $\{0,1\}^{db}$ with arbitrary real weights, integers $v_1,\dots,v_s$ and a real $\tau$ satisfy $[\sum_\ell v_\ell g_\ell(x)\ge\tau]=\INV_{d,b}(x)$ for every $x\in\{0,1\}^{db}$, then $\sum_\ell|v_\ell|\ge d!/(2d^{(d+5)/2})$. For $b=\lceil\log_2d\rceil$ and $n=d\lceil\log_2d\rceil$ input bits, every majority vote of threshold gates computing $\INV_{d,b}$ therefore has size at least $2^{(1/2-o(1))n}$ as $d\to\infty$.
+\end{corollary}
+
+The $o(1)$ here tends to $0$ slowly: $\log_2(d!/(2d^{(d+5)/2}))$ lies between $0.35n$ and $0.36n$ at $d=2^{10}$, and between $0.42n$ and $0.43n$ at $d=2^{20}$. The function $\INV_{d,b}$ has threshold circuits of depth three with $d(d-1)+1$ gates, as above, with comparison gates of weights at most $2^b$.
+
+\paragraph{The idea.} The discriminator lemma of Hajnal et al.\ reduces Theorem~\ref{thm:main} to one halfspace $H$ in the entries of $P_\sigma$: it suffices that the numbers of even and odd permutations in $H$ differ by at most $d^{(d+5)/2}$. Writing the indicator of $H$ as a short Fourier series in an integer linear form turns this difference into a combination of sums $\sum_\sigma\sgn(\sigma)\,\omega^{\ip A{P_\sigma}}$; each such sum is the determinant $\det[\omega^{A_{jk}}]$ by the Leibniz formula, and Hadamard's inequality bounds it by $d^{d/2}$, far below $|S_d|=d!$.
+
+To our knowledge, Lemma~\ref{lem:H}(b), Theorem~\ref{thm:main}, Corollary~\ref{cor:total} and Theorem~\ref{thm:dir} are new. The identity in Lemma~\ref{lem:H}(a) is the Leibniz formula and the inequality is Hadamard's. The reduction to one gate is the discriminator lemma of Hajnal, Maass, Pudl\'ak, Szegedy and Tur\'an~\cite[Lemma~3.3]{HMPST}, which Goldmann, H\aa stad and Razborov restate for arbitrary distributions~\cite[Lemma~4]{GHR92}; Hajnal et al.\ combine it with Lindsey's lemma for the inner product, and we combine it with Lemma~\ref{lem:H}. The integer-weight bound for threshold functions has been proved many times, one early source being Muroga's book~\cite{Mur71}; we use it in the form of H\aa stad~\cite[Thm.~3.2]{Has94}.
+
+Section~\ref{sec:dir} gives a second application of Lemma~\ref{lem:H}: depth-two threshold circuits with an arbitrary function on top whose bottom gates have weight vectors in at most $r$ directions need $d^{(1-2/\ln d)d/(2r)-5}$ gates (Theorem~\ref{thm:dir}).
+
+\section{Signed counts of halfspaces}
+
+\begin{lemma}\label{lem:H}
+\begin{enumerate}[(a)]
+\item For every real $d\times d$ matrix $W$,
+\[
+\sum_{\sigma\in S_d}\sgn(\sigma)\,e^{i\ip{W}{P_\sigma}}=\det\big[e^{iW_{jk}}\big]_{j,k=1}^d,\qquad\text{so}\qquad\Big|\sum_{\sigma\in S_d}\sgn(\sigma)\,e^{i\ip{W}{P_\sigma}}\Big|\le d^{d/2}.
+\]
+\item Let $U_1,\dots,U_q$ be integer $d\times d$ matrices, $\theta_1,\dots,\theta_q$ real numbers and $M\ge1$ an integer such that all values $\ip{U_t}{P_\sigma}$ ($\sigma\in S_d$, $1\le t\le q$) lie in one set of $M$ consecutive integers. Let $C=\{\sigma\in S_d:\ip{U_t}{P_\sigma}\ge\theta_t\text{ for }t=1,\dots,q\}$. Then
+\[
+\Big|\sum_{\sigma\in C}\sgn(\sigma)\Big|\;\le\;(2+\ln M)^q\,d^{d/2}.
+\]
+\end{enumerate}
+\end{lemma}
+
+Since the values $\ip U{P_\sigma}$ are integers, $\{\sigma:\ip U{P_\sigma}<\theta\}=\{\sigma:\ip{-U}{P_\sigma}\ge\lfloor-\theta\rfloor+1\}$, and the values of $-U$ also lie in $M$ consecutive integers; so part~(b) covers every cell of an arrangement of $q$ such halfspaces.
+
+\begin{proof}[Proof of part~(a)]
+Since $\ip W{P_\sigma}=\sum_{j=1}^dW_{j\sigma(j)}$, the sum is $\sum_\sigma\sgn(\sigma)\prod_je^{iW_{j\sigma(j)}}$, which is the Leibniz formula for $\det[e^{iW_{jk}}]$. Every row of this matrix has $d$ entries of modulus $1$, hence Euclidean norm $\sqrt d$, and Hadamard's inequality $|\det A|\le\prod_j\|A_{j\cdot}\|_2$ gives $d^{d/2}$.
+\end{proof}
+
+For part~(b) we use the Fourier expansion on $\Z_M=\Z/M\Z$. Let $\omega=e^{2\pi i/M}$. For $f:\Z_M\to\mathbb C$ put $\hat f(a)=\frac1M\sum_{y\in\Z_M}f(y)\omega^{-ay}$, so that $f(y)=\sum_{a\in\Z_M}\hat f(a)\omega^{ay}$. A \emph{cyclic interval} is a set $\{c,c+1,\dots,c+m-1\}\subseteq\Z_M$ with $0\le m\le M$.
+
+\begin{lemma}\label{lem:fourier}
+For every integer $M\ge1$ and every cyclic interval $I\subseteq\Z_M$, the indicator $f=1_I$ satisfies $\sum_{a\in\Z_M}|\hat f(a)|\le2+\ln M$.
+\end{lemma}
+
+This is a standard estimate; we prove it for completeness.
+
+\begin{proof}
+If $m=0$ then $\hat f=0$; if $m=M$ then $\hat f(0)=1$ and $\hat f(a)=0$ for $a\ne0$. Let $1\le m\le M-1$. Then $|\hat f(0)|=m/M\le1$. For $a\ne0$ choose the representative with $1\le|a|\le M/2$; summing the geometric series,
+\[
+|\hat f(a)|=\frac1M\Big|\sum_{h=0}^{m-1}\omega^{-ah}\Big|=\frac{|\sin(\pi am/M)|}{M\,|\sin(\pi a/M)|}\le\frac{1}{M\sin(\pi|a|/M)}\le\frac1{2|a|},
+\]
+by $\sin(\pi y)\ge2y$ for $0\le y\le\frac12$. Each value $|a|=h\in\{1,\dots,\lfloor M/2\rfloor\}$ occurs for at most two residues, so $\sum_{a\ne0}|\hat f(a)|\le\sum_{h=1}^{\lfloor M/2\rfloor}\frac1h\le1+\ln(M/2)$, and the total is at most $2+\ln(M/2)<2+\ln M$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:H}(b)]
+Let $L,\dots,L+M-1$ be the $M$ consecutive integers containing all values $c_t(\sigma)=\ip{U_t}{P_\sigma}$. Reduction modulo $M$ maps this window bijectively onto $\Z_M$, and it maps the window elements that are $\ge\theta_t$ (a final segment of the window, possibly empty or the whole window) onto a cyclic interval $I_t$. With $f_t=1_{I_t}$ we get $[c_t(\sigma)\ge\theta_t]=f_t(c_t(\sigma)\bmod M)=\sum_{a\in\Z_M}\hat f_t(a)\,\omega^{a\,c_t(\sigma)}$, where $a$ is any integer representative. Multiplying over $t$,
+\[
+1_C(\sigma)=\sum_{(a_1,\dots,a_q)\in\Z_M^q}\Big(\prod_{t=1}^q\hat f_t(a_t)\Big)\,\omega^{\ip{A_a}{P_\sigma}},\qquad A_a=\sum_{t=1}^qa_tU_t\in\Z^{d\times d}.
+\]
+Multiply by $\sgn(\sigma)$ and sum over $\sigma$. By part~(a) applied to $W=(2\pi/M)A_a$, each sum $\sum_\sigma\sgn(\sigma)\omega^{\ip{A_a}{P_\sigma}}$ has modulus at most $d^{d/2}$, so $|\sum_{\sigma\in C}\sgn(\sigma)|\le\prod_t\sum_a|\hat f_t(a)|\cdot d^{d/2}\le(2+\ln M)^qd^{d/2}$ by Lemma~\ref{lem:fourier}.
+\end{proof}
+
+\section{Proof of the main theorem and its corollary}
+
+We use two published lemmas. For disjoint nonempty sets $A,B\subseteq\{0,1\}^N$ let $\Pr_A$ and $\Pr_B$ denote the uniform distributions on $A$ and on $B$.
+
+\begin{lemma}[Discriminator lemma {\cite[Lemma~3.3]{HMPST}}]\label{lem:disc}
+Let $C_1,\dots,C_m:\{0,1\}^N\to\{0,1\}$ be arbitrary functions (not necessarily distinct), let $\alpha_1,\dots,\alpha_m$ and $k$ be integers, $\alpha=\sum_i|\alpha_i|$, and let $A,B\subseteq\{0,1\}^N$ be disjoint nonempty sets such that $[\sum_i\alpha_iC_i(x)\ge k]$ is $1$ on $A$ and $0$ on $B$. Then some $i$ has $|\Pr_A(C_i(x)=1)-\Pr_B(C_i(x)=1)|\ge1/\alpha$.
+\end{lemma}
+
+\begin{lemma}[Integer weights {\cite[Thm.~3.2 and its proof in Sect.~3]{Has94}}]\label{lem:int}
+Every threshold function $F:\{-1,1\}^N\to\{-1,1\}$ can be written as $F(y)=\operatorname{sign}(a_0+\sum_{i=1}^Na_iy_i)$ with integers $a_0,\dots,a_N$ satisfying $|a_i|\le2^{-N}(N+1)^{(N+1)/2}$ for $1\le i\le N$, where the linear form does not vanish on $\{-1,1\}^N$. Consequently every threshold gate $[\ip wx\ge\theta]$ on $\{0,1\}^N$ equals $[\ip ux\ge t]$ on $\{0,1\}^N$ for an integer vector $u$ with $|u_i|\le(N+1)^{(N+1)/2}$ and an integer $t$.
+\end{lemma}
+
+The weight bound is H\aa stad's Theorem~3.2; that the form does not vanish on the cube is part of his proof in Section~3, which constructs it with $|a_0+\sum_ia_iy_i|\ge1$ there. The consequence follows by the substitution $y=2x-1$: the gate is a threshold function of $y$, and $a_0+\sum_ia_i(2x_i-1)=\ip{2a}x+a_0-\sum_ia_i$, so the gate equals $[\ip{2a}x\ge\sum_ia_i-a_0+1]$, and $|2a_i|\le2^{1-N}(N+1)^{(N+1)/2}\le(N+1)^{(N+1)/2}$.
+
+\begin{lemma}\label{lem:const}
+Let $B_d=\lfloor(d^2+1)^{(d^2+1)/2}\rfloor$ and $M_d=2dB_d+1$, both integers. For every integer $d\ge4$, $2+\ln M_d\le d^{5/2}$.
+\end{lemma}
+
+\begin{proof}
+From $M_d\le3dB_d$, $B_d\le(d^2+1)^{(d^2+1)/2}$, $\ln(d^2+1)\le2\ln d+d^{-2}$ and $(d^2+1)/(2d^2)\le17/32$ we get $2+\ln M_d\le(d^2+2)\ln d+2+\ln3+\frac{17}{32}<(d^2+2)\ln d+3.64$. Since $\ln y\le\frac2e\sqrt y$ for $y>0$, this is at most $\frac2e(d^{5/2}+2d^{1/2})+3.64$, and $(1-\frac2e)d^{5/2}\ge\frac4ed^{1/2}+3.64$ holds at $d=4$ (the two sides exceed $8.45$ and are below $6.59$), and the left side minus the right side is increasing for $d\ge2$, since its derivative $\frac52(1-\frac2e)d^{3/2}-\frac2ed^{-1/2}$ is positive there; so it holds for every $d\ge4$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+First, for every threshold gate $g$ on $\{0,1\}^{d\times d}$ and $H=\{\sigma\in S_d:g(P_\sigma)=1\}$,
+\begin{equation}\label{eq:halfspace}
+\Big|\sum_{\sigma\in H}\sgn(\sigma)\Big|\;\le\;d^{(d+5)/2}.
+\end{equation}
+For $d\in\{2,3\}$ this holds because the left side is at most $d!/2$. For $d\ge4$, Lemma~\ref{lem:int} with $N=d^2$ writes $g=[\ip Ux\ge t]$ with an integer matrix $U$ whose entries have absolute value at most $(d^2+1)^{(d^2+1)/2}$, hence at most $B_d$ since they are integers; then every value $\ip U{P_\sigma}=\sum_jU_{j\sigma(j)}$ lies in $\{-dB_d,\dots,dB_d\}$, a set of $M_d$ consecutive integers, and Lemma~\ref{lem:H}(b) with $q=1$ and Lemma~\ref{lem:const} give $|\sum_{\sigma\in H}\sgn(\sigma)|\le(2+\ln M_d)\,d^{d/2}\le d^{(d+5)/2}$.
+
+Now take a circuit as in the theorem. Since $\sum_\ell v_\ell g_\ell(x)$ is an integer, the output is $[\sum_\ell v_\ell g_\ell(x)\ge\lceil\tau\rceil]$. Apply Lemma~\ref{lem:disc} with $C_\ell=g_\ell$, $A=\{P_\sigma:\sigma\text{ odd}\}$ and $B=\{P_\sigma:\sigma\text{ even}\}$, which have $d!/2$ elements each since $d\ge2$. Some gate $g=g_\ell$ has $|\Pr_A(g=1)-\Pr_B(g=1)|\ge1/\sum_\ell|v_\ell|$. With $H=\{\sigma:g(P_\sigma)=1\}$,
+\[
+\Pr_A(g=1)-\Pr_B(g=1)=\frac2{d!}\big(|\{\sigma\in H:\sigma\text{ odd}\}|-|\{\sigma\in H:\sigma\text{ even}\}|\big)=-\frac2{d!}\sum_{\sigma\in H}\sgn(\sigma),
+\]
+so $|\sum_{\sigma\in H}\sgn(\sigma)|\ge d!/(2\sum_\ell|v_\ell|)$, and~\eqref{eq:halfspace} gives $\sum_\ell|v_\ell|\ge d!/(2d^{(d+5)/2})$. (The complementary set $S_d\setminus H$ has the same signed count up to sign, because $\sum_{\sigma\in S_d}\sgn(\sigma)=0$; so it does not matter whether the gate or its negation is used, and repeated gates are allowed because the $C_\ell$ in Lemma~\ref{lem:disc} need not be distinct.) For a majority vote all $v_\ell=1$ and $\sum_\ell|v_\ell|=s$. Finally $\log_2d!=d\log_2d-O(d)$, so $\log_2(d!/(2d^{(d+5)/2}))=\frac d2\log_2d-O(d)$, and $d=\sqrt n$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:total}]
+Substitute $u_k=\sigma(k)-1$ for $\sigma\in S_d$, which fits in $b\ge\lceil\log_2d\rceil$ bits. Bit $p$ of $u_k$ equals $\sum_{h=1}^d\mathrm{bit}_p(h-1)\,(P_\sigma)_{kh}$, a linear function of $P_\sigma$; so each gate $g_\ell$, composed with this substitution, is a threshold gate on $P_\sigma$ with real weights, and the top gate is unchanged. The pairs $j<k$ with $u_j>u_k$ are the inversions of $\sigma$, so the composed circuit computes the sign of $\sigma$, and Theorem~\ref{thm:main} gives the bound. For $b=\lceil\log_2d\rceil$ we have $n=d\log_2d+O(d)$ and $\log_2(d!/(2d^{(d+5)/2}))=\frac d2\log_2d-O(d)=(\frac12-o(1))n$.
+\end{proof}
+
+\begin{remark}[Sharpness of~\eqref{eq:halfspace}]\label{rem:sharp}
+Up to a factor polynomial in $d$, \eqref{eq:halfspace} cannot be improved. The proof above gives $\sum_\ell|v_\ell|\ge d!/(2\max_H|\sum_{\sigma\in H}\sgn(\sigma)|)$, with the maximum over halfspaces $H$; so with the uniform distributions on even and on odd permutations it cannot give more than $\sum_\ell|v_\ell|\ge\pi(d-1)\,d!/d^{d/2}$, which exceeds the bound of Theorem~\ref{thm:main} by the factor $2\pi(d-1)d^{5/2}$. Index rows and columns by $0,\dots,d-1$, let $W_{jk}=(jk\bmod d)$, $N=d(d-1)$, and $T_m=\sum_{\sigma:\,\ip W{P_\sigma}>m}\sgn(\sigma)$ for $-1\le m\le N$. Then some $m$ has $|T_m|\ge d^{d/2}/(2\pi(d-1))$. Indeed, the polynomial $f(t)=\sum_\sigma\sgn(\sigma)t^{\ip W{P_\sigma}}$ equals $\det[t^{W_{jk}}]$ by the Leibniz formula; $f(1)=0$ because the all-ones matrix is singular, and $|f(e^{2\pi i/d})|=d^{d/2}$ because $[e^{2\pi ijk/d}]$ has orthogonal rows of norm $\sqrt d$. Since all exponents lie in $\{0,\dots,N\}$ and $T_{-1}=f(1)=0=T_N$, summation by parts gives $f(t)=(t-1)\sum_{m=0}^{N-1}T_mt^m$, so $d^{d/2}\le|e^{2\pi i/d}-1|\cdot N\max_m|T_m|\le\frac{2\pi}d\,d(d-1)\max_m|T_m|$.
+\end{remark}
+
+\section{Bottom gates with few weight directions}\label{sec:dir}
+
+Two weight vectors $w,w'\in\R^{d\times d}$ have the same \emph{direction} if $w'=\lambda w$ for a real $\lambda\ne0$ (so $w$ and $-w$ have the same direction).
+
+\begin{theorem}\label{thm:dir}
+Let $d\ge4$ and $r\ge1$ be integers, let $g_1,\dots,g_s$ be threshold gates on $\{0,1\}^{d\times d}$ with arbitrary real weights whose weight vectors have at most $r$ directions, and let $F:\{0,1\}^s\to\{0,1\}$ be an arbitrary function. If $F(g_1(P_\sigma),\dots,g_s(P_\sigma))=1$ exactly when $\sigma\in S_d$ is odd, then
+\[
+s+1\;\ge\;d^{\,(1-2/\ln d)\,d/(2r)\,-\,5}.
+\]
+\end{theorem}
+
+The exponent is positive exactly when $r<(1-2/\ln d)\,d/10$, and the bound is super-polynomial in $d$ (and in $n=d^2$) whenever $r=o(d)$. Theorem~\ref{thm:dir} does not follow from Theorem~\ref{thm:main}, because its top function is arbitrary. A wire from an input $x_{jk}$ to the top counts as the gate $[x_{jk}\ge1]$ with its own direction. On the Boolean cube the analogue fails: the parity of $x\in\{0,1\}^N$ equals $[\sum_{t=1}^N(-1)^{t+1}[\sum_jx_j\ge t]\ge1]$, whose $N$ bottom gates have one direction.
+
+\begin{proof}
+Let the weight vectors fall into $r'\le r$ direction classes with representatives $u_1,\dots,u_{r'}$ and $s_k$ gates in class $k$. Fix $k$ and let $v_1<\dots<v_p$ be the values $\ip{u_k}{P_\sigma}$, $\sigma\in S_d$. A gate of class $k$ has weight vector $\lambda u_k$ with $\lambda\ne0$, so on permutation matrices it is the indicator of $\{\ip{u_k}{P_\sigma}\ge\theta/\lambda\}$ or of $\{\ip{u_k}{P_\sigma}\le\theta/\lambda\}$; as a function of the value it is $1$ exactly on $\{v_1,\dots,v_h\}$ or exactly on $\{v_{h+1},\dots,v_p\}$ for some cut position $h\in\{0,\dots,p\}$. The $s_k$ cut positions split $v_1,\dots,v_p$ into at most $s_k+1$ runs of consecutive values on each of which every gate of class $k$ is constant. Choosing one run $[\alpha_k,\beta_k]$ for each class gives a partition of $S_d$ into at most $\prod_k(s_k+1)\le(s+1)^r$ sets
+\[
+X=\{\sigma:\ip{u_k}{P_\sigma}\ge\alpha_k\text{ and }\ip{-u_k}{P_\sigma}\ge-\beta_k\text{ for }k=1,\dots,r'\},
+\]
+on each of which all gates, and hence the output, are constant. So each $X$ consists of permutations of one parity, and $|X|=|\sum_{\sigma\in X}\sgn(\sigma)|$. By Lemma~\ref{lem:int} each of the $2r'$ halfspaces defining $X$ is $\{\sigma:\ip U{P_\sigma}\ge t\}$ for an integer matrix $U$ with integer entries of absolute value at most $B_d$, whose values on permutation matrices lie in the $M_d$ consecutive integers $-dB_d,\dots,dB_d$. Lemma~\ref{lem:H}(b) with $q=2r'$ and Lemma~\ref{lem:const} give $|X|\le(2+\ln M_d)^{2r'}d^{d/2}\le d^{5r+d/2}$. Summing over the sets $X$, $d!\le(s+1)^rd^{5r+d/2}$. With $\ln d!\ge d\ln d-d$ this gives $r\ln(s+1)\ge\frac d2(\ln d-2)-5r\ln d$, and dividing by $r\ln d$ gives the claim.
+\end{proof}
+
+\section*{AI use statement}
+
+\begin{center}
+\begin{tabular}{ll}
+Asking the research question & Yes\\
+Coming up with the approach & Yes\\
+Proof development & Yes\\
+Writing and exposition & Yes\\
+Checking for bugs & Yes\\
+Other supporting tasks (literature search, computation) & Yes
+\end{tabular}
+\end{center}
+
+AI systems are not authors. The author directed the project and is responsible for this note. The results, proofs and text were produced by Anthropic's Claude models through Claude Code. Claude Opus 5.5 found Lemma~\ref{lem:H}, Theorems~\ref{thm:main} and~\ref{thm:dir} and Corollary~\ref{cor:total}, and drafted this text. Separate Claude Opus 5.5 instances re-derived Lemma~\ref{lem:H}, Corollary~\ref{cor:total}, Theorem~\ref{thm:dir} and the example of Remark~\ref{rem:sharp}. A further separate Claude Opus 5.5 instance read the final note as a referee, re-derived Theorem~\ref{thm:main} and recomputed every printed number, and its corrections were applied. These agent checks are not peer review.
+
+{\small
+\begin{thebibliography}{99}
+\bibitem{CTW26} L.~Chen, A.~Tal and Y.~Wang, \emph{Super-quadratic lower bounds for depth-2 linear threshold circuits}, Electronic Colloquium on Computational Complexity, Report TR26-039, 2026.
+\bibitem{DFLLV} N.~Dafni, Y.~Filmus, N.~Lifshitz, N.~Lindzey and M.~Vinyals, \emph{Complexity measures on the symmetric group and beyond}, arXiv:2010.07405v1, 2020 (section numbers as in this version); extended abstract in Proc.\ 12th Innovations in Theoretical Computer Science Conference (ITCS 2021), LIPIcs 185, 87:1--87:5.
+\bibitem{GHR92} M.~Goldmann, J.~H\aa stad and A.~Razborov, \emph{Majority gates vs.\ general weighted threshold gates}, Computational Complexity 2 (1992), 277--300.
+\bibitem{HMPST} A.~Hajnal, W.~Maass, P.~Pudl\'ak, M.~Szegedy and G.~Tur\'an, \emph{Threshold circuits of bounded depth}, J.\ Comput.\ System Sci.\ 46 (1993), 129--154.
+\bibitem{Has94} J.~H\aa stad, \emph{On the size of weights for threshold gates}, SIAM J.\ Discrete Math.\ 7(3) (1994), 484--492.
+\bibitem{KW16} D.~M.~Kane and R.~Williams, \emph{Super-linear gate and super-quadratic wire lower bounds for depth-two and depth-three threshold circuits}, Proc.\ 48th ACM Symposium on Theory of Computing (STOC 2016); arXiv:1511.07860v1.
+\bibitem{Mur71} S.~Muroga, \emph{Threshold Logic and its Applications}, Wiley-Interscience, New York, 1971.
+\bibitem{Nis94} N.~Nisan, \emph{The communication complexity of threshold gates}, in: D.~Mikl\'os, V.~T.~S\'os and T.~Sz\H onyi (eds.), Combinatorics, Paul Erd\H os is Eighty, Vol.~1, Bolyai Society Mathematical Studies, J\'anos Bolyai Mathematical Society, Budapest, 1993, 301--315 (theorem numbers as in the author's manuscript).
+\end{thebibliography}
+}
+
+\end{document}

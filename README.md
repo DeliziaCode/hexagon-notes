@@ -10,6 +10,7 @@ checksums and timestamp proofs.
 | [2612.00731](https://hexagonmath.org/2612.00731) | 1 | The number of independent sets modulo an odd prime is not definable in the uniform rank logic IFP+R | [`2612.00731/`](2612.00731/) |
 | [2612.00861](https://hexagonmath.org/2612.00861) | 1 | Inner product against linearly many halfspaces: an exponentially small correlation bound at any circuit depth | [`2612.00861/`](2612.00861/) |
 | [2612.00972](https://hexagonmath.org/2612.00972) | 1 | Exact second-order nonlinearity of the cubic power functions $x^{2^{2r}+2^r+1}$ on $\mathbb{F}_{2^{4r}}$ and $\mathbb{F}_{2^{5r}}$ | [`2612.00972/`](2612.00972/) |
+| [2612.01160](https://hexagonmath.org/2612.01160) | 1 | Majority votes of threshold gates computing the parity of the number of inversions need size 2^{(1/2−o(1))n} | [`2612.01160/`](2612.01160/) |
 
 ## What each folder holds
 
