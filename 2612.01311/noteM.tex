@@ -1,0 +1,281 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[shortlabels]{enumitem}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A weight-window tradeoff for max-pooling readouts: deciding whether the largest degree is odd needs and attains weight 2 to the power Theta(n/c) with windows of at most c vertices, 41 sqrt(n) <= c <= n/2},pdfauthor={Timothy Werby}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem*{remark*}{Remark}
+
+\newcommand{\MO}{\mathrm{MAXODD}}
+\renewcommand{\Pr}{\mathbb{P}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\ch}{\operatorname{ch}}
+\newcommand{\osc}{\operatorname{osc}}
+
+\title{A weight--window tradeoff for max-pooling readouts:\\ deciding whether the largest degree is odd\\ needs and attains weight $2^{\Theta(n/c)}$\\ with windows of at most $c$ vertices, $41\sqrt n\le c\le n/2$}
+\author{Timothy Werby\\ {\small Independent researcher, San Francisco}\\ {\small ORCID 0009-0007-6424-8303}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A max-pooling readout on $n$-vertex graphs takes a weighted vote of functions of $\max_{v\in S}\deg v$ over vertex sets $S$ (windows) and compares it with a threshold; its weight is the total absolute vote divided by the margin. For windows of at most $c$ vertices we prove that the least weight of a readout deciding whether the largest degree is odd is $2^{\Theta(n/c)}$ whenever $41\sqrt n\le c\le n/2$, with explicit constants. So the weight is polynomial in $n$ exactly when $c=\Omega(n/\log n)$. The upper bound uses linear-programming duality and a theorem of Borwein, Erd\'elyi and K\'os on power series with bounded coefficients; the lower bound plants a Borwein--Erd\'elyi polynomial in random degree sequences. With windows of one fixed size, the weight for this rule is polynomial only when $c\ge n/2-O(\log n)$. We also give explicit readouts of weight $2^{O((n/c)\log^2(n/c))}$ for every rule of the largest degree, when $6(n/c)\ln^2(64n/c)+1\le c\le n/2$.
+\end{abstract}
+
+\section{Introduction}
+
+Let $G$ be a simple graph on the vertex set $[n]=\{1,\dots,n\}$, with degrees $d_v=\deg_G v$ and largest degree $\Delta(G)$. A \emph{max-pool unit} is a function
+\[
+g(G)=\bigl[\max_{v\in S}d_v\in A\bigr]
+\]
+for a nonempty \emph{window} $S\subseteq[n]$ and a set $A\subseteq\{0,\dots,n-1\}$; its \emph{size} is $|S|$. A \emph{max-pooling readout} is $F(G)=[\sum_{i=1}^N w_ig_i(G)>\theta]$ with max-pool units $g_i$ and real $w_i,\theta$. It computes $f$ with margin $\mu>0$ if $\sum_iw_ig_i(G)-\theta\ge\mu$ whenever $f(G)=1$ and $\le-\mu$ whenever $f(G)=0$, for every graph $G$ on $[n]$. Its \emph{weight} is $W=\sum_i|w_i|/\mu$, which does not change when all $w_i$, $\theta$ and $\mu$ are scaled together. We write $W_{\le c}(f)$ (respectively $W_{=c}(f)$) for the least weight over readouts computing $f$ whose windows all have size at most $c$ (respectively exactly $c$). The number $N$ of units is not restricted. The rule studied is
+\[
+\MO(G)=[\Delta(G)\text{ is odd}],
+\]
+and more generally $f_\rho(G)=\rho(\Delta(G))$ for a rule $\rho\colon\{0,\dots,n-1\}\to\{0,1\}$. Readouts of this kind resemble the last layer of a graph neural network that pools a node feature (here the degree) by maximum and combines the pooled values linearly; the weight measures the precision such a layer needs.
+
+\begin{theorem}\label{thm:main}
+For every $n\ge6{,}724$ and every integer $c$ with $41\sqrt n\le c\le n/2$,
+\[
+2^{n/(32\,c)}\;\le\;W_{\le c}(\MO)\;\le\;2^{1357\,n/c}.
+\]
+The lower bound holds for every $n\ge64$ and every $c$ with $2\sqrt n/e^2\le c\le n/2$. The upper bound is achieved by some readout whose units are $[\max_{v\in S}d_v\text{ is odd}]$, and this readout is correct on every vector $d\in\{0,\dots,n-1\}^n$, not only on degree sequences.
+\end{theorem}
+
+\paragraph{Scope.} Theorem~\ref{thm:main} holds for every $n\ge6{,}724$ and every integer $c$ with $41\sqrt n\le c\le n/2$ (no such $c$ exists for smaller $n$), for readouts whose units are arbitrary functions $[\max_{v\in S}d_v\in A]$ of the largest degree in a window, with any number of units and any real weights. Its bounds are explicit: $\log_2W_{\le c}(\MO)$ lies between $n/(32\,c)$ and $1357\,n/c$, so readouts with windows of size at most $c(n)$ and weight $n^{O(1)}$ exist if and only if $c(n)=\Omega(n/\log n)$. The readout of the upper bound exists by linear-programming duality and is not explicit; Theorem~\ref{thm:explicit} gives explicit ones with exponent $O((n/c)\log^2(n/c))$. This does not give lower bounds for readouts whose units see more of a window than its largest degree (for example all its degrees, or the edges inside it), nor for threshold circuits on the adjacency matrix.
+
+For windows of a single size, the least weight is governed by the number of changes of the rule. For a rule $\rho$ write $\ch(\rho;a,b)=\#\{D:a<D\le b,\ \rho(D)\ne\rho(D-1)\}$ for its number of changes on $[a,b]$.
+
+\begin{theorem}\label{thm:curve}
+For every $n\ge5$, every $2\le c\le n-1$ and every non-constant rule $\rho$,
+\[
+\Bigl(\frac{n-c}{c}\Bigr)^{\ch(\rho;1,n-1)}\le W_{=c}(f_\rho)\le
+\begin{cases} n^2\bigl(\frac{n-c+1}{c}\bigr)^{\ch(\rho;0,n-1)}\frac{n-c+1}{c}, & 2\,c\le n,\\[3pt] \frac{2n}{2\,c-n}, & 2\,c>n.\end{cases}
+\]
+For $\MO$ and $2\le c\le n/2$ the two bounds differ by a factor at most $e^2n^4$. At $c=\lceil n/2\rceil-k$ with $1\le k\le n/4$, $W_{=c}(\MO)$ is at least $e^{2k}$ for even $n$ and at least $e^{2k-1}$ for odd $n$, and at most $4n^2e^{8k+4}$; so $W_{=c}(\MO)$ is polynomial in $n$ if and only if $c\ge n/2-O(\log n)$. For $n$ divisible by $3$ and $c=n/3$, $W_{=c}(\MO)\ge2^{n-2}$.
+\end{theorem}
+
+\begin{theorem}\label{thm:explicit}
+Let $n\ge2$, let $\rho$ be any rule, and let $j,t\ge1$ be integers with $t\le n/2$ and $\cosh\bigl(\tfrac{2}{\sqrt3}\,j\sqrt{t/n}\bigr)\ge4(j+1)$. Then an explicit readout with units $[\rho(\max_{v\in S}d_v)=1]$ on windows of all sizes $1,\dots,\min(jt,n)$ computes $f_\rho$ on every vector in $\{0,\dots,n-1\}^n$ with weight at most $4(5+2\sqrt6)^j<4\cdot9.9^j$. Consequently, if $r=n/c\ge2$ and $c\ge\lceil6r\ln^2(64r)\rceil$, then $W_{\le c}(f_\rho)\le4\cdot9.9^{\lceil6r\ln^2(64r)\rceil}$, a bound that depends on $n/c$ only.
+\end{theorem}
+
+\paragraph{Idea of the proofs.} By linear-programming duality, if $\delta^*>0$ then some readout of parity units has weight at most $2/\delta^*$, where $\delta^*$ is the least value of $\max_{s\le c}|\E\gamma(n-M_s)|$ over sequences $\gamma\in[-1,1]^n$ with $\gamma(0)=1$, and $M_s$ is the largest element of a uniformly random $s$-subset of $[n]$ (Lemmas~\ref{lem:tele} and~\ref{lem:dual}). If the laws of $n-M_s$ were replaced by geometric weights $\zeta^i$, $\delta^*$ would become the least maximum on an interval $[1-a,1]$, with $a=\Theta(c/n)$, of a power series with coefficients in $[-1,1]$ and constant term $1$, which is $e^{-\Theta(1/a)}$ by a theorem of Borwein, Erd\'elyi and K\'os~\cite[Thm.~3.5]{BEK99}. Both halves of Theorem~\ref{thm:main} transfer this fact to the window laws. For the upper bound, a Poisson mixture of the window laws approximates $\zeta^i$ near $1$, with a remainder at most the Poisson tail $\Pr(U\ge c)$ (Lemma~\ref{lem:kernel}), and an explicit form of the Borwein--Erd\'elyi--K\'os bound applies (Lemma~\ref{lem:bek}). For the lower bound, the coefficients of a Borwein--Erd\'elyi polynomial with a zero of order $m\approx n/(2e^2\,c)$ at $1$ give a $\gamma$ whose mean at the largest element of a random window is zero conditional on the window meeting fewer than $m$ of the top $m^2$ positions (Lemma~\ref{lem:F}), and geometric tails on alternating parities turn it into two laws of degree sequences, one with odd and one with even largest degree, that every unit separates by at most $e^{-\Omega(n/c)}$ (Lemmas~\ref{lem:pairs}, \ref{lem:geo}, Theorem~\ref{thm:low}). For one window size, a graph with one vertex of degree $D$ and all others of degree $D'$ with $1\le D'<D$ (one of them of degree $D'-1$ when parity requires it) shows that each change of the rule on $[1,n-1]$ costs a factor $(n-c)/c$ (Theorem~\ref{thm:curve}).
+
+\paragraph{Credit.} Theorem~\ref{thm:main} is the analogue, for units that see the largest entry of a window, of the theorem of Bogdanov and Williamson that $(k,2^{-\Theta(n/k)})$-wise indistinguishability is what is needed to fool $\mathrm{OR}_n$ with constant error, for $5\sqrt n\le k\le n/2$~\cite[Thms.~1, 2]{BW17}. The conditioning in Lemma~\ref{lem:F}(iii) and Theorem~\ref{thm:low} is their padding argument~\cite[Lemma~10]{BW17}, generalised by Huang and Viola~\cite[Lemma~5.1]{HV}; Theorem~\ref{thm:explicit} uses Chebyshev polynomials of a power, the form used for $\mathrm{OR}$ in~\cite[Sect.~2.2]{BW17}. The weights of Lemma~\ref{lem:F} are the coefficients of $L_m(x)=1+\sum_kc_{k,m}x^{k^2}$ from an exercise in~\cite[Sect.~3.4, E.9\,b, p.~138]{BE95} credited in part to K\'os; they reappear in the proof of~\cite[Thm.~2.5]{BEK99}. Lemma~\ref{lem:bek} is~\cite[Thm.~5.1]{BEK99} on a short interval with their proof made explicit; they leave the constants unspecified, as does~\cite[Cor.~3.2]{BE97} on arcs of the circle. Lemma~\ref{lem:graphic}(a) is~\cite[Thm.~6]{ZZ92} in the form of~\cite[Thm.~2]{CM13}.
+
+\paragraph{Related bounds.} The degree--weight form of the $\mathrm{OR}_n$ tradeoff, degree $O(k)$ and weight $2^{O(n/k)}$ for $k\ge\sqrt n$ at constant error, tight, is attributed to Bogdanov and Williamson by Huang and Viola~\cite[p.~1]{HV}, who add the dependence on the error~\cite[Thms.~1.1, 1.2]{HV}. For ODD-MAX-BIT on $k$ bits (is the highest-indexed $1$ at an odd position?), polynomial threshold functions of degree $d$ with integer coefficients need weight (the sum of the absolute values of the coefficients) $2^{\Omega(k/d^2)}$ by a theorem of Beigel~\cite{Bei94}, which a construction of Klivans and Servedio shows essentially tight for $d\le k^{1/3}$ (both as stated in~\cite[pp.~14.2--14.3]{STT12}), and weight $2^{\Omega(\sqrt{k/d})}$ for $d=o(k/\log^2k)$~\cite[Thm.~7]{STT12}. These bit-level results do not apply to max-pool units. To our knowledge, Theorems~\ref{thm:main}--\ref{thm:explicit} are new; what they add to~\cite{BW17} is the case of units that read the largest of many degree levels in a window, where the bounds for $\mathrm{OR}$ do not transfer: on degree sequences with values in $\{D,D+1\}$, where $\MO$ is the $\mathrm{OR}$ or the $\mathrm{NOR}$ of the bits $[d_v=D+1]$, windows of size $1$ already give a correct readout of weight $2n$.
+
+\section{Preliminaries}
+
+Throughout, $M_s$ denotes the largest element of a uniformly random $s$-subset of $[n]$, so $\Pr(M_s=x)=\binom{x-1}{s-1}/\binom ns$ and $\Pr(M_s\le z)=b_s(z):=\binom zs/\binom ns$ for integers $0\le z\le n$. For $i\in\{0,\dots,n-1\}$ put
+\[
+w_s(i):=\Pr(M_s=n-i)=\binom{n-1-i}{s-1}\Big/\binom ns .
+\]
+For a vector $d\in\{0,\dots,n-1\}^n$ let $\Delta=\max_vd_v$ and $z_D=\#\{v:d_v\le D\}$; then $z_0\le\dots\le z_{\Delta-1}\le n-1$ and $z_D=n$ for $D\ge\Delta$. The probability that a uniformly random window $S$ of size $s$ has $\max_Sd\le D$ is $b_s(z_D)$.
+
+\begin{lemma}[two laws]\label{lem:pairs}
+Let a max-pooling readout with windows of size at most $c$ compute a function $f$ of the degree sequence with margin $\mu$ and weights $w_i$. Let $\nu_0,\nu_1$ be laws on degree sequences of $n$-vertex graphs, invariant under permutations of $[n]$, with $f=b$ on the support of $\nu_b$. For $s\le c$ let $L^b_s$ be the law of $\max_{v\in S}d_v$ under $\nu_b$ for a fixed window $S$ of size $s$, and $\varepsilon_s=\max_{A}|L^1_s(A)-L^0_s(A)|$. Then $\sum_i|w_i|/\mu\ge2/\max_{s\le c}\varepsilon_s$.
+\end{lemma}
+
+\begin{proof}
+By invariance $L^b_s$ does not depend on which window of size $s$ is fixed. Every degree sequence in the supports is realised by a graph, on which the readout is correct. Taking expectations under $\nu_1$ and $\nu_0$ and subtracting gives $\sum_iw_i(\E_1g_i-\E_0g_i)\ge2\mu$, and $|\E_1g_i-\E_0g_i|=|L^1_{|S_i|}(A_i)-L^0_{|S_i|}(A_i)|\le\max_s\varepsilon_s$.
+\end{proof}
+
+\begin{lemma}[telescoping]\label{lem:tele}
+Let $\rho$ be a rule, $\sigma=2\rho-1$ on $\{0,\dots,n-1\}$, $\sigma(n):=0$ and $\omega_D=\sigma(D)-\sigma(D+1)$. For reals $\beta_0,\dots,\beta_c$ put $h(z)=\sum_{s=0}^c\beta_sb_s(z)$ and, for $d\in\{0,\dots,n-1\}^n$,
+\[
+T(d)=\beta_0\sigma(0)+\sum_{s=1}^c\beta_s\,\E_{|S|=s}\,\sigma\bigl(\max_{v\in S}d_v\bigr),
+\]
+the expectation over a uniformly random window of size $s$. Then $T(d)=\sum_{D=0}^{n-1}\omega_Dh(z_D)$, and
+\begin{enumerate}[(a)]
+\item $\sigma(\Delta)T(d)\ge h(n)-2\max_{0\le y\le n-1}|h(y)|-\sum_{y=1}^{n-1}|h(y)-h(y-1)|$;
+\item if $\rho(D)=D\bmod2$ and $\beta_0=0$, then $\sigma(\Delta)T(d)=h(n)+2\sum_{D<\Delta}(-1)^{\Delta-D}h(z_D)\ge h(n)-2\sum_{y=1}^{n-1}\bigl(h(y)-h(y-1)\bigr)^+$.
+\end{enumerate}
+The readout with units $[\rho(\max_Sd)=1]$, weight $2\beta_s/\binom ns$ on every window of size $s\ge1$ and threshold $\sum_{s\ge1}\beta_s-\beta_0\sigma(0)$ outputs $[T(d)>0]$ and has total weight $2\sum_{s\ge1}|\beta_s|$.
+\end{lemma}
+
+\begin{proof}
+Since $\sigma(y)=\sum_{D=y}^{n-1}\omega_D$, we have $\E_{|S|=s}\sigma(\max_Sd)=\sum_D\omega_Db_s(z_D)$, and $\beta_0\sigma(0)=\sum_D\omega_D\beta_0\,b_0(z_D)$ as $b_0\equiv1$; this gives the identity. The terms with $D\ge\Delta$ add up to $\sigma(\Delta)h(n)$. If $\Delta=0$ there are no other terms, so $\sigma(\Delta)T(d)=h(n)$ and (a) and (b) hold; let $\Delta\ge1$. By summation by parts,
+\[
+\sum_{D<\Delta}\omega_Dh(z_D)=\sigma(0)h(z_0)-\sigma(\Delta)h(z_{\Delta-1})+\sum_{1\le D<\Delta}\sigma(D)\bigl(h(z_D)-h(z_{D-1})\bigr),
+\]
+whose absolute value is at most $2\max|h|$ plus the total variation of $h$ on $\{0,\dots,n-1\}$, since $z$ is nondecreasing there; this is (a). For parity, $\omega_D=2\sigma(D)$ for $D\le n-2$, which gives the identity in (b). The alternating sum $h(z_{\Delta-1})-h(z_{\Delta-2})+\cdots$ splits into differences $h(z_D)-h(z_{D-1})$ over disjoint intervals and possibly a last term $h(z_0)=h(z_0)-h(0)$, as $h(0)=0$ when $\beta_0=0$; each is at most the upward variation of $h$ on its interval. The last sentence follows from $\sigma=2[\rho=1]-1$.
+\end{proof}
+
+\begin{lemma}[graphicity]\label{lem:graphic}
+Let $n\ge1$ and let $d_1\ge\dots\ge d_n\ge0$ be integers with even sum.
+\begin{enumerate}[(a)]
+\item If $b\le d_i\le a$ for all $i$, with $b\ge1$ and $(a+b+1)^2\le4bn$, then $d$ is a degree sequence. In particular this holds if $n\ge7$ and all $d_i\in[\lceil n/4\rceil,\lfloor n/2\rfloor]$.
+\item If all $d_i\in\{r,r+1\}$ with $r\ge0$ and $r+1\le n-1$, then $d$ is a degree sequence.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By the Erd\H{o}s--Gallai theorem~\cite{EG60} it suffices that $\sum_{i\le k}d_i\le k(k-1)+\sum_{i>k}\min(d_i,k)$ for every $k$. (a) Since $4\,b(a+1)\le(a+b+1)^2\le4bn$, we have $a\le n-1$. For $k\le b$ the right side is $k(n-1)\ge ka$. For $k>b$ it is at least $k(k-1)+(n-k)b$, and $ka\le k(k-1)+(n-k)b$ because the quadratic $k^2-(a+b+1)k+nb$ has discriminant $(a+b+1)^2-4nb\le0$. For the special case, $(\lfloor n/2\rfloor+\lceil n/4\rceil+1)^2\le(3n/4+7/4)^2\le n^2\le4\lceil n/4\rceil n$ for $n\ge7$. (b) For $k\le r$ the right side is $k(n-1)\ge k(r+1)$; for $k\ge r+2$ it is at least $k(k-1)\ge k(r+1)$. For $k=r+1$ it is at least $(r+1)r+(n-r-1)r\ge(r+1)^2$ when $r\ge1$ and $n\ge r+3$. If $r=0$ the sequence is that of a matching; if $n=r+2$, the complementary degrees $n-1-d_i\in\{0,1\}$ have even sum and form a matching, whose complement realises $d$.
+\end{proof}
+
+\section{The upper bound}
+
+\begin{lemma}[duality]\label{lem:dual}
+Let $1\le c\le n$ and
+\[
+\delta^*=\min_\gamma\ \max_{1\le s\le c}\Bigl|\sum_{i=0}^{n-1}\gamma(i)w_s(i)\Bigr|,
+\]
+the minimum over $\gamma\colon\{0,\dots,n-1\}\to[-1,1]$ with $\gamma(0)=1$. If $\delta^*>0$, a readout with units $[\max_{v\in S}d_v\text{ odd}]$ on windows of sizes $1,\dots,c$ computes $\MO$ on every $d\in\{0,\dots,n-1\}^n$ with weight at most $2/\delta^*$.
+\end{lemma}
+
+\begin{proof}
+Take $\rho(D)=D\bmod2$, $\beta_0=0$ and $\beta_s=a_s$ in Lemma~\ref{lem:tele}, so $h=\sum_{s=1}^ca_sb_s$ and $h(0)=0$. Put $\varphi(i)=h(n-i)-h(n-i-1)=\sum_sa_sw_s(i)$ for $0\le i\le n-1$ (Pascal's rule). Then $h(n)=\sum_i\varphi(i)$, and the bound of Lemma~\ref{lem:tele}(b) equals
+\[
+\psi(a):=\varphi(0)-\sum_{i\ge1}|\varphi(i)|=\min_{\gamma}\sum_i\gamma(i)\varphi(i)=\min_\gamma\sum_sa_s\langle\gamma,w_s\rangle,
+\]
+the minimum over $\gamma$ as in the statement. By von Neumann's minimax theorem for the bilinear form $(a,\gamma)\mapsto\sum_sa_s\langle\gamma,w_s\rangle$ on the compact convex sets $\{\|a\|_1\le1\}$ and $\{\gamma\}$,
+\[
+\max_{\|a\|_1\le1}\psi(a)=\min_\gamma\max_{\|a\|_1\le1}\sum_sa_s\langle\gamma,w_s\rangle=\min_\gamma\max_s|\langle\gamma,w_s\rangle|=\delta^*.
+\]
+Let $a$ attain the maximum and replace it by $a/\delta^*$. Then $\psi(a)\ge1$, so $\sigma(\Delta)T(d)\ge1$ for every $d$, and the readout of Lemma~\ref{lem:tele} has margin at least $1$ and total weight $2\|a\|_1\le2/\delta^*$.
+\end{proof}
+
+\begin{remark*}
+Since $w_s(i)$ is a polynomial of degree $s-1$ in $i$, the kernels $w_1,\dots,w_c$ span the polynomials of degree less than $c$ on $\{0,\dots,n-1\}$. So $\delta^*=0$ exactly when some $\sum_{i<n}\gamma(i)x^i$ with $\gamma(0)=1$ and $|\gamma|\le1$ has a zero of order at least $c$ at $x=1$. By~\cite[Thm.~2.4]{BEK99} such a zero has order at most $\lfloor\frac{16}7\sqrt{n-1}\rfloor+4$, so $\delta^*>0$ and Lemma~\ref{lem:dual} gives a finite weight for every $c\ge\lfloor\frac{16}7\sqrt{n-1}\rfloor+5$. Conversely, \cite[Cor.~2.6]{BEK99}, applied with degree $n-1$ to the reversed polynomial $x^{n-1}p_{n-1}(1/x)$, gives $\delta^*=0$ for every $c\le\lfloor\sqrt{n-1}-1\rfloor$, and then Lemma~\ref{lem:dual} says nothing.
+\end{remark*}
+
+\begin{lemma}[kernels]\label{lem:kernel}
+Let $n\ge2$, $1\le c\le n/2$ an integer, $\zeta\in(0,1)$, $\lambda=-n\ln\zeta$, and $U$ a Poisson variable with mean $\eta=\lambda(n-1)/n$. There are $\beta_0,\dots,\beta_{c-1}\ge0$ with $\sum_v\beta_v\,n/(v+1)\le(1-\zeta^n)/(1-\zeta)$ such that for every $i\in\{0,\dots,n-1\}$
+\[
+\zeta^i=\sum_{v=0}^{c-1}\beta_v\frac{n}{v+1}w_{v+1}(i)+\tau(i),\qquad0\le\tau(i)\le\Pr(U\ge c).
+\]
+\end{lemma}
+
+\begin{proof}
+Let $N=n-1$, $j=n-1-i$ and $y=j/N$. Then $\zeta^i=e^{-\eta(1-y)}=\sum_u\Pr(U=u)y^u$. Let $V_u$ be the number of distinct values among $u$ independent uniform draws from $[N]$. Given $V_u=v$ the set of values drawn is a uniform $v$-subset, so $y^u=\Pr(\text{all draws}\le j)=\sum_v\Pr(V_u=v)\binom jv/\binom Nv$, and $\binom jv/\binom Nv=\frac{n}{v+1}w_{v+1}(i)$. Put $\beta_v=\sum_{u<c}\Pr(U=u)\Pr(V_u=v)$ (only $v\le u\le c-1$ occur) and $\tau(i)=\sum_{u\ge c}\Pr(U=u)y^u\in[0,\Pr(U\ge c)]$. For the weight, let $V=V_U$. A Poisson number of uniform draws on $N$ cells gives independent Poisson counts of mean $\eta/N=\lambda/n$ in the cells, so $V$ is binomial with $N$ trials and success probability $1-\zeta$. Hence $\sum_v\beta_v\frac n{v+1}\le n\,\E\frac1{V+1}=\frac{1-\zeta^n}{1-\zeta}$, by the standard formula for $\E[1/(V+1)]$ of a binomial variable.
+\end{proof}
+
+\begin{lemma}[explicit Borwein--Erd\'elyi--K\'os bound]\label{lem:bek}
+Let $f$ be analytic on the open unit disc with $|f(z)|\le1/(1-|z|)$ and $|f(0)|=1$, let $a\in(0,1]$ and $I=[1-a,1-3\,a/4]$. Then $\max_I|f|\ge e^{-234.6/a}$.
+\end{lemma}
+
+\begin{proof}
+This is the proof of~\cite[Thm.~5.1]{BEK99} with explicit constants. Let $x_0=1-7\,a/8$. The map $z\mapsto\frac a{16}(z+z^{-1})+x_0$ sends $|z|=1,2,4$ onto $I$ and the ellipses $\tilde E$ and $E$ with centre $x_0$ and semi-axes $(5\,a/32,3\,a/32)$ and $(17\,a/64,15\,a/64)$. Hadamard's three circles theorem gives $(\max_{\tilde E}|f|)^2\le\max_I|f|\cdot\max_E|f|$~\cite[Cor.~5.2]{BEK99}. On $E$, $|z|^2=x_0^2+B^2+2\,x_0Au+(A^2-B^2)u^2$ with $A=17\,a/64$, $B=15\,a/64$, $u\in[-1,1]$; its $u$-derivative is at least $2\,a[(1-7\,a/8)\frac{17}{64}-\frac a{64}]>0$, so $|z|\le1-39\,a/64$ on $E$ and $\max_E|f|\le64/(39\,a)$.
+
+Let $g_0(z)=x_0(z+z^2)/2$. Then $g_0(0)=0$ and $|g_0|\le x_0<1$ on the closed disc. For $|t|\le a/17$, $|\mathrm{Im}\,g_0(e^{it})|\le3|t|/2$ and $x_0-5t^2/4\le\mathrm{Re}\,g_0(e^{it})\le x_0$, so $g_0(e^{it})$ lies inside $\tilde E$, since $(8\,a/289)^2+(48/51)^2<1$; the closed region bounded by $\tilde E$ lies in the open disc, so by the maximum principle $|f(g_0(e^{it}))|\le\max_{\tilde E}|f|$. For $0<|t|\le\pi$, $|g_0(e^{it})|\le|\cos(t/2)|\le1-t^2/\pi^2$, so $|f(g_0(e^{it}))|\le\pi^2/t^2$. Let $m=\lceil17\pi/(2\,a)\rceil$, $\xi=e^{\pi i/m}$ and $g(z)=\prod_{j=0}^{2m-1}f(g_0(\xi^jz))$, so $|g(0)|=1$. For $|z|=1$ the $2m$ arguments $\xi^jz$ have angular distances $s+\pi j/m$ ($0\le j\le m-1$) and $\pi j'/m-s$ ($1\le j'\le m$) from $1$, with $0\le s\le\pi/(2m)\le a/17$. The factor at distance $s$ is at most $\max_{\tilde E}|f|$, the others at most $m^2/j^2$ and $m^2/(j'-\frac12)^2$. Using $m!\ge(m/e)^m$ and $\prod_{i=1}^{m-1}(i+\frac12)\ge m!/\sqrt m$, their product is at most $4m\,e^{4m}$. By the maximum principle $1\le\max_{\tilde E}|f|\cdot4me^{4m}$, hence
+\[
+\max_I|f|\ge\frac{39\,a}{64}\cdot\frac{e^{-8m}}{16m^2}.
+\]
+Finally $m\le27.71/a$, $e^{-8m}\ge e^{-8\cdot17\pi/(2\,a)-8}$, $39e^{-8}/(64\cdot16\cdot27.71^2)\ge1.66\cdot10^{-8}\ge e^{-17.92/a}$ and $a^3\ge e^{-3/a}$, which give $\max_I|f|\ge e^{-(213.63+17.92+3)/a}\ge e^{-234.6/a}$.
+\end{proof}
+
+\begin{theorem}\label{thm:delta}
+For every $n\ge6{,}724$ and every integer $c$ with $41\sqrt n\le c\le n/2$, every $\gamma\colon\{0,\dots,n-1\}\to[-1,1]$ with $|\gamma(0)|=1$ satisfies $\max_{1\le s\le c}|\sum_i\gamma(i)w_s(i)|\ge\frac{3\,c}{32n}e^{-938.4\,n/c}$.
+\end{theorem}
+
+\begin{proof}
+Let $r=n/c\ge2$, $a=1/(4r)$, $I=[1-a,1-3\,a/4]$, $\delta=\max_{s\le c}|\langle\gamma,w_s\rangle|$ and $\Gamma(\zeta)=\sum_{i<n}\gamma(i)\zeta^i$. For $\zeta\in I$, Lemma~\ref{lem:kernel} gives $|\Gamma(\zeta)|\le\frac{4}{3\,a}\delta+n\Pr(U\ge c)=\frac{16r}3\delta+n\Pr(U\ge c)$. Here $\eta\le\lambda\le-n\ln(1-a)=c\,r(-\ln(1-\frac1{4r}))\le2\,c(-\ln\frac78)\le0.267063\,c$, because $r(-\ln(1-\frac1{4r}))=\sum_k4^{-k}/(kr^{k-1})$ decreases in $r$; so, by the Chernoff bound $\Pr(U\ge c)\le e^{-\eta}(e\eta/c)^c=e^{-c\,g(\eta/c)}$ with $g(x)=x-1-\ln x$, which decreases on $(0,1)$, $\Pr(U\ge c)\le e^{-c\,g(0.267063)}\le e^{-0.5873\,c}$. The function $\Gamma$ satisfies the hypotheses of Lemma~\ref{lem:bek}, so some $\zeta\in I$ has $|\Gamma(\zeta)|\ge e^{-234.6/a}=e^{-938.4r}$. It remains to check $ne^{-0.5873\,c}\le\frac12e^{-938.4r}$, that is $0.5873\,c\ge938.4\,n/c+\ln(2n)$; then $\frac{16r}3\delta\ge\frac12e^{-938.4r}$. The left minus the right side increases in real $c\ge41\sqrt n$, so it suffices to check $c=41\sqrt n$: we need $\sqrt n(0.5873\cdot41-938.4/41)\ge\ln(2n)$, which holds if $1.19\ge\ln(2n)/\sqrt n$; the right side decreases in $n\ge4$, and $n\ge4\cdot41^2$ because $41\sqrt n\le n/2$, where it is $\ln(13448)/82<0.12$.
+\end{proof}
+
+\begin{proof}[Proof of the upper bound in Theorem~\ref{thm:main}]
+By Lemma~\ref{lem:dual} and Theorem~\ref{thm:delta}, $W_{\le c}(\MO)\le\frac{64}3re^{938.4r}$ with $r=n/c\ge2$. Since $\ln(\frac{64}3r)/r$ decreases for $r\ge2$, it is at most $\ln(128/3)/2<1.8768$, so $W\le e^{940.28r}\le e^{940.3r}$, and $940.3/\ln2<1357$.
+\end{proof}
+
+\section{Explicit readouts}
+
+\begin{proof}[Proof of Theorem~\ref{thm:explicit}]
+Let $\alpha=(1-1/n)^t\ge(1-1/n)^{n/2}\ge\frac12$, $\chi=2/\alpha-1$, and let $T_j$ be the Chebyshev polynomial. Put $Q(u)=T_j(2u/\alpha-1)/T_j(\chi)$ and $h(z)=Q((z/n)^t)$. Since $z^p=\sum_{v\le p}S(p,v)v!\binom zv$ with Stirling numbers $S(p,v)$ of the second kind,
+\[
+(z/n)^p=\sum_{v=0}^{\min(p,n)}\Pr(V'_p=v)\,b_v(z),
+\]
+where $V'_p$ is the number of distinct values among $p$ uniform draws from $[n]$, so $V'_p\le\min(p,n)$; the coefficients are nonnegative, sum to $1$, and vanish at $v=0$ for $p\ge1$. So $h=\sum_{s=0}^{\min(jt,n)}\beta_sb_s$ with $\sum_{s\ge1}|\beta_s|\le\sum_{p\ge1}|q_p|$, where $Q(u)=\sum_pq_pu^p$. All roots of $T_j$ lie in $[-1,1]$, so $T_j(1+w)$ has nonnegative coefficients in $w$, and the coefficients of $T_j(2u/\alpha-1)=(-1)^jT_j(1-2u/\alpha)$ have absolute sum $T_j(1+2/\alpha)\le T_j(5)\le(5+2\sqrt6)^j$. As $T_j(\chi)\ge1$, $\sum_{p\ge1}|q_p|\le(5+2\sqrt6)^j$.
+
+For $0\le z\le n-1$ we have $(z/n)^t\in[0,\alpha]$, so $|h(z)|\le\varepsilon:=1/T_j(\chi)$, and the total variation of $h$ on $\{0,\dots,n-1\}$ is at most that of $Q$ on $[0,\alpha]$, which is $2j\varepsilon$; also $h(n)=Q(1)=1$. By Lemma~\ref{lem:tele}(a), $\sigma(\Delta)T\ge1-2(j+1)\varepsilon$. Now $\chi-1=2(1-\alpha)/\alpha\ge2(1-e^{-t/n})\ge t/n$, as $t/n\le1/2$, and $\operatorname{arccosh}(1+v)=\int_0^v\frac{du}{\sqrt{u(u+2)}}\ge\frac2{\sqrt3}\sqrt v$ for $0<v\le1$, applied with $v=t/n$; hence $T_j(\chi)=\cosh(j\operatorname{arccosh}\chi)\ge\cosh(\frac2{\sqrt3}j\sqrt{t/n})\ge4(j+1)$, so $\varepsilon\le1/(4(j+1))$ and the margin is at least $1/2$. The weight is at most $2(5+2\sqrt6)^j/(1/2)$.
+
+For the consequence let $L=\ln(64r)$, $j=\lceil6rL^2\rceil$ and $t=\lfloor c/j\rfloor\ge c/(2j)$; then $jt\le c$ and $t\le n/2$. We have $\frac2{\sqrt3}j\sqrt{t/n}\ge\frac2{\sqrt3}\sqrt{j/(2r)}\ge2L$, so $\cosh(\cdot)\ge\frac12(64r)^2=2048r^2$, while $4(j+1)\le24rL^2+8\le2048r^2$ for $r\ge2$.
+\end{proof}
+
+\section{The lower bound}
+
+\begin{lemma}[Borwein--Erd\'elyi weights]\label{lem:F}
+Let $m\ge1$ and $p\ge m^2$ be integers, $c_0=1$ and $c_k=2(-1)^k\binom{2m}{m+k}/\binom{2m}m$ for $k\ge1$. For $x\in[p]$ put $\gamma(x)=\sum_{k=0}^{\min(m,\lfloor\sqrt{p-x}\rfloor)}c_k$, and let $M_s$ be the largest element of a uniform $s$-subset of $[p]$.
+\begin{enumerate}[(i)]
+\item If $t=\lfloor\sqrt{p-x}\rfloor<m$ then $\gamma(x)=(-1)^t\binom{2m-1}{m+t}/\binom{2m-1}{m}$; if $x\le p-m^2$ then $\gamma(x)=0$. So $\gamma(p)=1$, $|\gamma|\le1$, $|\gamma|$ does not increase as $x$ decreases, and, if $m\ge2$, wherever $\gamma(x)\gamma(x-1)<0$ we have $|\gamma(x)|\ge\frac{m+1}{m-1}|\gamma(x-1)|$.
+\item $\E\gamma(M_s)=0$ for $1\le s\le m-1$.
+\item $|\E\gamma(M_s)|\le\binom{m^2}m\binom{p-m}{s-m}/\binom ps\le(ems/p)^m$ for every $1\le s\le p$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) From $\sum_{j\le i}(-1)^j\binom Nj=(-1)^i\binom{N-1}i$ one gets $\sum_{k=-t}^t(-1)^k\binom{2m}{m+k}=2(-1)^t\binom{2m-1}{m+t}$, and $\binom{2m}m=2\binom{2m-1}m$; for $t=m$ the full alternating sum vanishes. The ratio of consecutive block values is $\binom{2m-1}{m+t}/\binom{2m-1}{m+t+1}=\frac{m+t+1}{m-t-1}$. (ii) $\gamma(M_s)=\sum_{k\le m}c_k[M_s\le p-k^2]$, so $\E\gamma(M_s)=\sum_{k=0}^mc_k\binom{p-k^2}s/\binom ps=\binom{2m}m^{-1}\sum_{k=-m}^m(-1)^k\binom{2m}{m+k}P(k)$ with $P(k)=\binom{p-k^2}{s}/\binom ps$, a polynomial of degree $2s<2m$ in $k$ (valid as $p-k^2\ge0$). A $2m$-th finite difference kills it. (iii) Let $\mathrm{Top}$ be the top $m^2$ positions. If the random set misses $\mathrm{Top}$ then $\gamma(M_s)=0$. Given that it meets $\mathrm{Top}$ in $i$ positions, these form a uniform $i$-subset of $\mathrm{Top}$, and $\gamma$ on $\mathrm{Top}$ is the function of (ii) for $p'=m^2$; so the conditional expectation vanishes for $1\le i\le m-1$. Hence $|\E\gamma(M_s)|\le\Pr(i\ge m)\le\binom{m^2}m\frac{(s)_m}{(p)_m}\le(em)^m(s/p)^m$.
+\end{proof}
+
+The identity in (ii) is the statement that $L(x)=\sum_kc_kx^{k^2}$ has a zero of order at least $m$ at $x=1$~\cite{BE95,BEK99}: it says $\sum_kc_kk^{2l}=0$ for $l<m$.
+
+\begin{lemma}[geometric tails]\label{lem:geo}
+Let $p\ge1$, $R>1$ and $\gamma\colon[p]\to[-1,1]$ with $\gamma(p)=1$, $|\gamma(x-1)|\le|\gamma(x)|$, and $|\gamma(x)|\ge R|\gamma(x-1)|$ whenever $\gamma(x)\gamma(x-1)<0$. Let $q^2=1/R$ and let $J\ge1$ be an integer. Then there are laws $\pi^b_x$ ($b\in\{0,1\}$, $x\in[p]$) on $\{0,\dots,2J+1\}$ with: $\pi^b_1\le\pi^b_2\le\dots\le\pi^b_p$ in the stochastic order; $\pi^b_p$ supported on numbers of parity $b$; and
+\[
+\pi^1_x-\pi^0_x=\gamma(x)\,\varsigma+e_x(\delta_{2J+1}-\delta_{2J}),\qquad0\le e_x\le2q^{2J},
+\]
+where $\varsigma=\pi^1_p-\pi^0_p$.
+\end{lemma}
+
+\begin{proof}
+Let $P_1(2l+1)=P_0(2l)=(1-q^2)q^{2l}$ for $l\ge0$, with tails $T_b(\ell)=P_b((\ell,\infty))$: $T_1(2l)=q^{2l}$, $T_1(2l+1)=T_0(2l)=T_0(2l+1)=q^{2l+2}$, so $T_0\le T_1\le RT_0$. For $x$ with $\alpha=|\gamma(x)|$ put $\pi^b_x=\alpha P_b+(1-\alpha)\delta_0$ if $\gamma(x)\ge0$ and $\pi^b_x=\alpha P_{1-b}+(1-\alpha)\delta_0$ if $\gamma(x)<0$, and cap with $\phi_1(\ell)=\min(\ell,2J+1)$ for $b=1$ and $\phi_0(\ell)=\min(\ell,2J)$ for $b=0$. Tails at $\ell\ge0$ are $\alpha T_{s}(\ell)$ with $s=b$ if $\gamma(x)\ge0$ and $s=1-b$ otherwise; going from $x$ to $x-1$ they do not increase, by $|\gamma(x-1)|\le|\gamma(x)|$ without a sign change and by $T_{1-s}\le RT_s$ with a sign change. Monotone caps keep the order, and $\phi_b$ keeps parity $b$. For any law $\nu$, $(\phi_1)_*\nu-(\phi_0)_*\nu=\nu([2J+1,\infty))(\delta_{2J+1}-\delta_{2J})$. If $\gamma(x)\ge0$ the difference is exactly $\gamma(x)\varsigma$; if $\gamma(x)<0$ it is $\gamma(x)\varsigma+|\gamma(x)|\bigl(T_0(2J)+T_1(2J)\bigr)(\delta_{2J+1}-\delta_{2J})$, and $T_0(2J)+T_1(2J)=q^{2J}(1+q^2)$.
+\end{proof}
+
+\begin{theorem}\label{thm:low}
+Let $n\ge64$, $p=\lfloor n/2\rfloor$, and let $m\ge2$, $J\ge1$ be integers with $m^2\le p$ and $2J+2\le\lfloor n/2\rfloor-\lceil n/4\rceil$. Then for every $c\ge1$
+\[
+W_{\le c}(\MO)\ge2\Big/\Bigl(\bigl(emc/p\bigr)^m+2\bigl(\tfrac{m-1}{m+1}\bigr)^J\Bigr).
+\]
+\end{theorem}
+
+\begin{proof}
+Split $[n]$ into $p$ pairs of vertices and, if $n$ is odd, one extra vertex. Apply Lemma~\ref{lem:geo} to $\gamma$ of Lemma~\ref{lem:F} on $p$ positions with $R=\frac{m+1}{m-1}$. Couple the laws $\pi^b_1\le\dots\le\pi^b_p$ by quantiles to a law of nondecreasing level vectors $(\ell_1,\dots,\ell_p)$. Choose an even $D_0$ with $\lceil n/4\rceil\le D_0\le\lfloor n/2\rfloor-2J-1$. Give both vertices of pair $x$ degree $D_0+\ell_x$ and the extra vertex degree $D_0$, then apply a uniformly random permutation of $[n]$; call the result $\nu_b$. Every sample has entries in $[\lceil n/4\rceil,\lfloor n/2\rfloor]$ and even sum, so it is a degree sequence by Lemma~\ref{lem:graphic}(a); its largest entry $D_0+\ell_p$ has parity $b$.
+
+For a window $S$ of size $s\le c$ let $P(S)$ be the highest pair position it meets. Then $\max_Sd=D_0+\ell_{P(S)}$ (and $D_0$ if $S$ meets no pair), so $L^1_s-L^0_s$ is the shift by $D_0$ of $\E[\gamma(P(S))]\varsigma+\bar e(\delta_{2J+1}-\delta_{2J})$ with $0\le\bar e\le2q^{2J}$, where $\gamma(\text{none}):=0$. Let $S'$ be $S$ without the extra vertex, a uniform subset of the $2p$ paired vertices of size $s'\le s$, and let $\Pi$ be the set of the top $m^2$ pairs that $S$ meets. If $\Pi=\emptyset$ then $\gamma(P(S))=0$. Given $|\Pi|=i$, $\Pi$ is a uniform $i$-subset of the top $m^2$ pairs and $P(S)=\max\Pi$, so by Lemma~\ref{lem:F}(ii) for $p'=m^2$ the conditional expectation vanishes when $1\le i\le m-1$. If $i\ge m$ then $S'$ contains at least $m$ of the $2m^2$ top vertices, which has probability at most $\binom{2m^2}m(s'/2p)^m\le(ems/p)^m$. Hence $\varepsilon_s\le(emc/p)^m+2q^{2J}$ with $q^2=\frac{m-1}{m+1}$, and Lemma~\ref{lem:pairs} gives the claim.
+\end{proof}
+
+\begin{proof}[Proof of the lower bound in Theorem~\ref{thm:main}]
+Let $r=n/c$. Every readout computing a non-constant function with margin $\mu$ has $\sum|w_i|\ge2\mu$, so $W\ge2\ge2^{r/32}$ when $r\le32$. Let $r>32$ and $m=\lfloor p/(e^2\,c)\rfloor$. Since $p\ge\frac{63}{128}n$ for $n\ge64$, $p/c\ge15.75\ge2e^2$ and $m\ge2$. As $c\ge2\sqrt n/e^2$, $m\le\sqrt n/4$, so $m^2\le n/16\le p$; with $J=\lceil m(m+1)/2\rceil$, $2J+2\le m^2+m+3\le n/16+\sqrt n/4+3\le n/4-5/4\le\lfloor n/2\rfloor-\lceil n/4\rceil$ for $n\ge64$. Now $(emc/p)^m\le e^{-m}$ and $(\frac{m-1}{m+1})^J\le e^{-2J/m}\le e^{-m-1}$, using $\ln\frac{m+1}{m-1}\ge\frac2m$. Theorem~\ref{thm:low} gives $W\ge2e^m/(1+2/e)\ge1.15e^m$. Finally $m\ge\frac{n-1}{2e^2\,c}-1\ge\frac{r}{2e^2}-\frac1{32}-1$ because $c\ge16/e^2$, so $W\ge0.41e^{0.0676r}$, which is at least $2^{r/32}$ at $r=32$ and grows faster.
+\end{proof}
+
+For $c<2\sqrt n/e^2$ the same bound with $c$ replaced by $\lceil2\sqrt n/e^2\rceil$ gives $W_{\le c}(\MO)\ge2^{\Omega(\sqrt n)}$.
+
+\section{Windows of one size}
+
+\begin{proof}[Proof of Theorem~\ref{thm:curve}]
+\emph{Upper bound.} Let $S_1,\dots,S_n$ be the cyclic intervals $\{i,\dots,i+c-1\}$ modulo $n$, and $\sigma=2\rho-1$. A vertex of degree $\Delta$ lies in exactly $c$ of them, and these see the maximum $\Delta$. If $2\,c>n$, the units $[\rho(\max_{S_i}d)=1]$ with $T=\sum_i(2[\rho(\max_{S_i}d)=1]-1)$ give margin $\sigma(\Delta)T\ge c-(n-c)=2\,c-n$ with total weight $2n$, so weight at most $2n/(2\,c-n)$. If $2\,c\le n$, let $\kappa=(n-c+1)/c\ge1$ and $T=\sum_{i,D}\sigma(D)\kappa^{\ch(\rho;0,D)}[\max_{S_i}d=D]$. An interval votes wrongly only if its maximum lies below the last change of $\rho$ before $\Delta$, so its vote has size at most $\kappa^{\ch(\rho;0,\Delta)-1}$; hence $\sigma(\Delta)T\ge\kappa^{\ch(\rho;0,\Delta)}(c-(n-c)/\kappa)\ge c/(n-c+1)$, and the total weight is at most $n^2\kappa^{\ch(\rho;0,n-1)}$.
+
+\emph{Lower bound.} Let a readout with windows of size exactly $c$ compute $f_\rho$ with margin $1$. Averaging it over all permutations of $[n]$ keeps $\theta$ and the margin, since $f_\rho$ is invariant, and gives $T(G)=\E_{|S|=c}\psi(\max_Sd)$ with $\psi(D)=\sum_iw_i[D\in A_i]$, so $\max\psi-\min\psi\le\sum_i|w_i|$. Put $u(D)=\sigma(D)(\psi(D)-\theta)$. For $1\le D\le n-1$ let $R_D$ be a graph with all degrees $D$ except at most one of degree $D-1$, and for $1\le D'<D\le n-1$ let $G_{D,D'}$ have one vertex $t$ of degree $D$ and all others of degree $D'$, except at most one of degree $D'-1$ (the exceptions fix the parity of the degree sum). Both exist: $R_D$ by Lemma~\ref{lem:graphic}(b); for $G_{D,D'}$ join $t$ to a set $A$ of $D$ vertices and realise on the other $n-1$ vertices degrees $D'-1$ on $A$ and $D'$ off $A$, lowering one of them by $1$ if the sum is odd (off $A$ if $D<n-1$, otherwise in $A$, where $D'\ge2$ then), by Lemma~\ref{lem:graphic}(b) with $n-1$ vertices and largest value at most $n-2$. Since $c\ge2$, every $c$-set in $R_D$ has maximum $D$, and a $c$-set in $G_{D,D'}$ has maximum $D$ if it contains $t$ and $D'$ otherwise. Let $a_0=1$ and let $a_1<\dots<a_k$, $k=\ch(\rho;1,n-1)$, be the points where $\rho$ changes. From $R_1$, $u(a_0)\ge1$. From $G_{a_l,a_{l-1}}$, where $\sigma(a_l)=-\sigma(a_{l-1})$,
+\[
+\tfrac cnu(a_l)-\bigl(1-\tfrac cn\bigr)u(a_{l-1})\ge1,\qquad\text{so}\qquad u(a_l)\ge\tfrac{n-c}c\,u(a_{l-1})+\tfrac nc .
+\]
+By induction $u(a_k)\ge((n-c)/c)^k$, and $\sum|w_i|\ge|\psi(a_k)-\psi(a_{k-1})|=u(a_k)+u(a_{k-1})$ (for $k=0$ the bound $1$ is trivial).
+
+\emph{$\MO$.} Here $\ch(\rho;1,n-1)=n-2$ and $\ch(\rho;0,n-1)=n-1$; the ratio of the bounds is at most $n^2(\frac{n-c+1}{n-c})^{n-2}(\frac{n-c+1}c)^2\le e^2n^4$ for $2\le c\le n/2$. At $c=\lceil n/2\rceil-k$ put $k'=k$ for even $n$ and $k'=k-\frac12$ for odd $n$; then $\frac{n-c}c=\frac{n/2+k'}{n/2-k'}$, and $\ln\frac{1+x}{1-x}\ge2x$ gives $W\ge e^{4k'(n-2)/n}\ge e^{2k'}$. For the upper bound, $\kappa\le1+\frac{2k+1}{n/2-k}$, so $\kappa^{n-1}\le e^{8k+4}$, and $\frac{n-c+1}c\le4$. For $3\mid n$ and $c=n/3$ the lower bound is $2^{n-2}$.
+\end{proof}
+
+\section*{AI use statement}
+AI systems are not authors. The author directed the project and is responsible for this note. The results, proofs and text were produced by Anthropic's Claude models (Claude Opus 5.5 and Claude Sonnet 5.5) working through Claude Code. Separate instances of Claude Opus 5.5 re-derived every proof from the statements and recomputed the constants with their own programs; errors they found were corrected. A separate Claude Opus 5.5 instance then made a blind referee read of this note, and its repairs were applied. These agent checks are not peer review. Claude Opus 5.5 drafted this text.
+
+\begin{thebibliography}{99}
+\bibitem{Bei94} R.~Beigel, \emph{Perceptrons, PP, and the polynomial hierarchy}, Comput.\ Complexity 4 (1994), 339--349.
+\bibitem{BE95} P.~Borwein and T.~Erd\'elyi, \emph{Polynomials and Polynomial Inequalities}, Graduate Texts in Mathematics 161, Springer, New York, 1995.
+\bibitem{BE97} P.~Borwein and T.~Erd\'elyi, \emph{Littlewood-type problems on subarcs of the unit circle}, Indiana Univ.\ Math.\ J.\ 46 (1997), 1323--1346.
+\bibitem{BEK99} P.~Borwein, T.~Erd\'elyi and G.~K\'os, \emph{Littlewood-type problems on $[0,1]$}, Proc.\ London Math.\ Soc.\ (3) 79 (1999), 22--46 (numbering as in the authors' preprint).
+\bibitem{BW17} A.~Bogdanov and C.~Williamson, \emph{Approximate bounded indistinguishability}, Proc.\ 44th International Colloquium on Automata, Languages, and Programming (ICALP 2017), LIPIcs, Article~53, 53:1--53:11, doi:10.4230/LIPIcs.ICALP.2017.53.
+\bibitem{CM13} G.~Cairns and S.~Mendan, \emph{An improvement of a result of Zverovich--Zverovich}, arXiv:1303.2144v1, 2013.
+\bibitem{EG60} P.~Erd\H{o}s and T.~Gallai, \emph{Gr\'afok el\H{o}\'irt foksz\'am\'u pontokkal}, Mat.\ Lapok 11 (1960), 264--274.
+\bibitem{HV} X.~Huang and E.~Viola, \emph{Approximate degree, weight, and indistinguishability}, ECCC TR19-085, revision 2 (2020); ACM Trans.\ Comput.\ Theory 14(1) (2022), doi:10.1145/3492338 (numbering as in the ECCC revision).
+\bibitem{STT12} R.~A.~Servedio, L.-Y.~Tan and J.~Thaler, \emph{Attribute-efficient learning and weight-degree tradeoffs for polynomial threshold functions}, Proc.\ 25th Conference on Learning Theory (COLT 2012), JMLR Workshop and Conference Proceedings 23, 14.1--14.19.
+\bibitem{ZZ92} I.~E.~Zverovich and V.~E.~Zverovich, \emph{Contributions to the theory of graphic sequences}, Discrete Math.\ 105 (1992), 293--303.
+\end{thebibliography}
+
+\end{document}

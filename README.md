@@ -11,6 +11,7 @@ checksums and timestamp proofs.
 | [2612.00861](https://hexagonmath.org/2612.00861) | 1 | Inner product against linearly many halfspaces: an exponentially small correlation bound at any circuit depth | [`2612.00861/`](2612.00861/) |
 | [2612.00972](https://hexagonmath.org/2612.00972) | 1 | Exact second-order nonlinearity of the cubic power functions $x^{2^{2r}+2^r+1}$ on $\mathbb{F}_{2^{4r}}$ and $\mathbb{F}_{2^{5r}}$ | [`2612.00972/`](2612.00972/) |
 | [2612.01160](https://hexagonmath.org/2612.01160) | 1 | Majority votes of threshold gates computing the parity of the number of inversions need size 2^{(1/2−o(1))n} | [`2612.01160/`](2612.01160/) |
+| [2612.01311](https://hexagonmath.org/2612.01311) | 1 | A weight–window tradeoff for max-pooling readouts: deciding whether the largest degree is odd needs and attains weight $2^{\Theta(n/c)}$ with windows of at most $c$ vertices, $41\sqrt n\le c\le n/2$ | [`2612.01311/`](2612.01311/) |
 
 ## What each folder holds
 
