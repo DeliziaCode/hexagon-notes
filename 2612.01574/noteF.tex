@@ -1,0 +1,317 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[shortlabels]{enumitem}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Low-degree polynomials on permutation matrices: a proof of the Liebler-Zimmermann bound for the regular module over every field, with an equality theorem},pdfauthor={Timothy Werby}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{question}[theorem]{Question}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Bij}{\operatorname{Bij}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\dich}{\vec\chi}
+\newcommand{\dom}{\trianglelefteq}
+\newcommand{\ndom}{\ntrianglelefteq}
+
+\title{Low-degree polynomials on permutation matrices:\\ a proof of the Liebler--Zimmermann bound\\ for the regular module over every field,\\ with an equality theorem}
+\author{Timothy Werby\\ {\small Independent researcher, San Francisco}\\ {\small ORCID 0009-0007-6424-8303}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $F$ be a field and $0\le d\le n$. A polynomial of degree at most $d$ in the entries of an $n\times n$ matrix that is non-zero at some permutation matrix is non-zero at at least $(n-d)!$ permutation matrices. If $n-d\ge3$, equality holds only when the polynomial agrees on permutation matrices with a non-zero multiple of a monomial $x_{i_1j_1}\cdots x_{i_dj_d}$; for $n-d=2$ and $n\ge3$ other polynomials attain the bound. The bound is a case of Theorem~4.6 of Liebler and Zimmermann (1995), whose printed proof uses their Lemma~4.5; that lemma fails for $n=3$ (Proposition~\ref{prop:lemma45}). Our proof instead uses signed sums over Young subgroups, chosen by an acyclic colouring of a digraph, as parity checks. The same argument proves their Theorem~4.6 for the regular module of $S_n$, every partition and field. In characteristic $2$ these checks cut out more than the span of the Young cosets of type $(2,2,1^{n-4})$, for every $n\ge4$.
+\end{abstract}
+
+\section{Introduction}
+
+For a permutation $\sigma$ of $[n]=\{1,\dots,n\}$ let $X_\sigma$ be its permutation matrix, $(X_\sigma)_{ij}=1$ if $\sigma(i)=j$ and $0$ otherwise. For a field $F$ and $0\le d\le n$ let $V_d(F)$ be the space of functions $S_n\to F$ of the form $\sigma\mapsto g(X_\sigma)$ with $g\in F[x_{ij}:i,j\in[n]]$ of degree at most $d$. It is spanned by the indicators of the \emph{$d$-cosets} $\{\sigma:\sigma(i_1)=j_1,\dots,\sigma(i_d)=j_d\}$ (distinct $i$'s, distinct $j$'s), each of size $(n-d)!$ (Lemma~\ref{lem:poly}). We also use a possibly larger space. For a set partition $\cA$ of $[n]$ (singletons allowed) let $Y_\cA=\prod_{A\in\cA}\Sym(A)$ be its Young subgroup, and for $\sigma\in S_n$ and $f:S_n\to F$ let
+\[
+\chi_{\sigma,\cA}(f)=\sum_{\pi\in Y_\cA}\sgn(\pi)\,f(\sigma\pi)\qquad\big((\sigma\pi)(i)=\sigma(\pi(i))\big).
+\]
+Let $W_d(F)$ be the common kernel of the functionals $\chi_{\sigma,\cA}$ over all $\sigma$ and all $\cA$ with at most $n-d-1$ classes. Then $V_d(F)\subseteq W_d(F)$ for every field (Lemma~\ref{lem:certmu}), with equality in characteristic $0$ and in characteristic $p>n$ (Proposition~\ref{prop:char0}).
+
+\begin{theorem}\label{thm:A}
+Let $F$ be a field, $n\ge1$ and $0\le d\le n$.
+\begin{enumerate}[(a)]
+\item Every non-zero $f\in W_d(F)$, in particular every non-zero $f\in V_d(F)$, has at least $(n-d)!$ non-zeros. The indicator of a $d$-coset has exactly $(n-d)!$.
+\item Every non-zero $f\in W_d(F)$ has a position $i$ such that $f$ is not identically zero on at least $n-d$ of the $n$ sets $\{\sigma:\sigma(i)=y\}$, $y\in[n]$.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Scope.} Theorem~\ref{thm:A} holds for every field, every $n\ge1$ and every $0\le d\le n$, with the exact bound $(n-d)!$, attained for every such $(n,d)$. It counts the permutation matrices at which a polynomial of degree at most $d$ is non-zero; it says nothing about other matrices. Its Young-type form (Theorem~\ref{thm:C}) concerns functions on $S_n$ itself, the case $\nu=(1^n)$ of Liebler and Zimmermann; it does not give their Theorem~4.6 for permutation modules of sequences with repeated entries ($\nu\ne(1^n)$).
+
+\begin{theorem}\label{thm:B}
+Let $F$ be a field, $0\le d\le n$ and $n-d\ge3$. Every $f\in W_d(F)$ with exactly $(n-d)!$ non-zeros is $c\cdot\mathbf 1_C$ for a $d$-coset $C$ and a constant $c\ne0$.
+\end{theorem}
+
+For $n-d=2$ and every $n\ge3$ this fails already in $V_d(F)$ (Example~\ref{ex:e2}). So the code $\{(g(X_\sigma))_{\sigma\in S_n}:\deg g\le d\}\subseteq F^{n!}$ has minimum distance $(n-d)!$ for every field, and for $n-d\ge3$ its minimum-weight words are exactly the evaluations of $c\,x_{i_1j_1}\cdots x_{i_dj_d}$ with $c\ne0$, distinct $i$'s and distinct $j$'s.
+
+The bound extends from the hook type $(n-d,1^d)$ to every Young type. For a partition $\mu$ of $n$, a \emph{Young coset of type $\mu$} is a set $\{\rho\in S_n:\rho(A_j)=B_j\text{ for all }j\}$, where $(A_j)$ and $(B_j)$ are set partitions of $[n]$ with $|A_j|=|B_j|=\mu_j$; it has $\prod_j\mu_j!$ elements. Let $U_\mu(F)$ be the span of their indicators, and $W_\mu(F)$ the common kernel of the $\chi_{\sigma,\cA}$ for all $\sigma$ and all $\cA$ whose type $\theta$ (the partition formed by the class sizes) satisfies $\mu\ndom\theta'$; here $\dom$ is the dominance order and $\theta'$ the conjugate partition. For $\mu=(n-d,1^d)$ with $0\le d\le n-1$ these are $V_d(F)$ and $W_d(F)$ (Lemma~\ref{lem:hook}); for $d=n$, $V_n(F)=W_n(F)$ is the space of all functions, which is $U_{(1^n)}(F)=W_{(1^n)}(F)$.
+
+\begin{theorem}\label{thm:C}
+Let $F$ be a field, $n\ge1$ and $\mu$ a partition of $n$. Every non-zero $f\in W_\mu(F)$, in particular every non-zero $f\in U_\mu(F)$, has at least $\prod_j\mu_j!$ non-zeros, and a position $i$ such that $f$ is not identically zero on at least $\mu_1$ of the sets $\{\sigma:\sigma(i)=y\}$, $y\in[n]$. The indicator of a Young coset of type $\mu$ has exactly $\prod_j\mu_j!$ non-zeros.
+\end{theorem}
+
+In characteristic $2$, $W_\mu(F)\ne U_\mu(F)$ for $\mu=(2,2,1^{n-4})$ and every $n\ge4$ (Proposition~\ref{prop:w22}).
+
+\paragraph{Relation to Liebler and Zimmermann.} Liebler and Zimmermann~\cite{LZ} study, for a field $K$ and partitions $\lambda,\nu$ of $n$, a code $KB^\nu\kappa_\lambda$ inside the permutation module of $S_n$ on the sequences of type $\nu$. Their Theorem~4.6~\cite[p.~63]{LZ} states that its minimum weight is $\prod_{s\ge1}s^{\lambda_s}=\prod_s\lambda'_s!$, for every field; this concerns the non-zero codes, since some codes are zero (for $n=2$, $\lambda=(1,1)$ and $\nu=(2)$ the only sequence is $11$, and its signed generator $11-11$ is $0$). Its printed proof is an induction on $n$ that applies, at every step, their Lemma~4.5: a non-zero word $c$ has $\pi_t(c)\ne0$ for at least $\lambda'_1$ values $t$, where $\pi_t$ keeps the sequences with last entry $t$. That lemma fails already for $n=3$, both at $\nu=(1^3)$ and at $\nu=\lambda=(2,1)$ (Proposition~\ref{prop:lemma45}). For $\nu=(1^n)$ the code, with every coordinate multiplied by the sign of the permutation, lies between $U_{\lambda'}(K)$ and $W_{\lambda'}(K)$ (Corollary~\ref{cor:lz}). So Theorem~\ref{thm:C} re-proves their Theorem~4.6 at $\nu=(1^n)$ for every $\lambda$ and every field, by an argument independent of Lemma~4.5, and for $0\le d\le n-1$ its hook case $\lambda=(d+1,1^{n-d-1})$ is the bound $(n-d)!$ of Theorem~\ref{thm:A}(a), which Theorem~\ref{thm:A}(a) proves for all of $W_d(F)$; the second statement of Theorem~\ref{thm:C} is the form of Lemma~4.5 that holds at $\nu=(1^n)$, with the last position replaced by a suitable one. At $\nu=\lambda$ the code is the Specht module, and the bound follows from their Theorem~4.4, whose proof does not use Lemma~4.5. For $\lambda=(n)$ the code is all of $KB^\nu$, and the code is zero unless $\lambda\trianglerighteq\nu$~\cite[Thm.~2.4(3)]{LZ}. For $\nu=(n-k,k)$ and $\lambda=(n-\ell,\ell)$ with $0<\ell\le k\le n/2$, which, with the two cases above, covers every $\nu$ with at most two parts, their Theorem~3.1~\cite[p.~57]{LZ} proves the bound by an induction on $k-\ell$ that does not use Lemma~4.5. For the remaining cases ($\nu$ with at least three parts, $\nu\ne(1^n)$, $\nu\ne\lambda$, $\lambda\ne(n)$, $\lambda\trianglerighteq\nu$) the printed proof of Theorem~4.6 is the only one we know, and we do not know whether their Theorem~4.6 holds there.
+
+\paragraph{The idea.} Fix $f$ and $\sigma$ with $f(\sigma)\ne0$, and draw an arc $u\to v$ between distinct positions $u\ne v$ when $f$ is not identically zero on $\{\rho:\rho(u)=\sigma(v)\}$. If the positions split into classes that each induce an acyclic subdigraph, every non-identity term of the signed sum over the corresponding Young subgroup vanishes, so that sum equals $f(\sigma)$. Below $(n-d)!$ non-zeros, induction on $n$ makes every out-degree at most $n-d-2$, and a greedy colouring then finds $n-d-1$ such classes, a contradiction. For Theorem~\ref{thm:B} the digraph attains the directed Brooks bound, and its exceptional digraphs are excluded.
+
+\paragraph{Related work.} Over the reals, $V_d(\mathbb R)$ is the space of functions of degree at most $d$ on $S_n$~\cite{EFP,DFLLV}, the sum of the isotypic components with $\lambda_1\ge n-d$~\cite[Thm.~7]{EFP}. Ellis, Friedgut and Pilpel~\cite[Thm.~28]{EFP} show that a non-negative function in $V_1(\mathbb R)$ is a non-negative combination of $1$-coset indicators, which gives the bound $(n-1)!$ for such functions. Kabanov, Konstantinova, Shalaginov and Valyuzhenich~\cite[Thm.~2]{KKSV} show that the eigenfunctions of the Star graph for its second largest eigenvalue, a subspace of $V_1(\mathbb R)$, have at least $2(n-1)!$ non-zeros for $n\ge8$ and $n=3$. For binary Coxeter codes~\cite{CB}, the spans over $\F_2$ of the cosets of the standard parabolic subgroups of a fixed rank, Barg, Gashi and Xu~\cite[Thm.~1.1]{BGX} prove that the minimum distance is the order of the smallest such subgroup; for $S_n$ and every $n\ge2$ the code of the rank-one cosets equals $V_{n-2}(\F_2)$, since both are spanned by the pairs $\{\rho,\rho\tau\}$ for a set of transpositions $\tau$ that generates $S_n$, so both consist of all words of even weight. At other ranks the codes can differ from every $V_d(\F_2)$: for $S_4$ the code of the rank-two cosets has minimum distance $4$, the order of $\langle(1\,2),(3\,4)\rangle$, which is $(4-d)!$ for no $d$. Like James's kernel intersection theorem for Specht modules~\cite[17.18]{Jam78}, $W_\mu(F)$ is a common kernel of explicit integral maps.
+
+To our knowledge, Theorem~\ref{thm:A}(b), Theorem~\ref{thm:B}, the bounds for $W_d(F)$ and $W_\mu(F)$, and a proof of~\cite[Thm.~4.6]{LZ} at $\nu=(1^n)$ that does not use~\cite[Lemma~4.5]{LZ} are new.
+
+\section{Notation and the Young checks}\label{sec:prelim}
+
+Since the induction restricts to blocks, we work with bijections between two sets. For finite sets $P,Q$ with $|P|=|Q|=n$ let $\Bij(P,Q)$ be the set of bijections $P\to Q$; elements of $P$ are \emph{positions}, elements of $Q$ \emph{values}. For $\sigma\in\Bij(P,Q)$ and $\pi\in\Sym(P)$, $\sigma\pi=\sigma\circ\pi$. For $f:\Bij(P,Q)\to F$ let $\supp f=\{\sigma:f(\sigma)\ne0\}$.
+\begin{itemize}[label=$\bullet$]
+\item A \emph{$k$-coset} is $\{\sigma:\sigma(i_l)=j_l,\ 1\le l\le k\}$ with distinct $i_l\in P$ and distinct $j_l\in Q$; it has $(n-k)!$ elements. $V_d(F)$ is the span of the indicators of the $d$-cosets ($0\le d\le n$).
+\item The \emph{block} $B_{i,y}=\{\sigma:\sigma(i)=y\}$ is identified with $\Bij(P\setminus\{i\},Q\setminus\{y\})$ by restriction. The blocks $B_{i,y}$, $y\in Q$, partition $\Bij(P,Q)$ (the \emph{row} of $i$), and so do the blocks $B_{i,y}$, $i\in P$ (the \emph{column} of $y$). We say $f$ is \emph{non-zero on} $B_{i,y}$ if $f|_{B_{i,y}}\not\equiv0$.
+\item For a set partition $\cA$ of $P$ with $\ell(\cA)$ classes and type $\theta$, $Y_\cA=\{\pi\in\Sym(P):\pi(A)=A\ \forall A\in\cA\}$, and the \emph{Young check} at $\sigma$ is $\chi_{\sigma,\cA}(f)=\sum_{\pi\in Y_\cA}\sgn(\pi)f(\sigma\pi)$. Write $S_k(\mu)=\mu_1+\dots+\mu_k$; $\mu\dom\gamma$ means $S_k(\mu)\le S_k(\gamma)$ for all $k$. Then $\theta'_1=\ell(\cA)$ and $S_k(\theta')=\sum_{A\in\cA}\min(|A|,k)$.
+\item For a partition $\mu$ of $n$, $W_\mu(F)$ is the set of $f$ with $\chi_{\sigma,\cA}(f)=0$ for all $\sigma$ and all $\cA$ of type $\theta$ with $\mu\ndom\theta'$, and $U_\mu(F)$ is the span of the indicators of the Young cosets $xY_\cB$, $\cB$ of type $\mu$. For an integer $d$, $W_d(F)$ is the set of $f$ with $\chi_{\sigma,\cA}(f)=0$ for all $\sigma$ and all $\cA$ with $\ell(\cA)\le n-d-1$. So $W_d(F)$ consists of all functions if $d\ge n-1$, and $W_d(F)=\{0\}$ if $d<0$ (the partition into singletons has $n$ classes, and its check is $f(\sigma)$).
+\item The \emph{move digraph} $N_\sigma=N_\sigma(f)$ has vertex set $P$ and an arc $u\to v$ ($u\ne v$) exactly when $f$ is non-zero on $B_{u,\sigma(v)}$. For example, if $n=3$ and $f$ is the indicator of $\{\sigma:\sigma(1)=1\}$, then $N_{\mathrm{id}}$ has the arcs $2\to3$ and $3\to2$ and no others, so it has no partition into one acyclic class.
+\end{itemize}
+
+\begin{lemma}\label{lem:poly}
+For every field $F$ and $0\le d\le n$, $\{\sigma\mapsto g(X_\sigma):g\in F[x_{ij}],\ \deg g\le d\}=V_d(F)$.
+\end{lemma}
+
+\begin{proof}
+A monomial $x_{i_1j_1}\cdots x_{i_kj_k}$ ($k\le d$, repetitions allowed) takes the value $1$ at $X_\sigma$ exactly when $\sigma(i_l)=j_l$ for all $l$, so it evaluates to the indicator of the empty set or of a $k'$-coset with $k'\le k$. A $k'$-coset with $k'<d\le n$ is the disjoint union of the $d$-cosets obtained by adding conditions at $d-k'$ further positions. Conversely, a $d$-coset indicator is the value of a monomial of degree $d$.
+\end{proof}
+
+\begin{lemma}\label{lem:hook}
+For $0\le d\le n-1$ and $\mu=(n-d,1^d)$: $\mu\dom\theta'$ if and only if $\ell(\cA)\ge n-d$. Hence $W_\mu(F)=W_d(F)$ and $U_\mu(F)=V_d(F)$.
+\end{lemma}
+
+\begin{proof}
+$S_1(\mu)=n-d$ and $\theta'_1=\ell(\cA)$ give one direction. Conversely, if $\theta'_1\ge n-d$ then $S_k(\theta')\ge\min(n,\theta'_1+k-1)\ge S_k(\mu)$ for every $k$. A Young coset of type $(n-d,1^d)$ is a $d$-coset.
+\end{proof}
+
+\begin{lemma}\label{lem:certmu}
+For every field $F$ and every partition $\mu$, $U_\mu(F)\subseteq W_\mu(F)$; in fact every check defining $W_\mu$ vanishes in $\Z$ on every Young-coset indicator of type $\mu$. In particular $V_d(F)\subseteq W_d(F)$.
+\end{lemma}
+
+\begin{proof}
+Let $C=xY_\cB$ with $\cB$ of type $\mu$, and $\cA$ of type $\theta$ with $\mu\ndom\theta'$. In $\Z$, $\chi_{\sigma,\cA}(\mathbf 1_C)=\sum_{\pi\in Y_\cA}\sgn(\pi)[\pi\in\sigma^{-1}xY_\cB]$. If some $\pi_0\in Y_\cA$ lies in $\sigma^{-1}xY_\cB$, the qualifying $\pi$ form $\pi_0(Y_\cA\cap Y_\cB)$ with $Y_\cA\cap Y_\cB=\prod_{A,B}\Sym(A\cap B)$, and the sum is $\pm$ a product of signed sums over symmetric groups, which is $0$ unless $|A\cap B|\le1$ for all $A\in\cA$, $B\in\cB$. In that case, for every $k$, $S_k(\mu)$ counts the elements of the $k$ largest classes of $\cB$, and each class $A$ meets them in at most $\min(|A|,k)$ elements, so $S_k(\mu)\le S_k(\theta')$ and $\mu\dom\theta'$, a contradiction. The last claim is Lemma~\ref{lem:hook} for $d\le n-1$; for $d=n$, $W_n(F)$ consists of all functions.
+\end{proof}
+
+\begin{lemma}\label{lem:restrictmu}
+Let $\mu_1\ge2$, $r=\max\{j:\mu_j=\mu_1\}$, and let $\mu^-$ be $\mu$ with one box removed from row $r$, so $\prod_j\mu^-_j!=\prod_j\mu_j!/\mu_1$. If $f\in W_\mu(F)$ on $\Bij(P,Q)$, then $f|_{B_{i,y}}\in W_{\mu^-}(F)$ for all $i,y$. In particular, if $f\in W_d(F)$ with $d\le n-2$, then $f|_{B_{i,y}}\in W_d(F)$.
+\end{lemma}
+
+\begin{proof}
+A check of $\Bij(P\setminus\{i\},Q\setminus\{y\})$ with a partition $\tilde\cA$ of type $\tilde\theta$ and a base point in $B_{i,y}$ is the check of $\Bij(P,Q)$ with $\cA=\tilde\cA\cup\{\{i\}\}$ (the same terms and signs, as $Y_\cA$ fixes $i$), whose type $\theta$ has $\theta'=\tilde\theta'+e_1$. We show that $\mu\dom\tilde\theta'+e_1$ implies $\mu^-\dom\tilde\theta'$; then every check defining $W_{\mu^-}$ comes from one defining $W_\mu$. Assume $S_k(\mu)\le S_k(\tilde\theta')+1$ for all $k$. For $k\ge r$, $S_k(\mu^-)=S_k(\mu)-1\le S_k(\tilde\theta')$. For $k<r$, $S_k(\mu^-)=k\mu_1$; if $S_k(\tilde\theta')\le k\mu_1-1$, then $\tilde\theta'_k\le\mu_1-1$, hence $\tilde\theta'_j\le\mu_1-1$ for all $j\ge k$, and $r\mu_1=S_r(\mu)\le S_r(\tilde\theta')+1\le k\mu_1+(r-k)(\mu_1-1)<r\mu_1$, a contradiction. For the last claim, if $d<0$ then $W_d(F)=\{0\}$, so $f=0$. If $0\le d\le n-2$, let $\mu=(n-d,1^d)$; then $r=1$ and $\mu^-=(n-1-d,1^d)$, and Lemma~\ref{lem:hook}, applied on $n$ and on $n-1$ points (as $d\le(n-1)-1$), gives $W_\mu(F)=W_d(F)$ and $W_{\mu^-}(F)=W_d(F)$.
+\end{proof}
+
+\section{The bound}\label{sec:bound}
+
+\begin{lemma}\label{lem:key}
+Let $f:\Bij(P,Q)\to F$, $\sigma\in\Bij(P,Q)$, and let $\cA$ be a set partition of $P$ each of whose classes induces an acyclic subdigraph of $N_\sigma(f)$. Then $\chi_{\sigma,\cA}(f)=f(\sigma)$.
+\end{lemma}
+
+\begin{proof}
+Let $\pi\in Y_\cA$, $\pi\ne\mathrm{id}$. Some cycle $(a_1\,a_2\,\cdots\,a_m)$ of $\pi$ with $m\ge2$ lies in one class $A$. The pairs $a_1\to a_2\to\cdots\to a_m\to a_1$ would form a directed cycle (a digon if $m=2$) on vertices of $A$, so one of them, $a\to\pi(a)$, is not an arc of $N_\sigma$: $f$ vanishes on $B_{a,\sigma(\pi(a))}$. Since $(\sigma\pi)(a)=\sigma(\pi(a))$, the point $\sigma\pi$ lies in that block and $f(\sigma\pi)=0$. Only the term $\pi=\mathrm{id}$ remains.
+\end{proof}
+
+\begin{lemma}\label{lem:dichro}
+If every vertex of a finite loopless digraph $N$ has out-degree at most $k$, its vertex set splits into $k+1$ classes (some possibly empty), each inducing an acyclic subdigraph.
+\end{lemma}
+
+\begin{proof}
+Induction on the number of vertices. Remove a vertex $v$ and split the rest into $k+1$ acyclic classes. Some class $X$ contains no out-neighbour of $v$; then $X\cup\{v\}$ is acyclic, since a directed cycle through $v$ would leave $v$ along an arc into $X$.
+\end{proof}
+
+With the dichromatic number $\dich(N)$, the least number of classes in such a partition~\cite{NL82}, Lemma~\ref{lem:dichro} says $\dich(N)\le k+1$.
+
+\begin{corollary}\label{cor:acyc}
+If $f\in W_\mu(F)$ and $f(\sigma)\ne0$, then $\dich(N_\sigma(f))\ge\mu_1$. If $f\in W_d(F)$ and $f(\sigma)\ne0$, then $\dich(N_\sigma(f))\ge n-d$.
+\end{corollary}
+
+\begin{proof}
+A partition $\cA$ of $P$ into $\ell(\cA)<\mu_1$ classes, each acyclic in $N_\sigma$, has $S_1(\theta')<S_1(\mu)$, so $\mu\ndom\theta'$, and Lemma~\ref{lem:key} would give $0=\chi_{\sigma,\cA}(f)=f(\sigma)$. The same argument with $\ell(\cA)\le n-d-1$ gives the second claim.
+\end{proof}
+
+\begin{theorem}\label{thm:young}
+Let $F$ be a field, $n\ge1$, $\mu$ a partition of $n$ and $0\ne f\in W_\mu(F)$ on $\Bij(P,Q)$.
+\begin{enumerate}[(a)]
+\item Some row contains at least $\mu_1$ blocks on which $f$ is non-zero.
+\item $|\supp f|\ge\prod_j\mu_j!$, with equality for the indicator of a Young coset of type $\mu$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) If $\mu_1=1$ this says $f\ne0$. Let $\mu_1\ge2$, suppose every row has at most $\mu_1-1$ blocks on which $f$ is non-zero, and let $\sigma\in\supp f$. As $f$ is non-zero on $B_{u,\sigma(u)}\ni\sigma$, and the out-neighbours of $u$ in $N_\sigma$ are the $v\ne u$ with $f$ non-zero on $B_{u,\sigma(v)}$, every out-degree is at most $\mu_1-2$. By Lemma~\ref{lem:dichro}, $\dich(N_\sigma)\le\mu_1-1$, against Corollary~\ref{cor:acyc}.
+
+(b) Induction on $n$; if $\mu_1=1$ the bound is $1$. Let $\mu_1\ge2$ and suppose $0<|\supp f|<\mu_1\prod_j\mu^-_j!$. By Lemma~\ref{lem:restrictmu} and induction, each block on which $f$ is non-zero contains at least $\prod_j\mu^-_j!$ points of $\supp f$. The blocks of a row are disjoint, so every row has at most $\mu_1-1$ such blocks, against (a). A Young-coset indicator lies in $U_\mu(F)\subseteq W_\mu(F)$ (Lemma~\ref{lem:certmu}).
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{thm:A} and~\ref{thm:C}]
+Theorem~\ref{thm:C} is Theorem~\ref{thm:young}. For Theorem~\ref{thm:A} and $d\le n-1$, apply it to $\mu=(n-d,1^d)$, with Lemmas~\ref{lem:hook} and~\ref{lem:certmu}; for $d=n$ the claims say only that $f\ne0$.
+\end{proof}
+
+\section{Equality}\label{sec:eq}
+
+\begin{lemma}\label{lem:deg}
+Let $e=n-d\ge2$, $f\in W_d(F)$ with exactly $e!$ non-zeros and $\sigma\in\supp f$. Then every row and every column contains at most $e$ blocks on which $f$ is non-zero, every vertex of $N_\sigma$ has in- and out-degree at most $e-1$, and $\dich(N_\sigma)\ge e$.
+\end{lemma}
+
+\begin{proof}
+Each block on which $f$ is non-zero contains at least $(e-1)!$ points of $\supp f$ (Lemma~\ref{lem:restrictmu} and Theorem~\ref{thm:A}), the blocks of a row, or of a column, are disjoint, and $(e+1)(e-1)!>e!$. The out-degree of $u$ is the number of non-zero blocks in the row of $u$ minus one, and the in-degree of $v$ is the number of non-zero blocks in the column of $\sigma(v)$ minus one. The last claim is Corollary~\ref{cor:acyc}.
+\end{proof}
+
+\begin{lemma}\label{lem:component}
+Let $\sigma\in\supp f$ and let $H\subseteq P$ be a weak component of $N_\sigma(f)$. Then $\rho(H)=\sigma(H)$ for every $\rho\in\supp f$.
+\end{lemma}
+
+\begin{proof}
+Let $u\in H$. As $f(\rho)\ne0$, $f$ is non-zero on $B_{u,\rho(u)}$, so $\rho(u)=\sigma(v)$ with $v=u$ or $u\to v$; in both cases $v\in H$. So $\rho(H)\subseteq\sigma(H)$, and the two sets have the same size.
+\end{proof}
+
+For $U\subseteq P$, $T\subseteq Q$ with $|U|=|T|=m$ put $Y_{U,T}=\{\rho:\rho(U)=T\}$, and write $\rho\in Y_{U,T}$ as the pair $(\alpha,\beta)$ of its restrictions $\alpha\in\Bij(U,T)$, $\beta\in\Bij(P\setminus U,Q\setminus T)$; let $k=n-m$. A function $f$ with $\supp f\subseteq Y_{U,T}$ is read as $g(\alpha,\beta)=f(\rho)$.
+
+\begin{lemma}\label{lem:tensor}
+Let $e=n-d\ge2$, $f\in W_d(F)$ with $\supp f\subseteq Y_{U,T}$, and let $\cA_1$, $\cA_2$ be set partitions of $U$ and of $P\setminus U$, each with at most $e-1$ classes. Then for all $\alpha_0,\beta_0$,
+\[
+\sum_{\pi_1\in Y_{\cA_1},\ \pi_2\in Y_{\cA_2}}\sgn(\pi_1)\sgn(\pi_2)\,g(\alpha_0\pi_1,\beta_0\pi_2)=0.
+\]
+Consequently, for every check $\psi$ on $\Bij(P\setminus U,Q\setminus T)$ with at most $e-1$ classes, $h_\psi(\alpha)=\psi(g(\alpha,\cdot))$ lies in $W_{m-e}(F)$ on $\Bij(U,T)$, and symmetrically with $U$ and $P\setminus U$ exchanged.
+\end{lemma}
+
+\begin{proof}
+Label the classes $C_1,\dots,C_{e-1}$ of $\cA_1$ and $D_1,\dots,D_{e-1}$ of $\cA_2$, padding with empty sets, and let $\cA$ consist of the non-empty sets $C_j\cup D_j$. Then $\ell(\cA)\le e-1=n-d-1$, so $\chi_{\rho_0,\cA}(f)=0$ for $\rho_0=(\alpha_0,\beta_0)$. A term with $\pi(U)\ne U$ has $\rho_0\pi\notin Y_{U,T}$, where $f=0$. A $\pi\in Y_\cA$ with $\pi(U)=U$ preserves every $C_j$ and every $D_j$, so it is $\pi_1\pi_2$ with $\pi_1\in Y_{\cA_1}$, $\pi_2\in Y_{\cA_2}$, $\sgn(\pi_1\pi_2)=\sgn(\pi_1)\sgn(\pi_2)$ and $\rho_0\pi_1\pi_2=(\alpha_0\pi_1,\beta_0\pi_2)$. The checks on $\Bij(U,T)$ with at most $e-1$ classes are exactly those defining $W_{m-e}(F)$ there.
+\end{proof}
+
+\begin{lemma}\label{lem:split}
+Let $e=n-d\ge3$, $f\in W_d(F)$ with exactly $e!$ non-zeros, and $\supp f\subseteq Y_{U,T}$ with $1\le|U|\le n-1$. Then all points of $\supp f$ have the same $\alpha$-part, or all have the same $\beta$-part.
+\end{lemma}
+
+\begin{proof}
+Write $\supp f=\{(\alpha_t,\beta_t):1\le t\le e!\}$, $c_t=g(\alpha_t,\beta_t)$, and $\mathcal{S}=\{\alpha_t\}$. For each check $\psi$ as in Lemma~\ref{lem:tensor}, $\supp h_\psi\subseteq\mathcal S$, and $h_\psi\in W_{m-e}(F)$ has, if non-zero, at least $e!$ non-zeros (Theorem~\ref{thm:A} if $m\ge e$; if $m<e$ then $W_{m-e}=\{0\}$).
+If $|\mathcal S|<e!$, every $h_\psi$ is $0$, so every $g(\alpha,\cdot)$ lies in $W_{k-e}(F)$ and has $0$ or at least $e!$ non-zeros. Their supports partition the $e!$ points of $\supp f$, so one $\alpha$ carries all of them.
+If $|\mathcal S|=e!$, suppose $\beta_s\ne\beta_t$. Then $k\ge2$; pick $x\in P\setminus U$ with $\beta_s(x)\ne\beta_t(x)$ and let $\psi=\chi_{\beta_s,\cA_2}$ with the two classes $\cA_2=\{\{x\},(P\setminus U)\setminus\{x\}\}$, allowed as $2\le e-1$. For a bijection $\beta$, $\psi(\delta_\beta)\ne0$ exactly when $\beta_s^{-1}\beta$ fixes $x$, so $\psi(\delta_{\beta_s})=1$ and $\psi(\delta_{\beta_t})=0$. Since $g(\alpha_s,\cdot)=c_s\delta_{\beta_s}$, $h_\psi(\alpha_s)=c_s\ne0$ and $h_\psi(\alpha_t)=0$: a non-zero element of $W_{m-e}(F)$ with fewer than $e!$ non-zeros, a contradiction. So all $\beta_t$ are equal.
+\end{proof}
+
+\begin{lemma}\label{lem:cycle}
+Let $n\ge5$ be odd, $f:\Bij(P,Q)\to F$, $\sigma\in\supp f$, and suppose $N_\sigma(f)$ is the symmetric cycle $u_1\leftrightarrow u_2\leftrightarrow\cdots\leftrightarrow u_n\leftrightarrow u_1$ on $P$. Then $N_\rho(f)$ is not symmetric for every $\rho\in\supp f\setminus\{\sigma\}$.
+\end{lemma}
+
+\begin{proof}
+Indices are taken modulo $n$. The non-zero blocks of the row of $u_i$ are exactly those at the values $\sigma(u_{i-1}),\sigma(u_i),\sigma(u_{i+1})$. For $\rho\in\supp f$ define $\pi\in\Sym(\Z_n)$ by $\rho(u_j)=\sigma(u_{\pi(j)})$; then $\pi(j)-j\in\{-1,0,1\}$ for all $j$. Such a $\pi$ is the identity, the rotation $r:j\mapsto j+1$, $r^{-1}$, or a non-empty product of disjoint transpositions $(j\ j{+}1)$: if $\pi(j)=j+1$ then $\pi(j+1)\in\{j,j+2\}$, and a run $\pi(j)=j+1,\ \pi(j+1)=j+2,\dots$ that does not close with a transposition continues around $\Z_n$, giving $r$; the same for $r^{-1}$. In $N_\rho$, $u_i\to u_j$ exactly when $j\ne i$ and $\pi(j)\in\{i-1,i,i+1\}$; write $\mathrm{out}(i)$ for the set of such $j$. Let $\rho\ne\sigma$.
+If $\pi=r$, then $\mathrm{out}(i)=\{i-2,i-1\}$ and $\mathrm{out}(i-1)=\{i-3,i-2\}\not\ni i$ since $n\ge5$; $r^{-1}$ is the mirror image.
+If $\pi$ contains the transposition $(i\ i{+}1)$, then $\mathrm{out}(i)=\{\pi^{-1}(i-1),i+1\}$. If $\pi$ fixes $i-1$, then $i\to i-1$ and $\mathrm{out}(i-1)=\{\pi^{-1}(i-2),i+1\}$ with $\pi^{-1}(i-2)\in\{i-3,i-2\}$, so $i\notin\mathrm{out}(i-1)$. Otherwise $(i{-}2\ i{-}1)$ is a transposition of $\pi$, $i\to i-2$, and $\mathrm{out}(i-2)=\{\pi^{-1}(i-3),i-1\}$ with $\pi^{-1}(i-3)\in\{i-4,i-3\}$, so $i\notin\mathrm{out}(i-2)$ since $n\ge5$. In every case some arc of $N_\rho$ has no reverse arc.
+\end{proof}
+
+\begin{theorem}[{Directed Brooks theorem; Harutyunyan and Mohar~\cite{HM11}, see also~\cite{Moh10}; as stated in~\cite[Thm.~1.2]{AA}}]\label{thm:brooks}
+Let $G$ be a digraph that is connected as an undirected graph, and let $\Delta_{\max}(G)$ be the largest in- or out-degree of a vertex of $G$. If $G$ has at least two vertices, then $\dich(G)\le\Delta_{\max}(G)+1$, with equality if and only if $G$ is a directed cycle, a symmetric cycle of odd length, or a symmetric complete digraph on at least $4$ vertices.
+\end{theorem}
+
+\begin{theorem}\label{thm:eq}
+Let $F$ be a field and $0\le d\le n$ with $e=n-d\ge3$. Every $f\in W_d(F)$ with exactly $e!$ non-zeros is $c\cdot\mathbf 1_C$ for a $d$-coset $C$ and $c\in F\setminus\{0\}$.
+\end{theorem}
+
+\begin{proof}
+Induction on $n$ for fixed $e$. If $n=e$, then $d=0$, the partitions $\{\{a,b\}\}\cup\{\{x\}:x\ne a,b\}$ have $n-1$ classes, their checks say $f(\sigma)=f(\sigma\,(a\ b))$, and so $f$ is a constant $c$ times the indicator of the $0$-coset $\Bij(P,Q)$. Let $n>e$. By Lemma~\ref{lem:deg}, $\Delta_{\max}(N_\sigma)\le e-1$ and $\dich(N_\sigma)\ge e$ for every $\sigma\in\supp f$.
+
+\emph{Case A: some $\sigma\in\supp f$ has $N_\sigma$ not weakly connected.} Let $U$ be a weak component of $N_\sigma$, so $1\le|U|=m\le n-1$, and $T=\sigma(U)$. By Lemma~\ref{lem:component}, $\supp f\subseteq Y_{U,T}$. By Lemma~\ref{lem:split}, all support points have one $\alpha$-part $\alpha_0$, or all have one $\beta$-part $\beta_0$. In the first case $h=g(\alpha_0,\cdot)$ lies in $W_{k-e}(F)$ (shown in the proof of Lemma~\ref{lem:split} when there are fewer than $e!$ $\alpha$-parts) and has $e!$ non-zeros, so $e\le k<n$. By induction $h=c\cdot\mathbf 1_{C_0}$ for a $(k-e)$-coset $C_0$ of $\Bij(P\setminus U,Q\setminus T)$, and $f=c\cdot\mathbf 1_C$ with $C=\{\rho:\rho|_U=\alpha_0,\ \rho|_{P\setminus U}\in C_0\}$, a coset with $m+(k-e)=d$ conditions. In the second case let $h=g(\cdot,\beta_0)$ and let $\chi_1$ be a check on $\Bij(U,T)$ with at most $e-1$ classes. Lemma~\ref{lem:tensor} with $\cA_2=\{P\setminus U\}$ and base point $\beta_0$ gives $\chi_1(h)=0$, because $g(\cdot,\beta)=0$ for $\beta\ne\beta_0$ leaves only $\pi_2=\mathrm{id}$. So $h\in W_{m-e}(F)$ has $e!$ non-zeros, $e\le m<n$, and induction finishes as before.
+
+\emph{Case B: $N_\sigma$ is weakly connected for every $\sigma\in\supp f$.} Then $e\le\dich(N_\sigma)\le\Delta_{\max}(N_\sigma)+1\le e$, so equality holds in Theorem~\ref{thm:brooks}. A directed cycle has $\dich=2<e$, and a symmetric complete digraph on all $n$ vertices has $\dich=n>e$. So $e=3$ and $N_\sigma$ is a symmetric odd cycle on all $n\ge5$ positions, for every $\sigma$ in $\supp f$, which has $6$ points. This contradicts Lemma~\ref{lem:cycle}. So Case B does not occur.
+\end{proof}
+
+The hypothesis $e\ge3$ is used in Lemma~\ref{lem:split} and to exclude directed cycles in Case~B.
+
+\begin{example}\label{ex:e2}
+Let $n\ge3$, $d=n-2$, $\tau_1=(1\ 2)$ and $\tau_2=(2\ 3)$. For a transposition $\tau=(a\ b)$, $\delta_\rho+\delta_{\rho\tau}$ is the indicator of the $(n-2)$-coset $\{\sigma:\sigma(i)=\rho(i)\ \forall i\ne a,b\}$. Hence
+$f=\delta_{\mathrm{id}}-\delta_{\tau_1\tau_2}=(\delta_{\mathrm{id}}+\delta_{\tau_1})-(\delta_{\tau_1}+\delta_{\tau_1\tau_2})\in V_{n-2}(F)$
+over every field, with $2=(n-d)!$ non-zeros. Its support is not an $(n-2)$-coset $\{\rho,\rho\tau\}$, because $\tau_1\tau_2$ is a $3$-cycle, not a transposition.
+\end{example}
+
+\section{The theorem of Liebler and Zimmermann}\label{sec:young}
+
+\begin{proposition}\label{prop:char0}
+If $F$ has characteristic $0$ or $p>n$, then $U_\mu(F)=W_\mu(F)=\bigoplus_{\lambda\trianglerighteq\mu}B_\lambda$, where functions are identified with elements of $F[S_n]$ and $B_\lambda$ is the block (two-sided ideal) of $F[S_n]$ belonging to the Specht module $S^\lambda$. In particular $V_d(F)=W_d(F)$.
+\end{proposition}
+
+\begin{proof}
+We use: (i) $F[S_n]$ is semisimple (Maschke), and the Specht modules $S^\lambda$, $\lambda\vdash n$, are absolutely irreducible, self-dual and pairwise non-isomorphic, and every irreducible module is one of them. In characteristic $0$ this is~\cite[4.12]{Jam78}, stated over $\Q$; absolute irreducibility keeps the modules irreducible and pairwise non-isomorphic over $F$, and $\sum_\lambda(\dim S^\lambda)^2=n!$ shows that there are no others. In characteristic $p>n$ the modules $D^\lambda=S^\lambda/(S^\lambda\cap S^{\lambda\perp})$, $\lambda$ $p$-regular, are absolutely irreducible, self-dual, pairwise non-isomorphic, and every irreducible module is one of them~\cite[11.5]{Jam78}; here every $\lambda\vdash n$ is $p$-regular, and $\sum_\lambda(\dim D^\lambda)^2=n!=\sum_\lambda(\dim S^\lambda)^2$ with $\dim D^\lambda\le\dim S^\lambda$ ($\dim S^\lambda$ is independent of the field~\cite[8.5]{Jam78}) gives $D^\lambda=S^\lambda$; (ii) the multiplicity of $S^\lambda$ in the permutation module $M^\mu$ does not depend on the field~\cite[17.14]{Jam78}, equals the number of semistandard $\lambda$-tableaux of type $\mu$~\cite[14.1]{Jam78}, and is positive if and only if $\lambda\trianglerighteq\mu$ (Kostka positivity; see e.g.~\cite[Sect.~5.2]{Pan23}); (iii) $S^\lambda\otimes\sgn$ is the dual of $S^{\lambda'}$~\cite[8.15]{Jam78}, hence isomorphic to it by (i).
+The indicator of $xY_\cB$ is $x\eta_\cB$ with $\eta_\cB=\sum_{\pi\in Y_\cB}\pi$, and $x\eta_{\rho^{-1}(\cB)}=x\rho^{-1}\eta_\cB\rho$; so $U_\mu$ is the two-sided ideal generated by $\eta_\cB$ for one $\cB$ of type $\mu$, and since $F[S_n]\eta_\cB\cong M^\mu$ it is $\bigoplus_{\lambda\trianglerighteq\mu}B_\lambda$ by (ii). Likewise $\chi_{\sigma,\cA}(f)=\langle f,\sigma\kappa_\cA\rangle$ with $\kappa_\cA=\sum_{\pi\in Y_\cA}\sgn(\pi)\pi$ and $\langle a,b\rangle=\sum_xa(x)b(x)$; the span of the $\sigma\kappa_\cA$ over all $\sigma$ and all $\cA$ of type $\theta$ is the two-sided ideal generated by $\kappa_\cA$, and $F[S_n]\kappa_\cA\cong\sgn\otimes M^\theta$ has the constituents $S^\zeta$ with $\zeta\dom\theta'$, by (ii) and (iii). The blocks are pairwise orthogonal for $\langle\,,\rangle$ ($\langle a,b\rangle$ is the coefficient of the identity in $a\cdot\sum_xb(x)x^{-1}$, and each block is closed under $x\mapsto x^{-1}$). So the checks defining $W_\mu$ span $\bigoplus_{\zeta\in Z}B_\zeta$ with $Z=\{\zeta:\zeta\dom\theta'\text{ for some }\theta\text{ with }\mu\ndom\theta'\}$. If $\zeta\trianglerighteq\mu$ then $\zeta\notin Z$ by transitivity; if $\zeta\not\trianglerighteq\mu$ then $\theta=\zeta'$ shows $\zeta\in Z$. Hence $W_\mu$, the orthogonal complement, is $\bigoplus_{\zeta\trianglerighteq\mu}B_\zeta=U_\mu$.
+\end{proof}
+
+We use the definitions of~\cite[pp.~49--53]{LZ}. For $\nu=(1^n)$ the sequences of type $\nu$ are the permutations $x=(x(1),\dots,x(n))$, and $S_n$ acts by place permutation, $x\pi=x\circ\pi$. For a sequence $l'$ of type $\lambda'$ the stabiliser $(S_n)_{l'}$ is a Young subgroup $Y_\cB$ of type $\mu=\lambda'$, $\kappa_{l'}=\sum_{\pi\in Y_\cB}\sgn(\pi)\pi$, and $\Z B\kappa_\lambda=(\Z B\kappa_{l'}\Z S_n)^{\perp\perp}$~\cite[p.~51]{LZ}; we read $\Z B^\nu\kappa_\lambda$ as $\Z B\kappa_\lambda\cap\Z B^\nu$, which, as $\Z B$ is the orthogonal sum of the $S_n$-stable pieces $\Z B^\nu$, is also the pure closure in $\Z B^\nu$ of the span of the $x\kappa_{l'}\pi$ with $x\in B^\nu$, $\pi\in S_n$; and $KB^\nu\kappa_\lambda$ is its extension of coefficients to $K$~\cite[p.~54]{LZ}. Write $(\sgn\odot f)(\rho)=\sgn(\rho)f(\rho)$.
+
+\begin{corollary}[{\cite[Thm.~4.6]{LZ} at $\nu=(1^n)$}]\label{cor:lz}
+Let $K$ be a field and $\lambda$ a partition of $n$, $\mu=\lambda'$. Then $\sgn\odot U_\mu(K)\subseteq KB^{(1^n)}\kappa_\lambda\subseteq\sgn\odot W_\mu(K)$, and the minimum weight of $KB^{(1^n)}\kappa_\lambda$ is $\prod_s\lambda'_s!=\prod_{s\ge1}s^{\lambda_s}$.
+\end{corollary}
+
+\begin{proof}
+As a function on $S_n$, $x\kappa_{l'}$ is $\rho\mapsto\sgn(x^{-1}\rho)[\rho\in xY_\cB]$, that is $\sgn(x)\cdot(\sgn\odot\mathbf 1_{xY_\cB})$, and right translation replaces $\cB$ by its images. So the generators span $\sgn\odot U^\Z_\mu$ over $\Z$, where $U^\Z_\mu$ is the $\Z$-span of the Young-coset indicators of type $\mu$, and the code is the extension to $K$ of $\sgn\odot(U^\Z_\mu)^{\perp\perp}$ ($\sgn\odot$ is an isometry). Every integral check of $W_\mu$ annihilates $U^\Z_\mu$ (Lemma~\ref{lem:certmu}), hence $(U^\Z_\mu)^{\perp\perp}$; a pure submodule is a direct summand, so its extension to $K$ is the $K$-span of its reduction, and the two inclusions follow. Multiplying coordinates by signs keeps supports, so Theorem~\ref{thm:young}(b) and a Young coset give minimum weight $\prod_j\mu_j!$, and $\prod_s\lambda'_s!=\prod_s\prod_{i:\lambda_i\ge s}i=\prod_ii^{\lambda_i}$.
+\end{proof}
+
+\begin{proposition}[Lemma~4.5 of~\cite{LZ} fails]\label{prop:lemma45}
+For $\nu$ with $m$ parts and $1\le t\le m$, Liebler and Zimmermann define $\pi_t:\Z B^\nu\to\Z B^{\nu(t)}$ by sending a sequence $(j_1,\dots,j_n)$ to $(j_1,\dots,j_{n-1})$ if $j_n=t$ and to $0$ otherwise~\cite[p.~53]{LZ}, and their Lemma~4.5~\cite[p.~63]{LZ} states: if $0\ne c\in KB^\nu\kappa_\lambda$, then $\pi_i(c)\ne0$ for $\lambda'_1$ distinct $i\in\{1,\dots,m\}$. For every field $K$, every $n\ge3$ and every $\lambda=(d+1,1^{n-d-1})$ with $1\le d\le n-2$ (so $\lambda'_1=n-d\ge2$) there is a non-zero $c\in KB^{(1^n)}\kappa_\lambda$ with $\pi_t(c)\ne0$ for exactly one $t$. For $n=3$, $\lambda=(2,1)$: $c=123-213$ at $\nu=(1^3)$, and $c=121-211$ at $\nu=\lambda=(2,1)$.
+\end{proposition}
+
+\begin{proof}
+For $n=3$ take $l'=112$, whose stabiliser is $\{\mathrm{id},(1\,2)\}$; then $c=123\,\kappa_{l'}=123-213$ is a generator, non-zero over every field, $\pi_3(c)=12-21\ne0$, and $\pi_1(c)=\pi_2(c)=0$ because both sequences end in $3$. At $\nu=\lambda=(2,1)$ (so $m=2$), $121\,\kappa_{l'}=121-211$ is a generator (a polytabloid), $\pi_1$ of it is $12-21\ne0$ and $\pi_2$ of it is $0$. In general, let $C$ be a $d$-coset that prescribes the value at position $n$, say $\rho(n)=t$. By the proof of Corollary~\ref{cor:lz}, $\sgn\odot\mathbf 1_C$ is $\pm$ a generator of $KB^{(1^n)}\kappa_\lambda$ (the stabiliser of $l'$ is $\Sym(A)$, $A$ the $n-d$ free positions), and all its sequences end in $t$.
+\end{proof}
+
+\begin{example}[Equality for Young types]\label{ex:fail21}
+Theorem~\ref{thm:eq} does not extend to all Young types. Let $\mu$ have a part $2$ and a part $1$, and let $\mu^a$ be $\mu$ without these two parts. Split $[n]=U\cup U^c$ with $|U^c|=3$, let $C$ be a Young coset of type $\mu^a$ in $\Sym(U)$, and let $w=\delta_{\mathrm{id}}-\delta_{\tau_1\tau_2}$ on $\Sym(U^c)\cong S_3$ as in Example~\ref{ex:e2}, a difference of two Young-coset indicators of type $(2,1)$. The product of a Young coset of type $\mu^a$ on $U$ and one of type $(2,1)$ on $U^c$ is a Young coset of type $\mu$, so $f=\mathbf 1_C\otimes w$ (equal to $\mathbf 1_C(\rho|_U)\,w(\rho|_{U^c})$ if $\rho(U)=U$, and $0$ otherwise) lies in $U_\mu(F)$ for every field and has $2\prod_j\mu^a_j!=\prod_j\mu_j!$ non-zeros. Its support $S=C\times\{\mathrm{id},\tau_1\tau_2\}$ is not a coset $xH$ of a subgroup: for $x\in S$ the projection of $x^{-1}S$ to $\Sym(U^c)$ is $\{\mathrm{id},\tau_1\tau_2\}$ or $\{\mathrm{id},(\tau_1\tau_2)^{-1}\}$, not a group. So $f$ is not a multiple of a Young-coset indicator. The equality case for the other non-hook types $\mu$ is not settled here.
+\end{example}
+
+\section{Characteristic two}\label{sec:char2}
+
+\begin{proposition}\label{prop:w22}
+Let $F$ be a field of characteristic $2$, $n\ge4$ and $\mu=(2,2,1^{n-4})$. The indicator $f$ of $\Sym(\{1,2,3\})=\{\sigma\in S_n:\sigma(i)=i\text{ for }i\ge4\}$ lies in $W_\mu(F)$ but not in $U_\mu(F)$. For $n=4$ its support is $\{1234,\,1324,\,2134,\,2314,\,3124,\,3214\}$ in one-line notation.
+\end{proposition}
+
+\begin{proof}
+$f$ is the indicator of a Young coset of type $\kappa=(3,1^{n-3})$, and $\kappa\trianglerighteq\mu$. Every check defining $W_\mu$ is one defining $W_\kappa$: if $\mu\ndom\theta'$, then $\kappa\dom\theta'$ would give $\mu\dom\kappa\dom\theta'$. So $f\in U_\kappa(F)\subseteq W_\kappa(F)\subseteq W_\mu(F)$ by Lemma~\ref{lem:certmu}. Let $g$ be the indicator of the alternating group and $\langle a,b\rangle=\sum_\sigma a(\sigma)b(\sigma)$. A Young coset of type $\mu$ is $xY$ with $Y=\{\mathrm{id},(a\,b),(c\,d),(a\,b)(c\,d)\}$, so it contains exactly two even permutations and $\langle g,\mathbf 1_{xY}\rangle=2=0$ in $F$. But $\langle g,f\rangle=3=1$ in $F$, as $\Sym(\{1,2,3\})$ has three even elements. So $f\notin U_\mu(F)$.
+\end{proof}
+
+By Proposition~\ref{prop:char0}, $f\in U_\mu(\Q)$, so an integer multiple of $f$ lies in $U^\Z_\mu$ and $f$ lies in its pure closure. Hence, for $\lambda=\mu'=(n-2,2)$ and $K$ of characteristic $2$, the code $KB^{(1^n)}\kappa_\lambda$ of Corollary~\ref{cor:lz} contains $f=\sgn\odot f$, which is not in the $K$-span of the original signed Young-coset generators $x\kappa_{l'}\pi$ (that span is $\sgn\odot U_\mu(K)$, the code before saturation); the bound of Theorem~\ref{thm:young} is needed for $W_\mu$, not only for $U_\mu$, to cover this code.
+
+\begin{question}\label{q:vw}
+Is $V_d(\F_p)=W_d(\F_p)$ for all $n$, $d$ and primes $p\le n$? Since ranks of integer matrices do not increase modulo $p$, $\dim V_d(\F_p)\le\dim V_d(\Q)=\dim W_d(\Q)\le\dim W_d(\F_p)$ (Proposition~\ref{prop:char0}), so this holds exactly when both dimensions equal $\dim V_d(\Q)$.
+\end{question}
+
+\section*{AI use statement}
+
+AI systems are not authors. The author directed the project and is responsible for this note. The results, proofs and text were produced by Anthropic's Claude models through Claude Code: Claude Opus 5.5 found and proved the results and drafted the text, and Claude Sonnet 5.5 located the paper of Liebler and Zimmermann. Separate Claude Opus 5.5 instances re-derived the proofs and recomputed small cases with their own programs; two further separate instances read the final note as referees, checked each cited statement at its page, and their corrections were applied. An OpenAI model, run through the Codex command-line tool, read a pre-publication draft; every item it raised was confirmed and repaired. These agent checks are not peer review.
+
+{\footnotesize
+\begin{thebibliography}{99}
+\bibitem{AA} P.~Aboulker and G.~Aubian, \emph{Four proofs of the directed Brooks' Theorem}, Discrete Math.\ 346(11) (2023), 113193; arXiv:2109.01600v2.
+\bibitem{BGX} A.~Barg, Q.~R.~Gashi and T.~Xu, \emph{Minimum distance and decoding of Coxeter codes}, arXiv:2607.10774v1.
+\bibitem{CB} N.~J.~Coble and A.~Barg, \emph{Coxeter codes: extending the Reed--Muller family}, arXiv:2502.14746v3.
+\bibitem{DFLLV} N.~Dafni, Y.~Filmus, N.~Lifshitz, N.~Lindzey and M.~Vinyals, \emph{Complexity measures on the symmetric group and beyond}, arXiv:2010.07405.
+\bibitem{EFP} D.~Ellis, E.~Friedgut and H.~Pilpel, \emph{Intersecting families of permutations}, J.\ Amer.\ Math.\ Soc.\ 24(3) (2011), 649--682; arXiv:1011.3342v2.
+\bibitem{HM11} A.~Harutyunyan and B.~Mohar, \emph{Gallai's theorem for list coloring of digraphs}, SIAM J.\ Discrete Math.\ 25 (2011), 170--180.
+\bibitem{Jam78} G.~D.~James, \emph{The Representation Theory of the Symmetric Groups}, Lecture Notes in Math.\ 682, Springer, 1978.
+\bibitem{KKSV} V.~Kabanov, E.~V.~Konstantinova, L.~Shalaginov and A.~Valyuzhenich, \emph{Minimum supports of eigenfunctions with the second largest eigenvalue of the Star graph}, Electron.\ J.\ Combin.\ 27(2) (2020), \#P2.14; arXiv:1910.01374v1.
+\bibitem{LZ} R.~A.~Liebler and K.-H.~Zimmermann, \emph{Combinatorial $S_n$-modules as codes}, J.\ Algebraic Combin.\ 4 (1995), 47--68.
+\bibitem{Moh10} B.~Mohar, \emph{Eigenvalues and colorings of digraphs}, Linear Algebra Appl.\ 432(9) (2010), 2273--2277.
+\bibitem{NL82} V.~Neumann-Lara, \emph{The dichromatic number of a digraph}, J.\ Combin.\ Theory Ser.\ B 33 (1982), 265--270.
+\bibitem{Pan23} G.~Panova, \emph{Computational complexity in algebraic combinatorics}, Current Developments in Mathematics 2023; arXiv:2306.17511v1.
+\end{thebibliography}
+}
+
+\end{document}
