@@ -1,0 +1,364 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[shortlabels]{enumitem}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The independence number of claw-free graphs is definable in fixed-point logic with counting},pdfauthor={Timothy Werby}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\FPC}{\mathrm{FPC}}
+\newcommand{\FP}{\mathrm{FP}}
+\newcommand{\Bad}{\mathrm{Bad}}
+\newcommand{\Nt}{\widetilde N_2}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\Sp}{S^{+}}
+\newcommand{\Sm}{S^{-}}
+
+\title{The independence number of claw-free graphs is definable\\ in fixed-point logic with counting}
+\author{Timothy Werby\\ {\small Independent researcher, San Francisco}\\ {\small ORCID 0009-0007-6424-8303}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a term of fixed-point logic with counting ($\FPC$) that defines the independence number of every finite claw-free graph and, for every fixed integer $c\ge1$, a term defining the maximum weight of a stable set for vertex weights in $\{0,\dots,n^c\}$. Hence the class of pairs $(G,I)$ with $G$ claw-free and $I$ a maximum independent set is $\FPC$-definable, and, by the theorem of Anderson and Dawar, a property such as ``$G$ is claw-free and $\alpha(G)\ge|V(G)|/3$'' is decided by a P-uniform family of polynomial-size symmetric majority circuits. The proof removes the choices from the decomposition algorithm of Faenza, Oriolo and Stauffer. Its structural ingredient: in a connected graph with $\alpha\ge4$, the strip their construction builds around a $5$-wheel of $G$ itself depends only on its centre, and after deleting the extremity vertices with no core neighbour, any two strips are equal or vertex-disjoint, so all can be removed at once.
+\end{abstract}
+
+\section{Introduction}
+
+A graph is \emph{claw-free} if no vertex has three pairwise non-adjacent neighbours. Line graphs are claw-free, so the maximum stable set problem on claw-free graphs contains maximum matching; it is solvable in polynomial time by algorithms that make choices: the algorithm of Faenza, Oriolo and Stauffer~\cite{FOS}, for example, removes strips one at a time, each around a chosen $5$-wheel. We ask whether the independence number of a claw-free graph can be computed \emph{without choices}, that is, defined in fixed-point logic with counting. $\FPC$ is the reference logic for symmetric polynomial-time computation: by Anderson and Dawar~\cite[Thm.~1]{AD}, a graph property is decided by a P-uniform family of polynomial-size symmetric majority circuits if and only if it is defined by an $\FPC$ sentence.
+
+\begin{theorem}\label{thm:main}
+\begin{enumerate}[(a)]
+\item There is an $\FPC$ number term $t$ such that $t(G)=\alpha(G)$ for every finite claw-free graph $G$.
+\item For every integer $c\ge1$ there is an $\FPC$ number term $t_c$ such that $t_c(G,w)=\alpha_w(G)$, the maximum weight of a stable set, for every finite claw-free graph $G$ on $n$ vertices and every weight function $w:V(G)\to\{0,1,\dots,n^c\}$ (encoded as in Section~\ref{sec:fpc}).
+\item The class of pairs $(G,I)$ with $G$ claw-free and $I$ a maximum independent set of $G$ is $\FPC$-definable, and, for every integer $c\ge1$, so is the class of triples $(G,w,I)$ with $G$ claw-free, $w:V(G)\to\{0,\dots,n^c\}$ encoded as in Section~\ref{sec:fpc}, and $I$ a stable set of maximum $w$-weight.
+\end{enumerate}
+\end{theorem}
+
+Part (c) follows from (a) and (b): ``$G$ is claw-free, $I$ is stable and $|I|=t(G)$'' (respectively ``$G$ is claw-free, $I$ is stable and $\sum_{v\in I}w(v)=t_c(G,w)$'') is an $\FPC$ sentence. Both conditions are needed: $t$ and $t_c$ are claimed to be correct only on claw-free graphs, and a set that is not stable can pass the weight equality (an edge whose two ends have weight $0$). With~\cite[Thm.~1]{AD}, part (a) gives:
+
+\begin{corollary}\label{cor:circuits}
+For every rational number $q$, the graph property ``$G$ is claw-free and $\alpha(G)\ge q\,|V(G)|$'' is decided by a P-uniform family of polynomial-size symmetric majority circuits.
+\end{corollary}
+
+\paragraph{Scope.} Theorem~\ref{thm:main} holds for every finite claw-free graph, with no lower bound on the number of vertices; in (b) the weights are non-negative integers at most $n^c$ for a fixed $c$, given in unary as in Section~\ref{sec:fpc}. The theorem concerns the numbers $\alpha(G)$ and $\alpha_w(G)$, and gives no bound on the number of variables of the formulas or on the circuit size beyond ``polynomial''. It does not give that $\FPC$ captures polynomial time on claw-free graphs: by Grohe~\cite[Thm.~1.2(1)]{Gro} it does not, already on line graphs.
+
+\paragraph{Idea of the proof.} Faenza, Oriolo and Stauffer~\cite{FOS} (FOS below) reduce the weighted stable set problem on a claw-free graph to a weighted matching problem through a decomposition into \emph{strips}. On quasi-line graphs (every neighbourhood is the union of two cliques) the decomposition unglues all articulation cliques at once, and choices occur only inside its sub-algorithms; Theorem~\ref{thm:ql} replaces each of them by a choice-free step. On a connected claw-free graph that is not quasi-line and has $\alpha\ge4$, FOS first remove, one at a time, strips of stability number at most $3$, each built around a chosen $5$-wheel~\cite[Thm.~6.5, App.~C]{FOS}; the order and the wheels are choices. Theorem~\ref{thm:strips} shows that these strips, computed in $G$ itself, depend only on the centre of the wheel (for a fixed centre, not on which $5$-wheel around it is chosen), and that after deleting the extremity vertices without a neighbour in the core any two of them are equal or vertex-disjoint. So all of them are removed at once, what remains is quasi-line (Lemma~\ref{lem:gprime}), and every step is an $\FPC$ interpretation, with the $\FPC$ matching theorem of Anderson, Dawar and Holm~\cite{ADH} at the end.
+
+\paragraph{Credit.} Polynomial-time algorithms are due to Sbihi for the unweighted problem and to Minty for the weighted one, both 1980 (as cited in~\cite{FOS}). The decomposition, its lemmas, the gadget reduction to matching and the strips around $5$-wheels are those of FOS~\cite{FOS}, who obtain an $O(|V|(|E|+|V|\log|V|))$ algorithm. The matching step is Anderson, Dawar and Holm's $\FPC$ theorem for maximum weight $b$-matching~\cite[Thm.~5.8]{ADH}, which gives the matching number of a graph $H$, hence $\alpha(L(H))$ when $H$ is given (line graphs are quasi-line, so Theorem~\ref{thm:ql} covers the input $L(H)$). On chordal claw-free graphs Gru\ss ien~\cite[Thm.~5.1, Cor.~6.2]{Gru} gave an LREC$_=$-definable, hence $\FPC$-definable, canonisation, so that there every polynomial-time property, $\alpha$ included, is $\FPC$-definable. Nobili and Sassano~\cite[Thm.~4.2]{NS} state that a family of vertex-disjoint hyper-line strips containing every $5$-wheel exists; definability needs a canonical family, which Theorem~\ref{thm:strips} provides. To our knowledge, Theorem~\ref{thm:main}, its restriction to quasi-line graphs (Theorem~\ref{thm:ql}) and Theorem~\ref{thm:strips} are new.
+
+\section{Preliminaries}\label{sec:prelim}
+
+\subsection{Graphs, regular vertices and articulation cliques}
+
+Graphs are finite and simple. For a vertex $v$, $N(v)$ and $N[v]=N(v)\cup\{v\}$ are its open and closed neighbourhoods, and $N_j(v)$ is the set of vertices at distance exactly $j$ from $v$. For $X\subseteq V$, $N(X)=\bigcup_{x\in X}N(x)\setminus X$. A vertex $u\ne v$ is \emph{universal} to $v$ if $N[v]\subseteq N[u]$; $U(v)$ is the set of these vertices and $U[v]=U(v)\cup\{v\}$. A vertex is \emph{simplicial} if its neighbourhood is a clique. We write $\alpha(G)$ for the stability number and, for $w:V\to\mathbb Z_{\ge0}$, $\alpha_w(G)$ for the maximum weight of a stable set; $\alpha(X)=\alpha(G[X])$. ``$X$ is complete (anticomplete) to $Y$'' means every vertex of $X$ is adjacent (non-adjacent) to every vertex of $Y$; ``$v\sim X$'' means that $v$ has a neighbour in $X$. A \emph{claw} $(v;x,y,z)$ is a vertex $v$ with three pairwise non-adjacent neighbours $x,y,z$. A $5$-wheel $(a;u_1,\dots,u_5)$ is a vertex $a$ complete to an induced $5$-cycle $u_1u_2u_3u_4u_5$ (the \emph{rim}; indices modulo $5$).
+
+The following definitions are FOS's~\cite[Sect.~3]{FOS}. Let $G$ be claw-free. A vertex $v$ is \emph{regular} if $N[v]$ is the union of two (not necessarily distinct) maximal cliques, and \emph{strongly regular} if this pair is unique; its two cliques are then \emph{crucial} for $v$. A vertex that is not regular is \emph{irregular} (a regular vertex may have several covering pairs of cliques, as the centre of a $4$-wheel has). $G$ is quasi-line if and only if all its vertices are regular. A maximal clique $K$ is an \emph{articulation clique} if it is crucial for each of its vertices~\cite[Def.~3.6]{FOS}; so every vertex of an articulation clique is strongly regular, and a vertex lies in at most two articulation cliques.
+
+\begin{lemma}[{\cite[Lemmas 3.1, 3.3(i), 3.9]{FOS}; Lemma~3.1 is Fouquet's~\cite{Fou}}]\label{lem:fos3}
+Let $G$ be claw-free and $v$ a vertex; let $B_v$ be the complement of $G[N(v)\setminus U(v)]$.
+\begin{enumerate}[(a)]
+\item $v$ is regular if and only if $B_v$ is bipartite; it is strongly regular if and only if moreover $B_v$ is connected (or empty), and then its crucial cliques are $U[v]\cup X_1$ and $U[v]\cup X_2$, where $X_1,X_2$ are the sides of $B_v$.
+\item If $G$ is connected and $\alpha(G)\ge3$, every irregular vertex is the centre of a $5$-wheel.
+\item If $u$ is simplicial, $N[u]$ is an articulation clique.
+\end{enumerate}
+\end{lemma}
+
+\subsection{Strips and their composition}
+
+A \emph{strip} $(H,\cA)$ is a graph $H$ with a multi-family $\cA$ of one or two non-empty cliques of $H$, its \emph{extremities}; the \emph{core} is the set of vertices in no extremity~\cite[Def.~2.2]{FOS}. Given vertex-disjoint strips and a partition $\cP$ of the multi-family of all their extremities, the \emph{composition} is the graph on the union of the vertex sets in which $u,v$ are adjacent if they are adjacent in a common strip, or if $u\in A$, $v\in A'$ for extremities $A,A'$ in the same class of $\cP$~\cite[Def.~2.3]{FOS}. For each class, the union of its extremities is a clique, the \emph{partition clique}.
+
+For a strip $(H,\cA)$ of a composition $G$ with weights $w$, put $\alpha_w(H\setminus X)$ for the maximum weight of a stable set of $H$ avoiding $X$, and replace $(H,\cA)$ by a \emph{gadget}~\cite[Sect.~2.1]{FOS}: (i) if $\cA=\{A_1\}$, one vertex $c_1$ in the class of $A_1$ with $w'(c_1)=\alpha_w(H)-\delta$, $\delta=\alpha_w(H\setminus A_1)$; (ii) if $\cA=\{A_1,A_2\}$ with both in one class, one vertex $c_1$ in that class with $w'(c_1)=\max\{\alpha_w(H\setminus A_1),\alpha_w(H\setminus A_2),\alpha_w(H\setminus(A_1\triangle A_2))\}-\delta$, $\delta=\alpha_w(H\setminus(A_1\cup A_2))$; (iii) if $\cA=\{A_1,A_2\}$ with the two in different classes, a triangle $c_1c_2c_3$ with $c_1,c_3$ in the class of $A_1$ and $c_2,c_3$ in the class of $A_2$, $w'(c_1)=\alpha_w(H\setminus A_2)-\delta$, $w'(c_2)=\alpha_w(H\setminus A_1)-\delta$, $w'(c_3)=\alpha_w(H)-\delta$, $\delta=\alpha_w(H\setminus(A_1\cup A_2))$. For $w\ge0$ all gadget weights are non-negative.
+
+\begin{lemma}[{\cite[Lemma 2.8, Cor.~2.9]{FOS}}]\label{lem:gadget}
+Let $G$ be the composition of strips $H_1,\dots,H_k$ with respect to $\cP$, and $w:V(G)\to\mathbb Z_{\ge0}$. Replacing every strip by its gadget gives a graph $G^*$ and weights $w'$ with $\alpha_w(G)=\sum_{i}\delta_i+\alpha_{w'}(G^*)$, and $G^*$ is the line graph of the multigraph $R$ described below.
+\end{lemma}
+
+FOS state the replacement for one strip; it touches only that strip and the classes of its extremities, so applying it to $H_1,\dots,H_k$ in turn gives the sum. The root $R$ (\cite[proof of Cor.~2.9]{FOS}, written out): its nodes are the classes of $\cP$, one node $t_H$ for each strip of type (iii) and one node $p_c$ for each gadget vertex $c$ of type (i) or (ii); its edges are the gadget vertices, $c_1=\{P_1,p_{c_1}\}$ in types (i), (ii) ($P_1$ the class), and $c_1=\{P_1,t_H\}$, $c_2=\{P_2,t_H\}$, $c_3=\{P_1,P_2\}$ in type (iii). Two gadget vertices are adjacent in $G^*$ exactly when they share a node of $R$, so $G^*=L(R)$ (parallel edges occur, loops do not), stable sets of $G^*$ are the matchings of $R$, and $\alpha_{w'}(G^*)$ is the maximum $w'$-weight of a matching of $R$.
+
+A strip $(H,\cA)$ of a claw-free graph $G$ (with $H$ an induced subgraph) is a \emph{hyper-line strip}~\cite[Def.~6.1]{FOS} if it is a $1$-strip or a $2$-strip with disjoint extremities, its core is anticomplete to $V\setminus V(H)$, and for each $A\in\cA$ the \emph{exit clique} $A\cup K(A)$, where $K(A)=N(A)\setminus V(H)$, is an articulation clique of $G$.
+
+\subsection{Fixed-point logic with counting}\label{sec:fpc}
+
+We use $\FPC$ in the two-sorted form of~\cite[Sect.~2]{ADH}: a structure with universe $V$ is extended by a number sort $\{0,\dots,|V|\}$ with its order; formulas use first-order quantifiers over both sorts, counting terms (the number of elements satisfying a formula) and inflationary fixed points of relations over both sorts. Tuples of numbers represent numbers up to a polynomial in $|V|$, with definable arithmetic. We use the following standard facts.
+\begin{enumerate}[(F1)]
+\item Fixed-point logic (without counting) defines the transitive closure of a definable relation; hence distances, connected components, and bipartiteness of a definable graph (an odd closed walk is a reachability question on pairs (vertex, parity)).
+\item If $\equiv$ is a definable equivalence relation and $f$ a definable function from its classes to polynomially bounded numbers, then $\max f$ and $\sum f$ over the classes are definable ($\sum_C f(C)=\sum_j|\{C:f(C)>j\}|$, and the number of classes with a property is $\sum_s|\{x: |[x]|=s,\ [x]\text{ has it}\}|/s$).
+\item A number-valued function defined by recursion on a number index, each stage definable from the previous one, is definable (an inflationary fixed point over pairs (stage, value)).
+\item $\FPC$ is closed under $\FPC$-interpretations~\cite[Sect.~2]{ADH}: if the elements of a structure $\mathfrak B$ are tuples of $\mathfrak A$ (elements or numbers) modulo a definable equivalence, and the relations of $\mathfrak B$ are definable in $\mathfrak A$, then every $\FPC$ term on $\mathfrak B$ becomes one on $\mathfrak A$.
+\item (Anderson, Dawar, Holm~\cite[Thm.~5.8]{ADH}.) There is an $\FPC$ interpretation that takes a graph, given by its node--edge incidence matrix, a vector $b$ and non-negative rational edge weights $c$, to the maximum $c$-weight of a $b$-matching. We use $b=\mathbf 1$: the maximum weight of a matching.
+\end{enumerate}
+A weight function $w:V\to\{0,\dots,n^c\}$ is given by a relation $W\subseteq V^{1+c}$ with $w(v)=|\{\bar y\in V^c:(v,\bar y)\in W\}|$; every such $w$ has this form, and $v\mapsto w(v)$ is then a definable number function. Sets that are first-order definable from a tuple of parameters are named by those tuples; two names of the same set are identified by a first-order equivalence.
+
+\section{Quasi-line graphs}\label{sec:ql}
+
+\begin{theorem}\label{thm:ql}
+For every integer $c\ge1$ there is an $\FPC$ number term $q_c$ with $q_c(G,w)=\alpha_w(G)$ for every quasi-line graph $G$ and every $w:V(G)\to\{0,\dots,n^c\}$; with $w\equiv1$ this gives $\alpha(G)$.
+\end{theorem}
+
+\begin{proof}
+$\alpha_w$ is the sum over connected components (F1, F2), so let $G$ be connected. All steps below are uniform in the component.
+
+\emph{Step 1: articulation cliques.} By Lemma~\ref{lem:fos3}(a) and (F1), ``$v$ is regular'', ``$v$ is strongly regular'' and the relation ``$x,y$ lie in a common crucial clique of $v$'' are $\FP$-definable ($x,y$ are on the same side of $B_v$ iff they are joined by a walk of even length in $B_v$). Each crucial clique is named by a pair $(v,x)$; ``it is maximal and crucial for each of its vertices'' is first-order in these relations. So the family $\cK(G)$ of articulation cliques is definable.
+
+\emph{Step 2: $\cK(G)=\emptyset$.} Then $G$ is net-free: in a quasi-line graph every maximal clique through the triangle of a net is an articulation clique~\cite[Lemma 3.10]{FOS}. For a vertex $v$, the graph $G-N[v]$ is $\{$claw, asteroidal triple$\}$-free (Brandst\"adt and Dragan, as stated in~\cite[Lemma 5.4]{FOS}), and so is each of its components $D$ (an asteroidal triple of $D$ is one of $G-N[v]$). Each such $D$ has an \emph{almost distance-simplicial} vertex $z$, that is, $\alpha(N_j(z))\le1$ for $j\ge2$ and $\alpha(N(z)\cup N_2(z))\le2$ in $D$ (Hempel and Kratsch, as stated in~\cite[Lemma 5.5]{FOS}, which finds one); the set of such $z$ is first-order in the distance relation of $D$. For each such $z$, with layers $N_0=\{z\},N_1,\dots,N_{p-1}$ of $D$, the stable sets of $D$ are exactly the unions $S_0\cup\dots\cup S_{p-1}$ of stable $S_i\subseteq N_i$ with each $S_i\cup S_{i+1}$ stable (edges join equal or consecutive layers), and $|S_1|\le2$, $|S_i|\le1$ for $i\ge2$. Hence $\alpha_w(D)=\max_S F(p-1,S)$, where $F(0,S)=w(S)$ and $F(i,S)=w(S)+\max\{F(i-1,S'):S'\cup S\text{ stable}\}$, with $S$ ranging over stable subsets of $N_i$ of size at most $2$ \cite[Lemma 5.2]{FOS}. The nodes are tuples of at most two vertices and the recursion is on the layer index, so this is definable by (F3); its value is $\alpha_w(D)$ for \emph{every} almost distance-simplicial $z$, so taking the maximum over all of them involves no choice. Finally $\alpha_w(G)=\max_v\bigl(w(v)+\sum_D\alpha_w(D)\bigr)$, the sum over the components of $G-N[v]$.
+
+\emph{Step 3: $\cK(G)\ne\emptyset$, the ungluing.} For $K\in\cK(G)$, FOS define an equivalence $\mathcal R_K$ on $K$ ($u\,\mathcal R_K\,v$ iff $u=v$, or both lie in two articulation cliques and in the same ones, or neither is simplicial nor in two articulation cliques and $(N(u)\setminus K)\cup(N(v)\setminus K)$ is a clique); its classes are the \emph{spikes} of $K$, and $G|\cK(G)$ is obtained by deleting, for every $K$, the edges between different spikes of $K$~\cite[Defs.~4.2, 4.5]{FOS}. All of this is first-order in Step~1's relations, and no order or choice enters. By~\cite[Lemma 4.7]{FOS}, every component $C$ of $G|\cK(G)$ contains one or two spikes, $C$ is distance simplicial with respect to each of them ($\alpha(N_j(Q))\le1$ for all $j$, distances in $C$), and $G$ is the composition of the strips $(C,\cA(C))$ with respect to the partition that puts two extremities in one class iff they are spikes of the same articulation clique. We name each extremity by the pair (articulation clique, spike): a spike of two articulation cliques is a whole component~\cite[Lemma 4.7(ii)]{FOS} and then gives a $2$-strip whose two extremities have the same vertex set but lie in different classes. With this naming the type (i), (ii) or (iii) of each strip is first-order.
+
+\emph{Step 4: strip values.} For a strip $(C,\cA(C))$ and an extremity $A$, let $C^+$ be $C$ plus a new vertex $z$ complete to $A$. Then $z$ is almost distance-simplicial in $C^+$: $N(z)=A$ is a clique, $N_2(z)=N(A)$ has $\alpha\le1$, and $N_j(z)=N_{j-1}(A)$ for $j\ge2$ \cite[Lemma 5.7]{FOS}. So Step~2's recursion from $z$, with weight $0$ on $z$ and on the vertices of the set to be avoided (one of $A_1$, $A_2$, $A_1\cup A_2$, $A_1\triangle A_2$; $w\ge0$, so avoiding a set is the same as giving it weight $0$), defines the five values $\alpha_w(C)$, $\alpha_w(C\setminus A_1)$, $\alpha_w(C\setminus A_2)$, $\alpha_w(C\setminus(A_1\cup A_2))$, $\alpha_w(C\setminus(A_1\triangle A_2))$. The extremities of a $2$-strip are unordered; we run the recursion from a vertex complete to each extremity (the values agree) and name the type (iii) gadget vertices $c_1,c_2$ by their extremities and $c_3$ by the strip.
+
+\emph{Step 5: matching.} The gadget weights and the multigraph $R$ of Lemma~\ref{lem:gadget} are $\FPC$-interpretable (nodes and edges are named by tuples). By Lemma~\ref{lem:gadget}, $\alpha_w(G)=\sum_C\delta_C+\nu_{w'}(R)$, where $\nu_{w'}(R)$ is the maximum $w'$-weight of a matching of $R$, and $w'\ge0$. A matching uses at most one edge between two nodes, so $\nu_{w'}(R)=\nu_{\bar w}(\bar R)$, where $\bar R$ is the simple graph on the nodes of $R$ with an edge $xy$ wherever $R$ has one, of weight $\bar w(xy)=\max\{w'(e): e\text{ an edge of }R\text{ joining }x,y\}$; $\bar R$, $\bar w$ and the incidence matrix of $\bar R$ are $\FPC$-interpretable. The sum is definable by (F2) and $\nu_{\bar w}(\bar R)$ by (F5) and (F4). All weights and optimum values involved are at most $n^{c+1}$ (a sum of at most $n$ weights, each at most $n^c$), and the other numbers used (counts of nodes and edges of $R$) are at most a fixed polynomial in $n$.
+\end{proof}
+
+\section{Strips around 5-wheels}\label{sec:fos}
+
+Throughout this section $G$ is a connected claw-free graph with $\alpha(G)\ge4$, and $a$ is an irregular vertex, the centre of a $5$-wheel $W=(a;u_1,\dots,u_5)$ (Lemma~\ref{lem:fos3}(b)). Write $L_j=N_j(a)$.
+
+\subsection{The construction of Faenza, Oriolo and Stauffer}\label{sec:cons}
+
+Following~\cite[App.~C]{FOS}, let $S_i$ ($i\in\mathbb Z_5$) be the set of $v\in L_2$ whose neighbours on the rim are exactly $u_i,u_{i+1}$ and which have a neighbour in $L_3$ or are simplicial; $S=\bigcup_iS_i$, $\Nt=L_2\setminus S$, $B=L_1\cup\Nt$, and $Q_i=N(S_i)\cap B$. We use FOS's claims:
+\begin{enumerate}[(C1)]
+\item \cite[Claims 13, 14]{FOS} Every $v\in L_2$ has at least two rim neighbours, with consecutive indices; if $v$ has a neighbour in $L_3$ or is simplicial, exactly two. Hence $S$ is the set of vertices of $L_2$ with a neighbour in $L_3$ or simplicial, $\Nt$ is anticomplete to $L_3$, and no vertex of $\{a\}\cup L_1\cup\Nt$ is simplicial.
+\item \cite[Claim 16]{FOS} $S_i\cup S_{i+1}$ is a clique.
+\item \cite[Claim 17]{FOS} $S_i\cup Q_i$ is a clique. In particular $u_i,u_{i+1}\in Q_i$ when $S_i\ne\emptyset$, and every $v\in Q_i$ satisfies $u_i,u_{i+1}\in N[v]$.
+\item \cite[Claims 18--20]{FOS} For $s\in S_i$, $N(s)\cap L_3$ is a clique; if $s\in S_i$, $t\in S_j$, $i\ne j$, are adjacent, then $N(s)\cap L_3=N(t)\cap L_3$; if $S$ is a clique with at least two non-empty classes, $S\cup(N(S)\cap L_3)$ is a clique.
+\end{enumerate}
+Call the non-empty $S_i$ the \emph{classes}. If $S=\emptyset$, or if $S$ is not a clique and the classes are at least three and consecutive (FOS's case 5), then $\alpha(G)\le3$ (\cite[Claim 15 and case 5]{FOS}, using Lov\'asz and Plummer's bound $\alpha(N_2[a])\le3$, as stated in~\cite[Lemma C.1]{FOS}); so here one of FOS's cases 1--4 holds, and FOS define a strip $(H,\cA)=(H(a,W),\cA(a,W))$ as follows (we write $K(A)=N(A)\setminus H$ and $K_j=A_j\cup K(A_j)$).
+\begin{description}[leftmargin=1.5em]
+\item[Case 1] (one class $S_i$): $H=\{a\}\cup B$, $A_1=Q_i$; $K(A_1)=S_i$.
+\item[Case 2] ($S$ not a clique; two classes $S_i,S_{i+2}$): with $Q=Q_i\cap Q_{i+2}\cap\Nt$, $H=(\{a\}\cup B)\setminus Q$, $A_1=Q_i\setminus Q$, $A_2=Q_{i+2}\setminus Q$; $K(A_1)=S_i\cup Q$, $K(A_2)=S_{i+2}\cup Q$, and $Q_i\cap Q_{i+2}\cap L_1=\emptyset$. Every $q\in Q$ has $N[q]=A_1\cup A_2\cup S_i\cup S_{i+2}\cup Q$.
+\item[Case 3] ($S$ not a clique; three classes $S_i,S_{i+1},S_{i+3}$): each vertex of $S_{i+3}$ is complete or anticomplete to $S_i\cup S_{i+1}$; let $\Sp,\Sm$ be these two parts, so $\Sm\ne\emptyset$. Let $T_0=S_i\cup S_{i+1}\cup\Sp$ and $Q_3=N(T_0)\cap L_3$; then $Q_3\ne\emptyset$ and $T_0\cup Q_3$ is a clique. $H=\{a\}\cup B\cup S_i\cup S_{i+1}$, $A_1=S_i\cup S_{i+1}$, $A_2=Q_{i+3}$; $K(A_1)=\Sp\cup Q_3$, $K(A_2)=S_{i+3}$. The neighbours of a vertex of $Q_3$ outside $K_1$ lie in $L_4\cup(L_3\setminus Q_3)\cup\Sm$, and those of a vertex of $\Sm$ outside $K_2$ lie in $L_3$.
+\item[Case 4] ($S$ a clique, at least two classes): $H=\{a\}\cup L_1\cup L_2$, $A_1=S$; $K(A_1)=L_3$, a clique complete to $S$; no vertex of $S$ is simplicial.
+\end{description}
+In each case FOS prove~\cite[App.~C]{FOS}: $H$ is induced; the extremities are non-empty disjoint cliques; the core $D=H\setminus\bigcup\cA$ is anticomplete to $V\setminus H$ and contains $a$; each $K_j$ is an articulation clique of $G$; $\alpha(H)\le3$; and $H$ contains no simplicial vertex of $G$. So $(H,\cA)$ is a hyper-line strip. We record three consequences of the list above.
+\begin{enumerate}[(H1)]
+\item $H\subseteq N_2[a]$ and $L_1\subseteq H$; and $N_2[a]\setminus H\subseteq\bigcup_jK(A_j)$ (it is $S_i$, $S_i\cup S_{i+2}\cup Q$, $S_{i+3}$, $\emptyset$ in cases 1--4). Hence $N_2[a]\subseteq D\cup\bigcup_jK_j$.
+\item Every irregular vertex of $N_2[a]$ lies in $D$, since an irregular vertex lies in no articulation clique.
+\item In cases 2 and 3, $K(A_1)\ne K(A_2)$ (case 2: $S_i\subseteq K(A_1)\setminus K(A_2)$; case 3: $\emptyset\neq Q_3\subseteq L_3$ while $K(A_2)\subseteq L_2$), so $K_1\ne K_2$. In all cases $K(A)\ne\emptyset$ for every extremity ($S_i$; $S_i,S_{i+2}$; $Q_3,S_{i+3}$; $L_3$, non-empty as the vertices of $S$ are not simplicial), and every vertex $v$ of an extremity $A$ satisfies $N(v)\setminus H=K(A)$ ($A\cup K(A)$ is a clique, so $v$ is complete to $K(A)$, and $N(v)\setminus H\subseteq N(A)\setminus H$).
+\end{enumerate}
+
+Write $H(a),\cA(a),D(a)$ when the wheel does not matter (Theorem~\ref{thm:strips}(i)). A vertex of an extremity is \emph{bad} if it has no neighbour in $D(a)$; $\Bad(a)$ is the set of bad vertices, $T(a)=H(a)\setminus\Bad(a)$ and $A_j^*=A_j\setminus\Bad(a)$.
+
+\begin{theorem}\label{thm:strips}
+Let $G$ be a connected claw-free graph with $\alpha(G)\ge4$, and $a$, $b$ irregular vertices.
+\begin{enumerate}[(i)]
+\item $H(a,W)$, its extremities and its case number do not depend on the $5$-wheel $W$ centred at $a$.
+\item $(T(a),\{A_j^*\})$ is a hyper-line strip of $G$ with core $D(a)$; $a\in D(a)$, $N[a]\subseteq T(a)$, $\alpha(T(a))\le3$, $T(a)$ contains no simplicial vertex of $G$, its exit cliques are $A_j^*\cup K(A_j^*)=A_j\cup K(A_j)$, and every vertex of every $A_j^*$ has a neighbour in the core.
+\item If $\mathrm{dist}(a,b)\le2$, then $H(a)=H(b)$ and $T(a)=T(b)$, with the same extremities. If $\mathrm{dist}(a,b)\ge3$, then every common vertex of $H(a)$ and $H(b)$ is bad for both, and $T(a)\cap T(b)=\emptyset$.
+\item Bad vertices occur only in FOS's case 2, and there is a $14$-vertex graph with irregular vertices $a,b$ at distance $3$ such that $H(a)\cap H(b)$ has two vertices (Example~\ref{ex:14}).
+\end{enumerate}
+\end{theorem}
+
+The strips are those of~\cite[App.~C]{FOS} computed in $G$ itself, not in a graph from which other strips were removed. By (iii), ``$\mathrm{dist}(a,b)\le2$'' is an equivalence relation on the irregular vertices: if $\mathrm{dist}(a,b)\le2$ and $\mathrm{dist}(b,c)\le2$, then $T(a)=T(b)=T(c)$, which is non-empty, so $\mathrm{dist}(a,c)\le2$ by the second half of (iii). Theorem~\ref{thm:strips} is proved in Appendix~\ref{app:iii}; part (iv) rests on the following example.
+
+\begin{example}[untrimmed strips that meet]\label{ex:14}
+Take two $5$-wheels $(a;u_1,\dots,u_5)$, $(b;v_1,\dots,v_5)$ and two more vertices $x,w$; make $\{u_1,u_2,x,v_1,v_2\}$ and $\{u_3,u_4,w,v_3,v_4\}$ cliques, and add the edge $xw$ ($14$ vertices). The graph is connected and claw-free, $\{u_3,u_5,v_5,x\}$ is a maximum stable set, so $\alpha=4$, and its irregular vertices are $a$ and $b$, at distance $3$. At $a$: $L_2=\{x,w,v_1,v_2,v_3,v_4\}$, $S_1=\{v_1,v_2\}$, $S_3=\{v_3,v_4\}$ (they have the neighbour $b\in L_3$), $\Nt=\{x,w\}$, case 2 with $Q=\emptyset$, $H(a)=\{a,u_1,\dots,u_5,x,w\}$, extremities $\{u_1,u_2,x\}$ and $\{u_3,u_4,w\}$, core $\{a,u_5\}$. Symmetrically $H(b)=\{b,v_1,\dots,v_5,x,w\}$. So $H(a)\cap H(b)=\{x,w\}$, the two bad vertices of both strips, while $T(a)=\{a,u_1,\dots,u_5\}$ and $T(b)=\{b,v_1,\dots,v_5\}$ are disjoint. Both untrimmed strips satisfy~\cite[Def.~6.1]{FOS}: their exit cliques are $\{u_1,u_2,x,v_1,v_2\}$ and $\{u_3,u_4,w,v_3,v_4\}$.
+\end{example}
+
+\begin{remark}[on {\cite[Lemma 6.3(iv)]{FOS}}]\label{rem:63}
+In the submitted manuscript of~\cite{FOS}, Lemma~6.3(iv) states that an articulation clique of $G$ containing no core vertex of a hyper-line strip $(H,\cA)$ is an articulation clique of $G|(H,\cA)$ (the graph obtained by deleting the core and the edges between the two extremities~\cite[Def.~6.2]{FOS}), and conversely. In Example~\ref{ex:14}, $\{x,w\}$ is an articulation clique of $G$ (both vertices are strongly regular, with crucial cliques $\{u_1,u_2,x,v_1,v_2\},\{x,w\}$ and $\{u_3,u_4,w,v_3,v_4\},\{x,w\}$), it contains no vertex of the core $\{a,u_5\}$ of $H(a)$, and the edge $xw$ joins the two extremities of $H(a)$, so it is deleted in $G|H(a)$. So the first half of Lemma~6.3(iv), as stated in that manuscript, does not hold for this strip. The step of the printed proof that does not cover it is the inference that an articulation clique $K$ without core vertices that contains a vertex of an extremity $A$ equals $A\cup K(A)$; that inference is valid when every extremity vertex has a core neighbour, as for the trimmed strips (compare Lemma~\ref{lem:exitboth}). The proofs in this note use neither Lemma~6.3(iv) nor~6.3(v) of~\cite{FOS}.
+\end{remark}
+
+
+\section{Proof of the main theorem}\label{sec:main}
+
+Let $G$ be a connected claw-free graph that is not quasi-line, with $\alpha(G)\ge4$. Let $\cH$ be the set of the trimmed strips $(T(a),\{A^*_j(a)\})$, $a$ irregular. By Theorem~\ref{thm:strips}, distinct members of $\cH$ are vertex-disjoint, and every irregular vertex lies in the core of a member. Let $G'$ be $G$ minus all cores and minus, for each $2$-strip of $\cH$, the edges between its two extremities. ``Exit clique'' below means an exit clique of a member of $\cH$; by Theorem~\ref{thm:strips}(ii) each is an articulation clique of $G$, and for a $2$-strip the two differ (H3).
+
+\begin{lemma}\label{lem:exitboth}
+Let $T'\in\cH$ be a $2$-strip. No articulation clique of $G$ that contains no core vertex of $T'$ contains vertices of both extremities of $T'$. In particular no exit clique does.
+\end{lemma}
+
+\begin{proof}
+Let $K$ be an articulation clique containing $y_1\in A^*_1(T')$ and $y_2\in A^*_2(T')$ and no core vertex of $T'$. The vertex $y_1$ lies in the articulation clique $K'_1=A^*_1(T')\cup K(A^*_1(T'))$, so it is strongly regular with crucial cliques $K'_1$ and a second clique $X$; $y_1$ has a core neighbour $d$ (Theorem~\ref{thm:strips}(ii)), $d\notin K'_1$, so $d\in X$. $K$ is crucial for $y_1$ and $d\notin K$, so $K=K'_1$. Likewise $K=K'_2$, contradicting $K'_1\ne K'_2$. For the last sentence: an exit clique $A^*\cup K(A^*)$ of a member $T$ contains no core vertex of $T$; if $T'\ne T$, a core vertex of $T'$ in it would be adjacent to the vertices of $A^*\subseteq T$, which lie outside $T'$, which is impossible.
+\end{proof}
+
+For the family that FOS build one strip at a time, the counterparts of the next lemma are stated in~\cite[Thm.~6.5]{FOS} ($G|\cH$ is quasi-line) and in the discussion before~\cite[Algorithm~3]{FOS} (exit cliques are articulation cliques of $G|\cH$ and extremity vertices are simplicial there); here the family is built in one step, and the proof does not use~\cite[Lemma~6.3(iv), (v)]{FOS}.
+
+\begin{lemma}\label{lem:gprime}
+$G'$ is quasi-line. Every vertex $v$ of an extremity $A^*$ of a member of $\cH$ is simplicial in $G'$ with $N_{G'}[v]=A^*\cup K(A^*)$, so this exit clique is an articulation clique of $G'$. Every component of $G'$ contains such a vertex.
+\end{lemma}
+
+\begin{proof}
+Let $v\in A^*$, $T\in\cH$. In $G$, $N(v)\setminus T=K(A^*)$ (H3 and Theorem~\ref{thm:strips}(ii)), and $v$ is complete to $K(A^*)$. In $G'$ the core of $T$ is deleted and so are the edges from $v$ to the other extremity of $T$; no edge from $v$ to $K(A^*)$ is deleted (it does not join the two extremities of one strip, as $K(A^*)\cap T=\emptyset$ and the members of $\cH$ are disjoint), and no vertex of $K(A^*)$ is a core vertex (a core vertex of a member $T''$ has no neighbour outside $T''$, while $v\in T$ and $K(A^*)\cap T=\emptyset$). So $N_{G'}[v]=A^*\cup K(A^*)$, which is a clique of $G'$ by Lemma~\ref{lem:exitboth}. Hence $v$ is simplicial in $G'$, in particular regular.
+
+Let $x$ be a vertex of $G'$ in no member of $\cH$. It has no core neighbour, so $N_{G'}[x]=N_G[x]$. It is regular in $G$ (irregular vertices lie in cores), so $N_G[x]=K_1\cup K_2$ for maximal cliques $K_1,K_2$ of $G$. Suppose $K_1$ contains $y_1\in A^*_1(T')$ and $y_2\in A^*_2(T')$ for a $2$-strip $T'$. Then $x\in K(A^*_1(T'))\cap K(A^*_2(T'))$, so $x$ lies in the two distinct articulation cliques $K'_1,K'_2$, is strongly regular, and $\{K_1,K_2\}=\{K'_1,K'_2\}$; so $K_1$ is an exit clique of $T'$ containing vertices of both its extremities, contradicting Lemma~\ref{lem:exitboth}. So $K_1$ and $K_2$ lose no edge, and $x$ is regular in $G'$. Every vertex of $G'$ is regular, so $G'$ is quasi-line, hence claw-free; by Lemma~\ref{lem:fos3}(c), applied in $G'$ to the simplicial vertex $v$ of the first paragraph, the exit clique $N_{G'}[v]$ is an articulation clique of $G'$.
+
+A component of $G'$ without extremity vertices would be closed under adjacency in $G$ (only extremity vertices are adjacent to cores or lost edges), hence equal to $V(G)$, which contains a core.
+\end{proof}
+
+By Lemma~\ref{lem:gprime} and Theorem~\ref{thm:ql}'s Step~3 applied to each component of $G'$ (each has an articulation clique), $G'$ is the composition of the strips $(C,\cA(C))$, $C$ the components of $G'|\cK(G')$, with respect to the partition $\cP$ whose classes are the articulation cliques of $G'$. For an extremity vertex $v$ of a member of $\cH$, $v$ is simplicial in $G'$, so $\{v\}$ is a spike of $N_{G'}[v]$ and its component is $\{v\}$~\cite[Lemmas 4.3, 4.7(ii)]{FOS}; this gives the $1$-strip $(\{v\},\{\{v\}\})$.
+
+The next proposition is the combination step of~\cite[Algorithm~3, step~3, and Thm.~6.6]{FOS}, applied to the family $\cH$ built in one step.
+
+\begin{proposition}\label{prop:compose}
+$G$ is the composition of the strips of $\cH$ and the strips $(C,\cA(C))$ of $G'|\cK(G')$ other than the $1$-strips $(\{v\},\{\{v\}\})$ of extremity vertices, with respect to the partition $\cP'$ obtained from $\cP$ by replacing, in the class of each exit clique $A^*\cup K(A^*)$, the extremities $\{v\}$, $v\in A^*$, by $A^*$.
+\end{proposition}
+
+\begin{proof}
+The vertex sets are disjoint and cover $V(G)$, and every class of $\cP'$ has the same union of extremities as in $\cP$. Two extremities of one member of $\cH$ lie in different classes, since its exit cliques differ. Edges of $G$ inside a member $T$ of $\cH$ are edges of the strip $T$ (it is induced); every other edge with an endpoint in a core is impossible (cores are anticomplete to the outside). An edge of $G$ between two non-core vertices is either an edge between the two extremities of one member of $\cH$ (an edge of that strip) or an edge of $G'$, which by~\cite[Lemma 4.7(v)]{FOS} lies in a strip of $G'|\cK(G')$ other than a singleton, or in a partition clique of $\cP$, which is a partition clique of $\cP'$. Conversely, edges of the strips are edges of $G$, and two vertices of one partition clique of $\cP'$ lie in an articulation clique of $G'$, which is a clique of $G$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By (F1), (F2) and the fact that $\alpha_w$ is a sum over components, it suffices to give, uniformly, the value on a connected claw-free $G$ (the term may use a vertex of the component as a parameter). If $G$ has no stable set of size $4$, then $\alpha_w(G)$ is the maximum of $w(I)$ over stable sets $I$ of size at most $3$: a first-order maximum over triples. If $G$ is quasi-line (definable by Lemma~\ref{lem:fos3}(a) and (F1)), use Theorem~\ref{thm:ql}. Otherwise $\alpha(G)\ge4$ and $G$ has irregular vertices. Each set $T(a,W)$, its extremities and its core are first-order definable from the parameters $(a,W)$ through the definitions of Section~\ref{sec:cons}, and by Theorem~\ref{thm:strips} the members of $\cH$ are named by the classes of the equivalence relation $\mathrm{dist}(a,b)\le2$ on irregular vertices. Then $G'$ is a first-order interpretation, Lemma~\ref{lem:gprime} and Proposition~\ref{prop:compose} give a strip decomposition of $G$ that is $\FPC$-interpretable (the strips of $G'|\cK(G')$ as in Theorem~\ref{thm:ql}, Steps~1 and~3, applied to $G'$; the exit cliques as classes), and in it every strip is either a member of $\cH$ or a quasi-line strip that is distance simplicial with respect to each of its extremities~\cite[Lemma 4.7(ii)]{FOS}. For a member of $\cH$ the five values of Lemma~\ref{lem:gadget} are maxima over stable sets of size at most $3$ ($\alpha(T)\le3$); for the other strips they are given by Step~4 of Theorem~\ref{thm:ql}. Step~5 of Theorem~\ref{thm:ql} then gives $\alpha_w(G)=\sum\delta+\nu_{w'}(R)$. With $w\equiv1$ this is (a); (b) is the weighted statement, and (c) was shown after the theorem.
+\end{proof}
+
+\appendix
+
+\section{Proof of Theorem 4.1}\label{app:iii}
+
+The notation is that of Section~\ref{sec:cons}.
+
+\subsection{Independence of the wheel, distances and bad vertices}
+
+\begin{lemma}\label{lem:W}
+The case number, $V(H(a,W))$ and the extremities do not depend on the $5$-wheel $W$ centred at $a$.
+\end{lemma}
+
+\begin{proof}
+By (C1), $S$ is the set of vertices of $L_2$ with a neighbour in $L_3$ or simplicial, which does not mention $W$, and so are $\Nt$ and $B$. For $s\in S_i$ we have $N(s)\cap B=Q_i$ by (C3), so all of $S_i$ has the same neighbourhood in $L_1$; vertices of different classes have different rim neighbours, hence different neighbourhoods in $L_1$. So the classes are the classes of ``same neighbourhood in $L_1$'' on $S$, and their number $k$ and whether $S$ is a clique do not depend on $W$. As $\alpha(G)\ge4$ excludes case 5 for every wheel: $k=1$ is case 1; $S$ a clique with $k\ge2$ is case 4; if $S$ is not a clique and $k=2$, the classes are not consecutive (by (C2) two consecutive classes form a clique), case 2; if $S$ is not a clique and $k=3$, the classes are not three consecutive ones, so they are $S_i,S_{i+1},S_{i+3}$, case 3; $k\ge4$ would contain three consecutive classes. In case 3 the class $S_{i+3}$ is the unique class $X$ for which $S\setminus X$ is a clique: $S_i\cup S_{i+1}$ is a clique by (C2), while $S_{i+1}\cup S_{i+3}$ and $S_i\cup S_{i+3}$ are not, because $\Sm\ne\emptyset$ is anticomplete to $S_i\cup S_{i+1}$. Now every set in the four definitions is an expression in $S$, its classes, $L_1$, $\Nt$ and the sets $N(X)\cap B$ for classes $X$.
+\end{proof}
+
+\begin{lemma}\label{lem:dist}
+Let $a\ne b$ be irregular. Then $\mathrm{dist}(a,b)\le2\iff b\in D(a)\iff b\in H(a)$, and the same with $a,b$ exchanged.
+\end{lemma}
+
+\begin{proof}
+If $\mathrm{dist}(a,b)\le2$ then $b\in D(a)$ by (H2). $D(a)\subseteq H(a)\subseteq N_2[a]$ by (H1).
+\end{proof}
+
+\begin{lemma}\label{lem:E1}
+In cases 1, 3, 4 there is no bad vertex. In case 2 every bad vertex $v$ lies in $\Nt$, and if $v\in A_1$ then $N(v)\subseteq K_1\cup A_2$ and $v\sim A_2$ (symmetrically for $A_2$).
+\end{lemma}
+
+\begin{proof}
+Vertices of extremities in $L_1$ are adjacent to $a\in D(a)$. Case 1: let $v\in A_1\cap\Nt$. By (C1) $v$ is not simplicial, so it has a neighbour $y$ outside the clique $K_1=Q_i\cup S_i$; $y\in L_1\cup L_2$ by (C1), $L_2=\Nt\cup S_i$, so $y\in B\setminus Q_i\subseteq D(a)$. Case 3: $u_i,u_{i+1},u_{i+2}\notin Q_{i+3}$ (vertices of $S_{i+3}$ have rim neighbours $u_{i+3},u_{i+4}$ only), so they lie in $D(a)$, and vertices of $S_i$, $S_{i+1}$ are adjacent to $u_{i+1}$. For $v\in Q_{i+3}\cap\Nt$ take a neighbour $y\notin K_2$; $y\in L_1\cup L_2$; if $y\in B\setminus Q_{i+3}$ then $y\in D(a)$; otherwise $y\in S_i\cup S_{i+1}$, so $v\in Q_i\cup Q_{i+1}$ and by (C3) $v$ is adjacent to $u_{i+1}\in D(a)$. Case 4: a vertex of $S_j$ is adjacent to $u_j\in L_1\subseteq D(a)$. Case 2: let $v\in A_1$ be bad; then $v\in\Nt$, $v$ is not simplicial, so it has a neighbour $y\notin K_1=A_1\cup S_i\cup Q$; $y\in L_1\cup L_2$; $y\notin S_{i+2}$ (else $v\in Q$); so $y\in B\setminus(A_1\cup Q)=(D(a)\setminus\{a\})\cup A_2$, and $y\notin D(a)$ as $v$ is bad.
+\end{proof}
+
+\begin{lemma}\label{lem:T}
+$(T(a),\{A_j^*\})$ is a hyper-line strip of $G$ with core $D(a)$, $A_j^*\cup K(A_j^*)=K_j$ for each $j$, $\alpha(T(a))\le3$, no simplicial vertex of $G$, $N[a]\subseteq T(a)$, and every vertex of every $A_j^*$ has a neighbour in $D(a)$. It does not depend on $W$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:E1} only case 2 needs an argument. $A_j^*\supseteq A_j\cap L_1\supseteq\{u_i,u_{i+1}\}$ (respectively $\{u_{i+2},u_{i+3}\}$) by (C3), so the extremities are non-empty; bad vertices lie in $\Nt$, so $N[a]\subseteq T(a)$. The core is still $D(a)$, anticomplete to $V\setminus H(a)$ and, by definition, to $\Bad(a)$. Every vertex of $K_1\setminus A_1^*=K(A_1)\cup(\Bad(a)\cap A_1)$ lies outside $T(a)$ and is adjacent to $A_1^*$, so $K_1\subseteq A_1^*\cup K(A_1^*)$. Conversely let $y\in N(A_1^*)\setminus T(a)$. If $y\notin H(a)$ then $y\in K(A_1)$; if $y\in\Bad(a)\cap A_1$ then $y\in K_1$; it remains to exclude a bad $y\in A_2$ adjacent to some $g\in A_1^*$. Such a $y$ lies in $\Nt\cap(Q_{i+2}\setminus Q)$, so it has no neighbour in $S_i$ (else $y\in Q$) and none in $D(a)$. Let $s\in S_i$; $g\in Q_i$ is adjacent to $s$ by (C3). If $g\in L_1$, then $(g;a,y,s)$ is a claw. If $g\in\Nt$, let $d\in N(g)\cap D(a)$ ($g$ is not bad); $d\not\sim s$ since $s\notin H(a)$, and $(g;y,d,s)$ is a claw. So $A_1^*\cup K(A_1^*)=K_1$, an articulation clique; likewise for $A_2^*$. Every vertex of $A_j^*$ has a neighbour in $D(a)$ by the definition of bad vertices. The remaining properties are inherited from $H(a)$, and $T(a)$ is a function of $H(a)$ and $D(a)$.
+\end{proof}
+
+
+\subsection{Irregular vertices at distance at least 3}
+
+Let $a,b$ be irregular with $\mathrm{dist}(a,b)\ge3$; write $M_j=N_j(b)$, and $\cA'=\{A'_k\}$, $D(b)$ for the strip at $b$.
+
+\begin{lemma}\label{lem:far}
+\begin{enumerate}[(a)]
+\item $N[b]\cap H(a)=\emptyset$ and $\mathrm{dist}(b,D(a))\ge3$.
+\item If $x\in H(a)\cap H(b)$, then $x\in A_j\cap A'_k$ for some $j,k$, $x\in L_2\cap M_2$, and $N(a)\cap N(x)\subseteq K(A'_k)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) $b\notin H(a)$ by Lemma~\ref{lem:dist}. A neighbour $y$ of $b$ in $D(a)$ would put $b$ in $H(a)$; one in $A_j$ would put $b$ in $K(A_j)\subseteq K_j$, an articulation clique, which is impossible for an irregular vertex. A path $b\,y\,d$ with $d\in D(a)$ has $y\in N(d)\subseteq H(a)$. (b) If $x\in D(a)$, (a) gives $\mathrm{dist}(b,x)\ge3$, but $H(b)\subseteq N_2[b]$. So $x$ lies in an extremity of $H(a)$, and symmetrically of $H(b)$. If $x\in L_1$, then $a\in N(x)\setminus H(b)$ (by (a) for $a$), so $a\in K(A'_k)$, impossible; so $x\in L_2$, and symmetrically $x\in M_2$. A vertex $y\in N(a)\cap N(x)$ is not in $H(b)$ by (a) for $a$, so $y\in N(A'_k)\setminus H(b)=K(A'_k)$.
+\end{proof}
+
+\begin{lemma}\label{lem:cmp}
+If every vertex of an extremity of $H(a)$ that lies in $M_2$ has a neighbour in $D(a)$, then $H(a)\cap H(b)=\emptyset$.
+\end{lemma}
+
+\begin{proof}
+Suppose $x\in H(a)\cap H(b)$. By Lemma~\ref{lem:far}(b), $x\in A_j\cap A'_k$ for some $j,k$, and $x\in L_2\cap M_2$. By hypothesis $x$ has a neighbour $d\in D(a)$; by Lemma~\ref{lem:far}(a), $\mathrm{dist}(b,d)\ge3$, so $d\in M_3$ and $x\in S(b)$ by (C1) at $b$. In cases 1 and 2 at $b$ no vertex of $S(b)$ lies in $H(b)$, so $b$ is in case 3 or 4, and $S(b)\cap H(b)$ is the extremity $A'_1=S'_p\cup S'_{p+1}$ (case 3) or $A'_1=S(b)$ (case 4); so $k=1$. In both cases $A'_1$ contains a vertex $y$ of a class other than that of $x$, adjacent to $x$ ((C2) in case 3; $S(b)$ is a clique in case 4). The rim pairs of $x$ and $y$ on $W'\subseteq N[b]$ differ, and $y$ has exactly two rim neighbours (C1 at $b$), so $x$ has a rim neighbour $r\in W'$ not adjacent to $y$.
+
+By Lemma~\ref{lem:far}(a), $r\in N(b)$ is not in $H(a)$, and $y\in M_2$ is not in $D(a)$. So $r\in N(x)\setminus H(a)=K(A_j)$ (H3). If $y$ is not in an extremity of $H(a)$ other than $A_j$, then $y\in A_j\cup K(A_j)$ (if $y\notin H(a)$, then $y\in N(x)\setminus H(a)=K(A_j)$; if $y\in H(a)$, it lies in an extremity, which is $A_j$), so $r$ and $y$ lie in the clique $K_j$, contradicting $r\not\sim y$.
+
+Otherwise $H(a)$ is a $2$-strip (case 2 or 3) and $y$ lies in its extremity other than $A_j$; then $y\in H(a)\cap H(b)$, and Lemma~\ref{lem:far}(b), applied to $x$ and to $y$ (both in $A'_1$), gives $y\in L_2$ and puts $N(a)\cap N(x)$ and $N(a)\cap N(y)$ in the clique $K(A'_1)$. So the rim neighbours of $x$ and of $y$ on $W$ together form a clique of the $5$-cycle, hence at most two vertices. But in case 2 the vertices of $A_1\cap L_2$ are adjacent to $u_i,u_{i+1}$ and those of $A_2\cap L_2$ to $u_{i+2},u_{i+3}$ (C3), while in case 3 those of $A_1$ have rim pair $\{u_i,u_{i+1}\}$ or $\{u_{i+1},u_{i+2}\}$ and those of $A_2\cap L_2$ are adjacent to $u_{i+3},u_{i+4}$; so $x$ and $y$, which lie in $L_2$ and in different extremities, have at least three rim neighbours together. Contradiction.
+\end{proof}
+
+\begin{proposition}\label{prop:far}
+If $\mathrm{dist}(a,b)\ge3$, then $H(a)\cap H(b)\subseteq\Bad(a)\cap\Bad(b)$, and $T(a)\cap T(b)=\emptyset$. If $H(a)\cap H(b)\ne\emptyset$, both strips are in case 2.
+\end{proposition}
+
+\begin{proof}
+If $H(a)$ has no bad vertex, Lemma~\ref{lem:cmp} applies; so by Lemma~\ref{lem:E1} an overlap forces case 2 at $a$, and symmetrically at $b$. Let $x\in H(a)\cap H(b)$. By Lemma~\ref{lem:far}(b), $x$ is in an extremity of $H(b)$ and in $M_2$; in case 2 these vertices lie in $\Nt(b)$, so $x$ has no neighbour in $M_3$ (C1). A neighbour of $x$ in $D(a)$ would be at distance at least $3$ from $b$ (Lemma~\ref{lem:far}(a)), hence in $M_3$. So $x\in\Bad(a)$, and symmetrically $x\in\Bad(b)$.
+\end{proof}
+
+\subsection{Irregular vertices at distance at most 2}
+
+Now let $a\ne b$ be irregular with $\mathrm{dist}(a,b)\le2$, so $b\in D(a)$ and $a\in D(b)$ (Lemma~\ref{lem:dist}). Notation at $b$: $M_j=N_j(b)$, wheel $W'$, classes $S'_p$ (by rim pair on $W'$), $S(b)$, $\Nt(b)$; $K(\cA(a))=\bigcup_jK(A_j)$.
+
+\begin{lemma}\label{lem:near}
+\begin{enumerate}[(a)]
+\item $N[b]\subseteq H(a)$ and $N_2[b]\subseteq H(a)\cup K(\cA(a))$; a vertex of $M_2\setminus H(a)$ lies in $K(A_j)$ for some $j$ with $b\sim A_j$, and then $K_j\subseteq N_2[b]$ and $K(A_j)\subseteq M_2$. Vertices outside $H(a)\cup K(\cA(a))$ are at distance at least $3$ from $b$.
+\item (Partner lemma.) If $v\in S'_r$ and $z\in S'_p$ are adjacent, $r\ne p$, then $N(v)\cap M_3=N(z)\cap M_3\ne\emptyset$.
+\item (Exclusion.) If no class $S'_r$, $r\ne p$, is complete to $S'_p$, then $S'_p\cap H(b)=\emptyset$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) $N(b)\subseteq H(a)$ as $b$ is in the core. If $z\in M_2\setminus H(a)$ is adjacent to $y\in N(b)$, then $y\notin D(a)$, so $y\in A_j$ and $z\in K(A_j)$; the clique $K_j$ contains the neighbour $y$ of $b$, so $K_j\subseteq N_2[b]$, and $K(A_j)\cap N[b]=\emptyset$. (b) A rim vertex of $W'$ adjacent to $z$ but not to $v$ shows that $z$ is not simplicial, so $z$ has a neighbour in $M_3$; likewise $v$; then (C4) at $b$. (c) In cases 1 and 2 no vertex of $S(b)$ is in $H(b)$; in case 3 the classes in $H(b)$ are two consecutive ones, complete to each other by (C2); in case 4 $S(b)$ is a clique.
+\end{proof}
+
+\begin{lemma}\label{lem:noR}
+If $a$ is in case 3, no irregular $b\in D(a)$ has neighbours in both extremities $A_1=S_i\cup S_{i+1}$ and $A_2=Q_{i+3}$ of $H(a)$.
+\end{lemma}
+
+\begin{proof}
+Take $i=1$ (classes $S_1,S_2,S_4$). Suppose $b$ has a neighbour $y\in Q_4$ and one in $S_1\cup S_2$; then $b\ne a$, and $b\in B\setminus Q_4$ has no neighbour in $S_4$. Fix $\bar s\in\Sm$: it is adjacent to $y$ (C3), not to $u_1,u_2,u_3$, and not to $S_1\cup S_2$. (1) $y$ has no neighbour in $S_1\cup S_2$: if $y\sim s\in S_1\cup S_2$ and $y\in L_1$, then $(y;a,s,\bar s)$ is a claw; if $y\in\Nt$, then $y\in Q_1\cup Q_2$, so $y\sim u_2$ (C3); every $s'\in S_1\cup S_2$ is adjacent to $y$ (else $(u_2;a,y,s')$ is a claw), so $y\in Q_1\cap Q_2$ is adjacent to $u_1$ and $u_3$, and $(y;u_1,u_3,\bar s)$ is a claw. (2) $b\in Q_1\cap Q_2$: say $b\sim s_1\in S_1$ (the case $b\sim S_2$ is symmetric under $u_1\leftrightarrow u_3$, $u_4\leftrightarrow u_5$). As $b$ is irregular, $N(b)$ contains an induced $5$-cycle $C'$ (Lemma~\ref{lem:fos3}(b)). $N(b)\setminus N[s_1]$ is a clique (no claw at $b$), so at most two vertices of $C'$ lie outside $N[s_1]$, and $C'$ has two non-adjacent vertices in $N(s_1)$. Now $N(s_1)\cap H(a)\subseteq Q_1\cup S_1\cup S_2$ and $N(b)\subseteq H(a)$; as $Q_1\cup S_1$ and $S_1\cup S_2$ are cliques, one of the two lies in $S_2$. So $b\in Q_1\cap Q_2$, and by (C3) $b$ is adjacent to $u_1$, $u_3$ and to all of $S_1\cup S_2$. (3) $N(b)\setminus N[s_1]$ is a clique containing $y$ (by (1)) and $u_3$, and $y\ne u_3$ ($u_3\notin Q_4$), so $y\sim u_3$; likewise with $s_2\in S_2$, $y\sim u_1$. Then $(y;u_1,u_3,\bar s)$ is a claw.
+\end{proof}
+
+\begin{proposition}\label{prop:near}
+If $\mathrm{dist}(a,b)\le2$, then $V(H(b))\subseteq V(H(a))$.
+\end{proposition}
+
+\begin{proof}
+Let $z\in H(b)\setminus H(a)$. By Lemma~\ref{lem:near}(a), $z\in M_2\cap K(A_j)$ for an extremity $A_j$ with $b\sim A_j$. We show $z\notin H(b)$, a contradiction, by finding the class of $S(b)$ containing $z$ and applying Lemma~\ref{lem:near}(c), except in one subcase of case~2 at $a$, where $z\in\Nt(b)$ and we show $z\in Q(b)$ directly. We use repeatedly that a vertex of $M_2$ with a neighbour outside $H(a)\cup K(\cA(a))$ has a neighbour in $M_3$, and that a vertex of $M_2$ whose rim neighbours on $W'\subseteq N(b)$ lie in a clique $X\subseteq H(a)$ to which it is complete has rim pair $W'\cap X$.
+
+\emph{Case 1 at $a$} ($A_1=Q_i$, $K(A_1)=S_i$). Every $s\in S_i$ has a neighbour in $L_3$ or is simplicial; $L_3$ is outside $H(a)\cup K(\cA(a))$, and $S_i\subseteq M_2$; so $S_i\subseteq S(b)$ by (C1). The rim neighbours of $s$ lie in $N(s)\cap H(a)=Q_i$, to which $s$ is complete, so $S_i$ lies in one class $S'_p$. Let $v\in S'_r$, $r\ne p$, be adjacent to $s\in S_i$. By Lemma~\ref{lem:near}(b), $v$ is adjacent to some $x\in N(s)\cap M_3$; as $N(s)\subseteq Q_i\cup S_i\cup L_3$ and $Q_i\cup S_i=K_1\subseteq N_2[b]$, $x\in L_3$. Now $v\in M_2\subseteq H(a)\cup S_i$ and $H(a)$ is anticomplete to $L_3$, so $v\in S_i\subseteq S'_p$, a contradiction. So no class is complete to $S'_p\ni z$.
+
+\emph{Case 4 at $a$} ($A_1=S(a)$, $K(A_1)=L_3$). A vertex $t\in L_3$ is simplicial or has a neighbour outside $K_1=S(a)\cup L_3$, which lies in $L_4$, outside $H(a)\cup K(\cA(a))$; so $L_3\subseteq S(b)$, and the rim neighbours of $t$ lie in $N(t)\cap H(a)=S(a)$, to which $t$ is complete: $L_3\subseteq S'_p$. If a class $S'_r$, $r\ne p$, were complete to $S'_p$, a vertex $v$ of it would be adjacent to some $x\in N(t)\cap M_3\subseteq L_4$ (Lemma~\ref{lem:near}(b)), so $v\in M_2\cap N(L_4)\subseteq L_3\subseteq S'_p$, a contradiction. So no class is complete to $S'_p\ni z$.
+
+\emph{Case 2 at $a$} (classes $S_i,S_{i+2}$). For $s\in S_i$, $N(s)\cap H(a)=A_1$; for $s\in S_{i+2}$ it is $A_2$; for $q\in Q$ it is $A_1\cup A_2$. As in case 1: if $b\sim A_1$, then $S_i\subseteq S'_{p_1}$ with rim pair $W'\cap A_1$, and if $b\sim A_2$, then $S_{i+2}\subseteq S'_{p_3}$ with rim pair $W'\cap A_2$; $p_1\ne p_3$. Claim: \emph{if $b\sim A_1$, every vertex $v$ of a class $r\ne p_1$ adjacent to some $s\in S_i$ lies in $S_{i+2}$.} By Lemma~\ref{lem:near}(b), $v\sim x\in N(s)\cap M_3\subseteq S_{i+2}\cup L_3$. If $x\in L_3$: $v\in M_2\subseteq H(a)\cup S_i\cup S_{i+2}\cup Q$, and only $S_i\cup S_{i+2}$ meets $N(L_3)$; $v\notin S_i$, so $v\in S_{i+2}$. If $x\in S_{i+2}\cap M_3$: then $b\not\sim A_2$ (else $S_{i+2}\subseteq M_2$), so $S_{i+2}\cap M_2=\emptyset$; $v\in Q$ is impossible (its rim neighbours lie in $N(v)\cap H(a)\cap N(b)\subseteq A_1$ as $b\not\sim A_2$, and $Q$ is complete to $A_1$, so $v$ would be in class $p_1$); $v\in H(a)$ would lie in $N(s)\cap N(x)\cap H(a)\subseteq A_1\cap A_2=\emptyset$; and $v\notin S_i$, as $v$ is in a class $r\ne p_1$. So $v$ lies in none of $H(a)$, $S_i$, $S_{i+2}$, $Q$, which cover $M_2$, and this branch does not occur. This proves the claim.
+If $z\in S_i$ (the case $z\in S_{i+2}$ is symmetric), then $b\sim A_1$ and $z\in S'_{p_1}$. A class complete to $S'_{p_1}$ would by the claim be $S'_{p_3}\supseteq S_{i+2}$, making $S_i$ complete to $S_{i+2}$ and $S(a)=S_i\cup S_{i+2}$ a clique, contrary to case 2.
+If $z\in Q$ and $b$ is adjacent to $A_1$ only: every vertex of $S_{i+2}$ is at distance at least $3$ from $b$, and $z$ is adjacent to them (C3), so $z\in S(b)$; its rim neighbours lie in $A_1$, to which it is complete, so $z\in S'_{p_1}$; a class complete to $S'_{p_1}$ would by the claim contain a vertex of $S_{i+2}\cap M_2=\emptyset$. (Adjacent to $A_2$ only: symmetric.) If $b\sim A_1$ and $b\sim A_2$: then $S_i\cup S_{i+2}\cup Q\subseteq M_2$ and $N[z]=A_1\cup A_2\cup S_i\cup S_{i+2}\cup Q\subseteq N_2[b]$; $z$ is complete to the non-clique $S_i\cup S_{i+2}$, so it is not simplicial, and $z\in\Nt(b)$. The classes $p_1,p_3$ are not consecutive (else (C2) makes $S_i\cup S_{i+2}$ a clique). A third class would be consecutive to $p_1$ or $p_3$, hence complete to it (C2), hence by the claim (or its symmetric form) equal to $p_3$ or $p_1$. So $b$ is in case 2 with classes $S'_{p_1},S'_{p_3}$, and $z\in N(S'_{p_1})\cap N(S'_{p_3})\cap\Nt(b)=Q(b)$, so $z\notin H(b)$.
+
+\emph{Case 3 at $a$} (classes $S_1,S_2,S_4$). Every vertex of $T_0$ has $L_3$-neighbourhood $Q_3$ (C4). For $z\in Q_3$, $N(z)\cap H(a)=A_1$; for $z\in\Sp$ it is $A_1\cup A_2$; for $z\in\Sm$ it is $A_2$. By Lemma~\ref{lem:noR}, $b$ has neighbours in exactly one extremity.
+If $b\sim A_1$ only: $Q_3\cup\Sp\subseteq M_2$, and $\Sm$ is at distance at least $3$ from $b$. Each vertex of $\Sp$ has a neighbour in $\Sm$ ($S_4$ is a clique by (C2)), and each $q\in Q_3$ is simplicial or has a neighbour in $L_4\cup(L_3\setminus Q_3)\cup\Sm$, at distance at least $3$; so $Q_3\cup\Sp\subseteq S(b)$, and their rim neighbours lie in $A_1$, to which they are complete: one class $S'_p\ni z$. A vertex $v$ of a class complete to $S'_p$ is adjacent to some $q\in Q_3$, so $v\in N(q)\cap M_2\subseteq K_1=T_0\cup Q_3$; $v\notin\Sp\cup Q_3$, so $v\in A_1$. Now $W'\cap A_1$ is the rim pair of $S'_p$, so it has two vertices; $v$ is complete to them ($A_1$ is a clique and $v\notin W'$) and, being in $S(b)$, has exactly two rim neighbours (C1 at $b$), so $v\in S'_p$, a contradiction.
+If $b\sim A_2$ only: $S_4\subseteq M_2$, and $Q_3$ is at distance at least $3$ from $b$. Vertices of $\Sp$ have neighbours in $Q_3$, and vertices of $\Sm$ are simplicial or have neighbours in $L_3$, all at distance at least $3$; so $S_4\subseteq S(b)$, in one class $S'_p\ni z$ with rim pair $W'\cap Q_4$. A vertex $v$ of a class complete to $S'_p$ is adjacent to some $\bar s\in\Sm$, so $v\in N(\bar s)\cap M_2\subseteq K_2=S_4\cup Q_4$ and $v\in Q_4$. As before, $W'\cap Q_4$ is the rim pair of $S'_p$, $v$ is complete to its two vertices and has exactly two rim neighbours, so $v\in S'_p$, a contradiction.
+\end{proof}
+
+\begin{lemma}\label{lem:ext}
+If $V(H(a))=V(H(b))=:H$, the two strips have the same extremities.
+\end{lemma}
+
+\begin{proof}
+By (H3), each extremity vertex $v\in A$ satisfies $N(v)\setminus H=K(A)\ne\emptyset$, while core vertices have no neighbour outside $H$. So the set $U$ of extremity vertices is $\{v\in H:N(v)\not\subseteq H\}$ for both strips, and the extremities of each strip are the level sets on $U$ of $v\mapsto N(v)\setminus H$, which takes one value on a $1$-strip and two different values on a $2$-strip (H3). These level sets do not depend on the strip.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:strips}]
+Part (i) is Lemma~\ref{lem:W}, part (ii) is Lemma~\ref{lem:T} together with $a\in D(a)$ from the list of properties in Section~\ref{sec:cons}, and part (iv) is Lemma~\ref{lem:E1} with Example~\ref{ex:14}. Part (iii): if $\mathrm{dist}(a,b)\le2$, Proposition~\ref{prop:near} in both directions and Lemma~\ref{lem:ext} give $H(a)=H(b)$ with the same extremities; then the cores, the bad vertices and the trimmed strips coincide. If $\mathrm{dist}(a,b)\ge3$, use Proposition~\ref{prop:far}.
+\end{proof}
+
+\section*{AI use statement}
+
+AI systems are not authors. The author directed the project and is responsible for this note. The results, proofs and text were produced by Anthropic's Claude models through Claude Code. Claude Opus 5.5 instances found and proved Theorems~\ref{thm:main}, \ref{thm:ql} and~\ref{thm:strips}, found the graph of Example~\ref{ex:14}, and drafted the text. Separate Claude Opus 5.5 instances re-derived the proofs, tested the statements by program, and found Remark~\ref{rem:63}. Two further instances read this note and an earlier version as blind referees; their repairs are built in. An OpenAI model, run through the Codex command-line tool, read a pre-publication draft; every item it raised was checked, and every error it found was repaired. These agent checks are not peer review.
+
+\begin{thebibliography}{99}
+\bibitem{AD} M.~Anderson and A.~Dawar, \emph{On symmetric circuits and fixed-point logics}, Proc.\ STACS 2014; Theory Comput.\ Syst.\ 60 (2017); arXiv:1401.1125.
+\bibitem{ADH} M.~Anderson, A.~Dawar and B.~Holm, \emph{Solving linear programs without breaking abstractions}, J.~ACM 62(6) (2015); cited from the accepted manuscript.
+\bibitem{FOS} Y.~Faenza, G.~Oriolo and G.~Stauffer, \emph{Solving the weighted stable set problem in claw-free graphs via decomposition}, J.~ACM 61(4) (2014). Lemma, claim and section numbers in this note refer to the submitted manuscript distributed by the authors' institution.
+\bibitem{Fou} J.-L.~Fouquet, \emph{A strengthening of Ben Rebea's lemma}, J.\ Combin.\ Theory Ser.~B 59 (1993), 35--40.
+\bibitem{Gro} M.~Grohe, \emph{Fixed-point definability and polynomial time on chordal graphs and line graphs}, in: Fields of Logic and Computation, Lecture Notes in Comput.\ Sci.\ 6300 (2010); arXiv:1001.2572v2.
+\bibitem{Gru} B.~Gru\ss ien, \emph{Capturing logarithmic space and polynomial time on chordal claw-free graphs}, Log.\ Methods Comput.\ Sci.\ 15(3) (2019), paper 2; arXiv:1802.10331.
+\bibitem{NS} P.~Nobili and A.~Sassano, \emph{An $O(n^2\log n)$ algorithm for the weighted stable set problem in claw-free graphs}, arXiv:1501.05775v7 (2019).
+\end{thebibliography}
+
+\end{document}
