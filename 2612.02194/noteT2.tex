@@ -45,9 +45,9 @@ For odd $m$ let $\MAJ_m\colon\{0,1\}^m\to\{0,1\}$, $\MAJ_m(y)=1$ if and only if 
 \begin{theorem}\label{thm:main}
 For every $\delta>0$, every $r\ge3$ and every odd $m\ge r^{2+\delta}$,
 \[
-\degthr(\AND_r\circ\MAJ_m)\ \ge\ \frac{\delta}{283(2+\delta)}\,r\log_2 m ;
+\degthr(\AND_r\circ\MAJ_m)\ \ge\ \frac{\delta}{151(2+\delta)}\,r\log_2 m ;
 \]
-for example $\degthr(\AND_r\circ\MAJ_m)\ge r\log_2m/849$ for every $r\ge3$ and every odd $m\ge r^3$.
+for example $\degthr(\AND_r\circ\MAJ_m)\ge r\log_2m/453$ for every $r\ge3$ and every odd $m\ge r^3$.
 \end{theorem}
 
 Earlier results combine to the lower bound
@@ -61,7 +61,7 @@ for every $r\ge2$ and odd $m$ (from Sherstov's bound for two majorities and Mins
 \begin{theorem}\label{thm:order}
 For every $r\ge8$ and every odd $m\ge2r^2-1$, with $Y:=\log_2\bigl((m+1)/(2r^2)\bigr)\ge0$ (so $1+Y=\log_2((m+1)/r^2)$),
 \[
-\frac{r\,(1+Y)}{283}\ \le\ \degthr(\AND_r\circ\MAJ_m)\ \le\ 8\,r\log_2(4r)\,(1+Y).
+\frac{r\,(1+Y)}{114}\ \le\ \degthr(\AND_r\circ\MAJ_m)\ \le\ 8\,r\log_2(4r)\,(1+Y).
 \]
 For every $r\ge2$ and every odd $m\ge9$, $\degthr(\AND_r\circ\MAJ_m)\le 2\lceil\log_22r\rceil\,(1+0.5703\sqrt m)$.
 \end{theorem}
@@ -173,7 +173,7 @@ Suppose $(p_0,p_1)$ is such a pair; by Lemma~\ref{lem:reflect} we may assume all
 \begin{equation}\label{eq:perpoint}
 L_0\le\sum_{i=1}^{d'}\min\{g_E(-u_j,z_i),L_0\}+n\theta_j
 \end{equation}
-(if some $g_E(-u_j,z_i)\ge L_0$, then~\eqref{eq:perpoint} holds trivially). Since $x_{j+1}\ge\gamma x_j$ (because $u_{j+1}+a\ge\gamma(u_j+a)$ by the choice of $u_{j+1}$) and $x_{j+1}\le\frac12$, Lemma~\ref{lem:elem}(i) gives $\theta_{j+1}\ge\sqrt{2x_{j+1}/(1+x_{j+1})}\ge\sqrt{4x_{j+1}/3}\ge\sqrt{4\gamma x_j/3}=\lambda\sqrt{2x_j}\ge\lambda\theta_j$, and $\theta_J\le\sqrt{2x_J}=\eta\le1$; hence $\sum_j\theta_j\le\eta\lambda/(\lambda-1)$. For each $i$, $\sigma:=g_E(z_i,\infty)>0$ because $z_i\notin E$, and $\theta_1,\dots,\theta_J$ satisfy the hypotheses of Lemma~\ref{lem:cap} by the previous sentence; so Lemmas~\ref{lem:H} and~\ref{lem:cap} (with $L=L_0$) give $\sum_j\min\{g_E(-u_j,z_i),L_0\}\le2L_0+S(\lambda)$. Summing~\eqref{eq:perpoint} over $j=1,\dots,J$:
+(if some $g_E(-u_j,z_i)\ge L_0$, then~\eqref{eq:perpoint} holds trivially). Since $x_{j+1}\ge\gamma x_j$ (because $u_{j+1}+a\ge\gamma(u_j+a)$ by the choice of $u_{j+1}$) and $x_{j+1}\le\frac12$, Lemma~\ref{lem:elem}(i) gives $\theta_{j+1}\ge\sqrt{2x_{j+1}/(1+x_{j+1})}\ge\sqrt{4x_{j+1}/3}\ge\sqrt{4\gamma x_j/3}=\lambda\sqrt{2x_j}\ge\lambda\theta_j$, and $\theta_J\le\sqrt{2x_J}=\eta\le1$; hence $\sum_j\theta_j\le\eta\lambda/(\lambda-1)$. For each $i$, $\sigma:=g_E(z_i,\infty)>0$ because $z_i\notin E$, and $\theta_1,\dots,\theta_J$ satisfy the hypotheses of Lemma~\ref{lem:cap} by the previous sentence; so Lemmas~\ref{lem:H} (which covers $\theta_j=\sigma$ through $H(\theta_j,\sigma)=+\infty$; that term is then capped at $L_0$) and~\ref{lem:cap} (with $L=L_0$) give $\sum_j\min\{g_E(-u_j,z_i),L_0\}\le2L_0+S(\lambda)$. Summing~\eqref{eq:perpoint} over $j=1,\dots,J$:
 \[
 \kappa dL_0\le d\,(2L_0+S(\lambda))+n\eta\lambda/(\lambda-1),\quad\text{i.e.}\quad n\eta\ge\beta d,
 \]
@@ -209,16 +209,16 @@ Here $2\log_2\lfloor2r/5\rfloor\le2\log_2r+2\log_2(2/5)\le2\log_2r-2.6438$; $2\l
 \[
 \degthr(\AND_r\circ\MAJ_m)\ \ge\ \max\Bigl\{\lfloor r/2\rfloor,\ \lfloor 2r/5\rfloor\,\frac{\log_2m-2\log_2r-17.6}{18.84}\Bigr\}.
 \]
-(b) For every $\delta>0$, every $r\ge3$ and every $k\ge r^{2+\delta}$, $D_r(k)\ge\delta\,r\log_2(2k-1)/(283(2+\delta))$.
+(b) For every $\delta>0$, every $r\ge3$ and every $k\ge r^{2+\delta}$, $D_r(k)\ge\delta\,r\log_2(2k-1)/(151(2+\delta))$.
 \end{corollary}
 
 \begin{proof}
 (a) Lemma~\ref{lem:mp} with $\sqrt k\ge r$ gives $\lfloor r/2\rfloor$. For $r=2$ the second term is $0$, since $\lfloor2r/5\rfloor=0$, so there is nothing more to prove; let $r\ge3$. If $Z>1$, then $d:=\lceil Z\rceil-1\ge1$ satisfies $18.84\,d<18.84Z$, so Theorem~\ref{thm:c2} gives $D_r(k)\ge\lfloor2r/5\rfloor(d+1)\ge\lfloor2r/5\rfloor Z$. If $Z\le1$, then $\lfloor2r/5\rfloor Z\le\lfloor2r/5\rfloor\le\lfloor r/2\rfloor$. For odd $m$ and $k=(m+1)/2$ we have $k\ge r^2$ if and only if $m\ge2r^2-1$, and $\log_2(2k-1)=\log_2m$; so the form in $m$ follows from Proposition~\ref{prop:maj}.
-(b) Let $L=\log_2(2k-1)\ge\log_2k\ge(2+\delta)\log_2r$, so $L-2\log_2r\ge\delta L/(2+\delta)$. If $L-2\log_2r\ge36.44$, then $L-2\log_2r-17.6\ge(L-2\log_2r)/2\ge\delta L/(2(2+\delta))$, and $\lfloor2r/5\rfloor\ge r/7.5$ for $r\ge3$, so (a) gives $D_r(k)\ge r\delta L/(282.6\,(2+\delta))$. Otherwise $\delta L/(2+\delta)<36.44$, so the claimed bound is below $36.44\,r/283<r/3\le\lfloor r/2\rfloor\le D_r(k)$.
+(b) Let $L=\log_2(2k-1)\ge\log_2k\ge(2+\delta)\log_2r$, so $L-2\log_2r\ge\delta L/(2+\delta)$. If $L-2\log_2r\ge36.44$, then $L-2\log_2r-17.6\ge(L-2\log_2r)/2\ge\delta L/(2(2+\delta))$, and $\lfloor2r/5\rfloor\ge r/4$ for every $r\ge3$ (as $\lfloor2r/5\rfloor\ge(2r-4)/5\ge r/4$ for $r\ge6$, and $\lfloor2r/5\rfloor=1,1,2$ for $r=3,4,5$), so (a) gives $D_r(k)\ge r\delta L/(150.72\,(2+\delta))$. Otherwise $\delta L/(2+\delta)<36.44$, so the claimed bound is below $36.44\,r/151<r/3\le\lfloor r/2\rfloor\le D_r(k)$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
-Theorem~\ref{thm:main} is not a special case of Corollary~\ref{cor:clean}(b), because $k=(m+1)/2$ may be smaller than $r^{2+\delta}$ (and than $r^2$). By Proposition~\ref{prop:maj}, $\degthr(\AND_r\circ\MAJ_m)=D_r(k)$ with $k=(m+1)/2$, and $\log_2(2k-1)=\log_2m$. Let $\delta>0$, $r\ge3$ and $m\ge r^{2+\delta}$ be odd, and $L=\log_2 m$, so $L-2\log_2r\ge\delta L/(2+\delta)$. If $L-2\log_2r\ge36.44$, then $k>m/2\ge r^2$ and the first case in the proof of Corollary~\ref{cor:clean}(b) applies verbatim: it uses only $k\ge r^2$ (for Corollary~\ref{cor:clean}(a)), $L-2\log_2r\ge36.44$ and $L-2\log_2r\ge\delta L/(2+\delta)$, and the last inequality now follows from $m\ge r^{2+\delta}$. Otherwise the target $\delta rL/(283(2+\delta))$ is less than $0.12877\,r$, while $k\ge(r^2+1)/2$ and Lemma~\ref{lem:mp} give $D_r(k)\ge\min\{r,\lfloor\sqrt k/2\rfloor\}\ge\lfloor r/(2\sqrt2)\rfloor$, which is at least $0.12877\,r$ for $r\ge5$; for $r=3,4$ we have $k\ge5$, respectively $k\ge9$, so $D_r(k)\ge1>0.12877\,r$. The case $m\ge r^3$ is $\delta=1$, as $283\cdot3=849$.
+Theorem~\ref{thm:main} is not a special case of Corollary~\ref{cor:clean}(b), because $k=(m+1)/2$ may be smaller than $r^{2+\delta}$ (and than $r^2$). By Proposition~\ref{prop:maj}, $\degthr(\AND_r\circ\MAJ_m)=D_r(k)$ with $k=(m+1)/2$, and $\log_2(2k-1)=\log_2m$. Let $\delta>0$, $r\ge3$ and $m\ge r^{2+\delta}$ be odd, and $L=\log_2 m$, so $L-2\log_2r\ge\delta L/(2+\delta)$. If $L-2\log_2r\ge36.44$, then $k>m/2\ge r^2$ and the first case in the proof of Corollary~\ref{cor:clean}(b) applies verbatim: it uses only $k\ge r^2$ (for Corollary~\ref{cor:clean}(a)), $L-2\log_2r\ge36.44$ and $L-2\log_2r\ge\delta L/(2+\delta)$, and the last inequality now follows from $m\ge r^{2+\delta}$. Otherwise $A:=L-2\log_2r<36.44$, and the target $\delta rL/(151(2+\delta))$ is at most $rA/151$. Since $k>m/2=r^2\,2^{A-1}$, we have $\sqrt k/2>r\,2^{(A-3)/2}$. If $A\ge3$, then $\sqrt k/2>r$, so Lemma~\ref{lem:mp} gives $D_r(k)\ge r>36.44\,r/151$. If $A<3$, the target is below $3r/151<r/50$, while $k\ge(r^2+1)/2$ and Lemma~\ref{lem:mp} give $D_r(k)\ge\min\{r,\lfloor\sqrt k/2\rfloor\}\ge\lfloor r/(2\sqrt2)\rfloor\ge\max\{1,\,r/(2\sqrt2)-1\}\ge r/50$ for every $r\ge3$ (the term $1$ covers $r\le50$; that $D_r(k)\ge1$ also follows from the fact that $\AND_r$ is not constant on $O_k^r$, so no constant sign-represents it). The case $m\ge r^3$ is $\delta=1$, as $151\cdot3=453$.
 \end{proof}
 
 \section{The upper bounds}\label{sec:upper}
@@ -254,11 +254,11 @@ By~\eqref{eq:red} and the upper bound of Theorem~\ref{thm:she614}, $D_r(k)\le2\l
 \end{proof}
 
 \begin{corollary}\label{cor:theta}
-For every $r\ge8$ and every $k\ge r^2$, $r(1+Y)/283\le D_r(k)\le8r\log_2(4r)(1+Y)$, where $Y=\log_2(k/r^2)$.
+For every $r\ge8$ and every $k\ge r^2$, $r(1+Y)/114\le D_r(k)\le8r\log_2(4r)(1+Y)$, where $Y=\log_2(k/r^2)$.
 \end{corollary}
 
 \begin{proof}
-Lower: if $Y\le36.2$, $D_r(k)\ge\lfloor r/2\rfloor\ge r/3\ge r(1+Y)/111.6$ by Corollary~\ref{cor:clean}(a). If $Y>36.2$, then $\log_2(2k-1)-2\log_2r\ge Y$ and $Y-17.6\ge(1+Y)/2$, so Corollary~\ref{cor:clean}(a) gives $D_r(k)\ge(r/7.5)(1+Y)/37.68=r(1+Y)/282.6$. Upper: $2k-1\ge2r^2-1>r^2$, and $\log_2((2k-1)/r^2)<Y+1$, so $D<(Y+1)/\log_224+1$ and $2(r+1)D<0.43621(r+1)(Y+1)+2(r+1)$. With $r+1\le1.125r$ and $3.0866r+3\le3.4616r$ (as $r\ge8$), the bracket in Corollary~\ref{cor:upd} is below $(0.49074+3.4616)\,r(1+Y)\le3.953\,r(1+Y)$; and $2\lceil\log_22r\rceil\le2\log_2(4r)$, so $D_r(k)\le2\log_2(4r)\cdot3.953\,r(1+Y)\le7.91\,r\log_2(4r)(1+Y)$.
+Lower: if $Y\le36.2$, $D_r(k)\ge\lfloor r/2\rfloor\ge r/3\ge r(1+Y)/111.6$ by Corollary~\ref{cor:clean}(a). If $Y>36.2$, then $\log_2(2k-1)-2\log_2r\ge Y$ and $Y-17.6\ge(1+Y)/2$, and $\lfloor2r/5\rfloor\ge r/3$ for every $r\ge8$ (as $\lfloor2r/5\rfloor\ge(2r-4)/5\ge r/3$ for $r\ge12$, and $\lfloor2r/5\rfloor=3,3,4,4$ for $r=8,9,10,11$), so Corollary~\ref{cor:clean}(a) gives $D_r(k)\ge(r/3)(1+Y)/37.68=r(1+Y)/113.04$. Both branches give at least $r(1+Y)/114$. Upper: $2k-1\ge2r^2-1>r^2$, and $\log_2((2k-1)/r^2)<Y+1$, so $D<(Y+1)/\log_224+1$ and $2(r+1)D<0.43621(r+1)(Y+1)+2(r+1)$. With $r+1\le1.125r$ and $3.0866r+3\le3.4616r$ (as $r\ge8$), the bracket in Corollary~\ref{cor:upd} is below $(0.49074+3.4616)\,r(1+Y)\le3.953\,r(1+Y)$; and $2\lceil\log_22r\rceil\le2\log_2(4r)$, so $D_r(k)\le2\log_2(4r)\cdot3.953\,r(1+Y)\le7.91\,r\log_2(4r)(1+Y)$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:order}]
@@ -326,15 +326,15 @@ If $p_1\equiv0$ there is nothing to prove; let $f=p_1/p_0$. The function $v=\log
 \end{proof}
 
 \begin{lemma}\label{lem:H}
-Let $w,z\in\Omega\setminus\{\infty\}$, $\theta=g_E(w,\infty)$, $\sigma=g_E(z,\infty)$ with $\theta\ne\sigma$, and
+Let $w,z\in\Omega\setminus\{\infty\}$, $\theta=g_E(w,\infty)$ and $\sigma=g_E(z,\infty)$. If $\theta\ne\sigma$, put
 \[
-y:=\frac{\tanh(\min\{\theta,\sigma\}/2)}{\tanh(\max\{\theta,\sigma\}/2)}.
+y:=\frac{\tanh(\min\{\theta,\sigma\}/2)}{\tanh(\max\{\theta,\sigma\}/2)}\quad\text{and}\quad H(\theta,\sigma):=\log\frac{1+y}{1-y};
 \]
-Then $g_E(w,z)\le H(\theta,\sigma):=\log\frac{1+y}{1-y}$.
+if $\theta=\sigma$, put $H(\theta,\sigma):=+\infty$. Then $g_E(w,z)\le H(\theta,\sigma)$.
 \end{lemma}
 
 \begin{proof}
-In~\eqref{eq:green}, $|\zeta_w|=e^\theta$, $|\zeta_z|=e^\sigma$ and $|\zeta_w-\zeta_z|\ge|e^\theta-e^\sigma|$. With $(e^{2\theta}-1)(e^{2\sigma}-1)+(e^\theta-e^\sigma)^2=(e^{\theta+\sigma}-1)^2$ this gives $e^{g_E(w,z)}\le(e^{\theta+\sigma}-1)/|e^\theta-e^\sigma|=\sinh\frac{\theta+\sigma}2\big/\bigl|\sinh\frac{\theta-\sigma}2\bigr|$, and $\sinh(A+B)/\sinh(A-B)=(\tanh A+\tanh B)/(\tanh A-\tanh B)$ for $A>B\ge0$.
+If $\theta=\sigma$ there is nothing to prove; let $\theta\ne\sigma$. In~\eqref{eq:green}, $|\zeta_w|=e^\theta$, $|\zeta_z|=e^\sigma$ and $|\zeta_w-\zeta_z|\ge|e^\theta-e^\sigma|$. With $(e^{2\theta}-1)(e^{2\sigma}-1)+(e^\theta-e^\sigma)^2=(e^{\theta+\sigma}-1)^2$ this gives $e^{g_E(w,z)}\le(e^{\theta+\sigma}-1)/|e^\theta-e^\sigma|=\sinh\frac{\theta+\sigma}2\big/\bigl|\sinh\frac{\theta-\sigma}2\bigr|$, and $\sinh(A+B)/\sinh(A-B)=(\tanh A+\tanh B)/(\tanh A-\tanh B)$ for $A>B\ge0$.
 \end{proof}
 
 \begin{lemma}\label{lem:stadium}
@@ -346,7 +346,7 @@ If $h=0$, then $w\in[-1,1]$ and all three quantities are $0$; let $h>0$. The set
 \end{proof}
 
 \begin{lemma}[Capped sums]\label{lem:cap}
-Let $\lambda>\varphi$, $0<\theta_1<\theta_2<\dots<\theta_J\le1$ with $\theta_{j+1}\ge\lambda\theta_j$, $\sigma>0$ and $L>0$. With $H$ as in Lemma~\ref{lem:H} (and $H(\theta,\theta)=+\infty$),
+Let $\lambda>\varphi$, $0<\theta_1<\theta_2<\dots<\theta_J\le1$ with $\theta_{j+1}\ge\lambda\theta_j$, $\sigma>0$ and $L>0$. With $H$ as in Lemma~\ref{lem:H} (so $H(\theta,\theta)=+\infty$),
 \[
 \sum_{j=1}^J\min\{H(\theta_j,\sigma),L\}\le 2L+S(\lambda).
 \]

@@ -14,7 +14,7 @@ checksums and timestamp proofs.
 | [2612.01311](https://hexagonmath.org/2612.01311) | 1 | A weight–window tradeoff for max-pooling readouts: deciding whether the largest degree is odd needs and attains weight $2^{\Theta(n/c)}$ with windows of at most $c$ vertices, $41\sqrt n\le c\le n/2$ | [`2612.01311/`](2612.01311/) |  |
 | [2612.01574](https://hexagonmath.org/2612.01574) | 1 | Low-degree polynomials on permutation matrices: a proof of the Liebler–Zimmermann bound for the regular module over every field, with an equality theorem | [`2612.01574/`](2612.01574/) |  |
 | [2612.01854](https://hexagonmath.org/2612.01854) | 2 | The independence number of claw-free graphs is definable in fixed-point logic with counting | [`2612.01854/`](2612.01854/) |  |
-| [2612.02194](https://hexagonmath.org/2612.02194) | 1 | The intersection of r ≥ 3 majorities on disjoint blocks of odd length m ≥ r^(2+δ) has threshold degree Ω(r log m) for every fixed δ > 0 | [`2612.02194/`](2612.02194/) | [10.5281/zenodo.25216920](https://doi.org/10.5281/zenodo.25216920) |
+| [2612.02194](https://hexagonmath.org/2612.02194) | 2 | The intersection of r ≥ 3 majorities on disjoint blocks of odd length m ≥ r^(2+δ) has threshold degree Ω(r log m) for every fixed δ > 0 | [`2612.02194/`](2612.02194/) | [10.5281/zenodo.25218518](https://doi.org/10.5281/zenodo.25218518) |
 
 ## What each folder holds
 
