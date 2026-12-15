@@ -1,0 +1,367 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[shortlabels]{enumitem}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The intersection of r >= 3 majorities on disjoint blocks of odd length m >= r\textasciicircum(2+delta) has threshold degree Omega(r log m) for every fixed delta > 0},pdfauthor={Timothy Werby}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{question}[theorem]{Question}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\degthr}{\deg_{\pm}}
+\newcommand{\AND}{\mathrm{AND}}
+\newcommand{\OR}{\mathrm{OR}}
+\newcommand{\MAJ}{\mathrm{MAJ}}
+\newcommand{\arcosh}{\operatorname{arccosh}}
+\newcommand{\artanh}{\operatorname{artanh}}
+
+\title{The intersection of $r\ge3$ majorities on disjoint blocks of odd length $m\ge r^{2+\delta}$ has threshold degree $\Omega(r\log m)$ for every fixed $\delta>0$}
+\author{Timothy Werby\\ {\small Independent Researcher, San Francisco}\\ {\small ORCID 0009-0007-6424-8303}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The threshold degree of a Boolean function is the least degree of a real polynomial that is positive on its true inputs and negative on its false inputs. We prove that for every fixed $\delta>0$, every $r\ge3$ and every odd $m\ge r^{2+\delta}$, the intersection of $r$ majority functions on pairwise disjoint blocks of $m$ bits has threshold degree $\Omega(\delta r\log m/(2+\delta))$, with an explicit constant. For every $r\ge8$ and every odd $m\ge 2r^2-1$ we show that the threshold degree lies between $c\,r\log(m/r^2)$ and $C\,r\log r\log(m/r^2)$ for absolute constants $c,C>0$, so it is determined up to a factor $O(\log r)$. The proof combines Sherstov's characterisation of the threshold degree of $\mathrm{OR}_r\circ f$ by one-sided rational approximation of $f$ with a potential-theoretic trade-off between the denominator and numerator degrees of a rational function that is small at the positive odd integers and large at the negative ones.
+\end{abstract}
+
+\section{Introduction}
+
+A real polynomial $p$ \emph{sign-represents} a function $f\colon X\to\{0,1\}$ on a finite set $X\subset\R^n$ if $p(x)>0$ whenever $f(x)=1$ and $p(x)<0$ whenever $f(x)=0$; the least degree of such a $p$ is the \emph{threshold degree} $\degthr(f)$. It does not change when $f$ is negated. Minsky and Papert~\cite{MP69} studied the threshold degree of several common functions; for intersections of halfspaces, upper bounds on it give the learning algorithms of Klivans, O'Donnell and Servedio~\cite[Thm.~5]{KOS04}.
+
+For odd $m$ let $\MAJ_m\colon\{0,1\}^m\to\{0,1\}$, $\MAJ_m(y)=1$ if and only if $|y|=y_1+\dots+y_m>m/2$. The intersection of $r$ majorities on disjoint blocks is
+\[
+\AND_r\circ\MAJ_m\colon(\{0,1\}^m)^r\to\{0,1\},\qquad (y_1,\dots,y_r)\mapsto \MAJ_m(y_1)\wedge\dots\wedge\MAJ_m(y_r).
+\]
+
+\begin{theorem}\label{thm:main}
+For every $\delta>0$, every $r\ge3$ and every odd $m\ge r^{2+\delta}$,
+\[
+\degthr(\AND_r\circ\MAJ_m)\ \ge\ \frac{\delta}{283(2+\delta)}\,r\log_2 m ;
+\]
+for example $\degthr(\AND_r\circ\MAJ_m)\ge r\log_2m/849$ for every $r\ge3$ and every odd $m\ge r^3$.
+\end{theorem}
+
+Earlier results combine to the lower bound
+\[
+\max\bigl\{\Omega(\log m),\ \min\{r,\lfloor\sqrt{(m+1)/2}/2\rfloor\}\bigr\}
+\]
+for every $r\ge2$ and odd $m$ (from Sherstov's bound for two majorities and Minsky and Papert's argument; derived at the end of this section); to our knowledge, no lower bound exceeding it by a factor that is unbounded as $r\to\infty$ was known. The upper bound is $O(r\log r\log m)$~\cite{BRS95,KOS04,She13a}. So for every fixed $\delta>0$ and $m\ge r^{2+\delta}$, Theorem~\ref{thm:main} exceeds this bound by a factor that is unbounded as $r\to\infty$, and it lies within a factor $O(\log r)$ of the upper bound. Explicit bounds for every $r\ge2$ and every odd $m\ge2r^2-1$ are in Corollary~\ref{cor:clean}.
+
+\paragraph{Scope.} Theorem~\ref{thm:main} concerns $r$ majorities on pairwise disjoint blocks of the same odd length $m$. A lower bound $\Omega(r\log m)$ cannot hold uniformly in $r$ and $m$, so some condition relating $m$ to $r$ is needed: by Theorem~\ref{thm:order} the threshold degree is at most $2\lceil\log_22r\rceil(1+0.5703\sqrt m)$ for every $r\ge2$ and odd $m\ge9$, which is $O(\sqrt r\log r)$ when $m=r$. For $r=2$ the order is $\Theta(\log m)$, by~\cite[Thm.~1.10]{She13a} and~\cite{BRS95}.
+
+\begin{theorem}\label{thm:order}
+For every $r\ge8$ and every odd $m\ge2r^2-1$, with $Y:=\log_2\bigl((m+1)/(2r^2)\bigr)\ge0$ (so $1+Y=\log_2((m+1)/r^2)$),
+\[
+\frac{r\,(1+Y)}{283}\ \le\ \degthr(\AND_r\circ\MAJ_m)\ \le\ 8\,r\log_2(4r)\,(1+Y).
+\]
+For every $r\ge2$ and every odd $m\ge9$, $\degthr(\AND_r\circ\MAJ_m)\le 2\lceil\log_22r\rceil\,(1+0.5703\sqrt m)$.
+\end{theorem}
+
+Whether the factor $O(\log r)$ between the two bounds of Theorem~\ref{thm:order} is needed is Question~\ref{q:logr}. Both theorems are proved for the function
+\[
+D_r(k):=\degthr\bigl(\AND_r\text{ on }O_k^r\bigr),\qquad O_k=\{\pm1,\pm3,\dots,\pm(2k-1)\},
+\]
+where $\AND_r(x)=1$ if and only if $x_1>0,\dots,x_r>0$, because $\degthr(\AND_r\circ\MAJ_m)=D_r((m+1)/2)$ by symmetrisation (Proposition~\ref{prop:maj}). The explicit bounds on $D_r(k)$ are Theorem~\ref{thm:c2}, Corollary~\ref{cor:clean} and Corollary~\ref{cor:upd}.
+
+\paragraph{Idea of the proof.} Since $\AND_r$ is the negation of an $\OR$ of $r$ copies of the test $[t<0]$ (which is $1$ if $t<0$ and $0$ otherwise), Sherstov's characterisation~\cite[Thms.~6.9 and~6.14]{She18} reduces $D_r(k)$, up to the factors $1/8$ and $2\lceil\log_2 2r\rceil$, to $\min_d\{rd+n(d)\}$, where $n(d)$ is the least numerator degree of a rational function with denominator degree at most $d$ that is at most $1/3$ in absolute value at the positive odd integers up to $2k-1$ and at least $2/3$ at the negative ones. Since $\min_d\{d+n(d)\}=O(\log k)$ (Theorem~\ref{thm:up}), a lower bound on $d+n(d)$ alone gives no more than $\Omega(\log k)$; the dependence on $r$ needs a \emph{trade-off}, a small denominator forcing a large numerator. Lemma~\ref{lem:tau} supplies it. Suppose $p_1/p_0$ is small at the positive odd integers and large at the $4d$ negative odd integers $-u_1,\dots,-u_{4d}$, which grow geometrically ($u_{j+1}\ge24u_j$). At each of these points a quantitative maximum principle, the Bernstein--Walsh inequality, says that the largeness must be paid for, either by the roots of the denominator or by the numerator degree. A single root of the denominator can pay substantially at only about two of the $4d$ points, because its contribution decays geometrically away from its own scale. So the at most $d$ roots cannot pay for all $4d$ points, and the numerator degree must pay the rest; this forces it to be at least a constant times $d\sqrt{N/(u_{4d}+a)}$, where $N=2k-1$ and $[a,N]$, with $a$ of order $d^2$, is the interval on which Lemma~\ref{lem:disc} makes $p_1/p_0$ small. When $\log_2(2k-1)\ge2\log_2r+18.84\,d+17.6$ this exceeds $\lfloor2r/5\rfloor(d+1)$, and Sherstov's Theorem~6.9 (Theorem~\ref{thm:she69} below) turns that into $D_r(k)\ge\lfloor2r/5\rfloor(d+1)$ (Theorem~\ref{thm:c2}).
+
+\paragraph{Credit.} Sherstov~\cite[Thm.~1.10]{She13a} proved $\degthr(\MAJ_m\wedge\MAJ_m)=\Omega(\log m)$, tight by the construction of Beigel, Reingold and Spielman~\cite{BRS95}, also for any constant number of conjuncts, at least two. His composition theorem~\cite[Thm.~3.21]{She13a} bounds the threshold degree of $\AND_r(f_1,\dots,f_r)$ from below through rational approximation of the $f_i$, tight up to a factor $\Theta(r\log r)$~\cite[Rem.~3.22]{She13a}. For $r$ majorities on $m$ bits, \cite[Lemma~10]{BRS95}, \cite[Thm.~29]{KOS04}, and \cite[Thm.~3.23]{She13a} combined with~\cite{BRS95}, each give the upper bound $O(r\log r\log m)$, and Minsky and Papert's argument~\cite{MP69} gives the lower bound $\min\{r,\lfloor\sqrt{(m+1)/2}/2\rfloor\}$. Klivans and Sherstov~\cite[Thm.~1.3]{KS07} give intersections of $\ell$ majorities, $2\le\ell\le\sqrt v$, on subsets of the same $v$ variables that need $v^{\Omega(\ell/\log\ell)}$ monomials in every sign-representing polynomial on $\{-1,1\}^v$. Lemma~\ref{lem:disc} is of the kind given by Borwein, Erdélyi and Zhang~\cite[Thm.~3.5]{BEZ94}; the continuous form of Lemma~\ref{lem:tau} is classical (for equal degrees, Gonchar's bound~\cite[(3.1)--(3.2)]{BT19}); the poles in Theorem~\ref{thm:up} are Newman's~\cite{New64}, \cite[Thm.~2.4]{She13a}.
+
+Combining~\cite[Thm.~1.10]{She13a} with the monotonicity of $D_r(k)$ in $r$ (Section~\ref{sec:prelim}) and Lemma~\ref{lem:mp} gives the lower bound $\max\{\Omega(\log m),\min\{r,\lfloor\sqrt{(m+1)/2}/2\rfloor\}\}$ quoted after Theorem~\ref{thm:main}, for every $r\ge2$ and odd $m$.
+
+\section{Preliminaries}\label{sec:prelim}
+
+Throughout, $\log_2$ is the binary logarithm and $\log$ is the natural logarithm. We write $N=2k-1$, $X^+=\{1,3,\dots,N\}$, $X^-=-X^+$, so $O_k=X^+\cup X^-$, and $g\colon O_k\to\{0,1\}$ is $g(t)=[t<0]$, where $[P]$ is $1$ if $P$ holds and $0$ otherwise (the letter $g$ for this test is unrelated to the Green functions $g_E$ of Section~\ref{sec:onesided}). For $f\colon X\to\{0,1\}$, $\OR_\ell\circ f$ is the function $(x_1,\dots,x_\ell)\mapsto f(x_1)\vee\dots\vee f(x_\ell)$ on $X^\ell$. Then $\OR_r\circ g=1-\AND_r$ on $O_k^r$, so
+\begin{equation}\label{eq:red}
+D_r(k)=\degthr(\OR_r\circ g).
+\end{equation}
+Since $O_k\subset O_{k+1}$ and fixing coordinates of a sign-representation to the value $1$ leaves a sign-representation of $\AND$ on fewer coordinates, $D_r(k)$ is nondecreasing in $k$ and in $r$.
+
+\begin{definition}[{\cite[Def.~6.4]{She18}}]\label{def:R}
+For $f\colon X\to\{0,1\}$ on a finite set $X\subset\R^n$ and integers $d_0,d_1\ge0$, $R(f,d_0,d_1)$ is the infimum over all $\epsilon>0$ for which there are polynomials $p_0,p_1$ of degree at most $d_0,d_1$ with $|p_1(x)|<\epsilon\,p_0(x)$ whenever $f(x)=0$ and $|p_0(x)|<\epsilon\,p_1(x)$ whenever $f(x)=1$.
+\end{definition}
+
+\begin{theorem}[{Sherstov~\cite[Thm.~6.9]{She18}}]\label{thm:she69}
+Let $d_0,d_1\ge0$ be integers, $\epsilon>0$ and $f\colon X\to\{0,1\}$. If $R(f,d_0,d_1)>\epsilon$, then $\degthr(\OR_\ell\circ f)\ge\min\{\lfloor\epsilon^2\ell\rfloor(d_0+1),\,d_1+1\}$ for $\ell=1,2,3,\dots$.
+\end{theorem}
+
+\begin{definition}[{\cite[Def.~6.1]{She18}}]\label{def:degplus}
+For $\epsilon>0$, a finite set $X\subset\R^n$, $d_0\ge0$ and $f\colon X\to\{0,1\}$, $\deg^+_\epsilon(f,d_0)$ is the least $d_1\ge0$ for which there are polynomials $p_0,p_1$ of degree at most $d_0,d_1$, with $p_0\neq0$ on $X$, such that $|p_1(x)/p_0(x)|\le\epsilon$ whenever $f(x)=0$ and $p_1(x)/p_0(x)\ge1-\epsilon$ whenever $f(x)=1$.
+\end{definition}
+
+We call a pair $(p_0,p_1)$ as in Definition~\ref{def:R} or~\ref{def:degplus} a \emph{one-sided rational approximation} of $f$. In Definition~\ref{def:degplus} the ratio $p_1/p_0$ is small where $f=0$ and at least $1-\epsilon$ where $f=1$, with no upper limit on the large side; in Definition~\ref{def:R}, $|p_1|$ is small compared with $p_0$ where $f=0$, and $|p_0|$ is small compared with $p_1$ where $f=1$ (there $p_0$ may vanish). In Definitions~\ref{def:R} and~\ref{def:degplus}, $n$ is the dimension of the space containing $X$; from Section~\ref{sec:onesided} on, $n$ always denotes the numerator degree or an upper bound on it.
+
+\begin{theorem}[{Sherstov~\cite[Thm.~6.14]{She18}}]\label{thm:she614}
+For every $f\colon X\to\{0,1\}$ and every $\ell\ge2$, $\tfrac18 M\le\degthr(\OR_\ell\circ f)\le M\cdot2\lceil\log_2 2\ell\rceil$, where $M=\min_{d=0,1,2,\dots}\{\ell d+\deg^+_{1/3}(f,d)\}$.
+\end{theorem}
+
+(In~\cite{She18}, $\log$ is the binary logarithm.) We use only the upper bound of Theorem~\ref{thm:she614}; the lower bounds come from Theorem~\ref{thm:she69}, which gives better constants.
+
+\begin{proposition}[{Minsky and Papert; in this form~\cite[Prop.~2.6]{She13a}}]\label{prop:symm}
+Let $n_1,\dots,n_r\ge1$ and let $\phi\colon\{0,1\}^{n_1}\times\dots\times\{0,1\}^{n_r}\to\R$ be a polynomial of degree $d$. Then there is a polynomial $p$ on $\R^r$ of degree at most $d$ with $\mathbb E_{\sigma_1\in S_{n_1},\dots,\sigma_r\in S_{n_r}}\phi(\sigma_1y_1,\dots,\sigma_ry_r)=p(|y_1|,\dots,|y_r|)$ for every $y$ in the domain of $\phi$.
+\end{proposition}
+
+Here $\sigma y$ denotes $y$ with its coordinates permuted by $\sigma$, and the expectation is over independent uniformly random $\sigma_1,\dots,\sigma_r$.
+
+\begin{proposition}\label{prop:maj}
+For every $r\ge1$ and every odd $m$, $\degthr(\AND_r\circ\MAJ_m)=D_r((m+1)/2)$.
+\end{proposition}
+
+\begin{proof}
+Put $k=(m+1)/2$. For $y_j\in\{0,1\}^m$, $x_j:=2|y_j|-m$ is odd with $|x_j|\le m=2k-1$, so $x_j\in O_k$, every point of $O_k$ arises, and $\MAJ_m(y_j)=1$ if and only if $x_j>0$. If $P$ sign-represents $\AND_r$ on $O_k^r$, then $P(2|y_1|-m,\dots,2|y_r|-m)$ is a polynomial in $y$ of degree at most $\deg P$ that sign-represents $\AND_r\circ\MAJ_m$. Conversely, if $\phi$ sign-represents $\AND_r\circ\MAJ_m$, so does every $\phi(\sigma_1y_1,\dots,\sigma_ry_r)$ with $\sigma_j\in S_m$, hence so does their average, which by Proposition~\ref{prop:symm} is $p(|y_1|,\dots,|y_r|)$ with $\deg p\le\deg\phi$; then $p((x_1+m)/2,\dots,(x_r+m)/2)$ sign-represents $\AND_r$ on $O_k^r$.
+\end{proof}
+
+For example, for $m=3$, $k=2$ and $O_2=\{\pm1,\pm3\}$: $y=(1,1,0)$ gives $x=2\cdot2-3=1>0$ (majority $1$), and $y=(0,0,0)$ gives $x=-3$ (majority $0$).
+
+\begin{lemma}[Minsky and Papert]\label{lem:mp}
+For all $r,k\ge1$, $D_r(k)\ge\min\{r,\lfloor\sqrt k/2\rfloor\}$.
+\end{lemma}
+
+\begin{proof}
+Let $s=\min\{r,\lfloor\sqrt k/2\rfloor\}$; we may assume $s\ge1$. Let $P$ sign-represent $\AND_r$ on $O_k^r$ and put $Q(x_1,\dots,x_s)=P(x_1,\dots,x_s,1,\dots,1)$, which sign-represents $\AND_s$ on $O_k^s$. Define the univariate polynomial
+\[
+q(t)=Q\bigl(2t^2-1,\ 2(t-2)^2-1,\ \dots,\ 2(t-2(s-1))^2-1\bigr),\qquad \deg q\le2\deg Q .
+\]
+For an integer $t\in\{0,1,\dots,2s-1\}$ each argument $2(t-2i)^2-1$ is an odd integer between $-1$ and $2(2s-1)^2-1\le 2k-1$ (as $2s-1<2s\le\sqrt k$), so it lies in $O_k$; it is negative exactly when $t=2i$. (For example, for $s=2$, which needs $k\ge16$, $q(t)=Q(2t^2-1,2(t-2)^2-1)$; at $t=0,1,2,3$ the arguments are $(-1,7)$, $(1,1)$, $(7,-1)$, $(17,1)$, so the signs of $q$ are $-,+,-,+$, and $q$ has at least $3$ sign changes, so $2\deg Q\ge3$ and $\deg Q\ge2$.) Hence $q(t)<0$ for even $t$ and $q(t)>0$ for odd $t$ in $\{0,\dots,2s-1\}$, so $q$ has at least $2s-1$ sign changes and $2\deg P\ge2\deg Q\ge\deg q\ge2s-1$, i.e.\ $\deg P\ge s$.
+\end{proof}
+
+This is Minsky and Papert's argument for their one-in-a-box function (the AND of ORs on disjoint blocks)~\cite{MP69}, as presented in~\cite[proof of Thm.~26]{BT22}, written directly on $O_k$.
+
+\section{One-sided approximation of the sign on the odd integers}\label{sec:onesided}
+
+This section proves the trade-off Lemma~\ref{lem:tau}. It uses Lemma~\ref{lem:reflect} (moving the roots of the denominator to the left half-plane), Lemma~\ref{lem:disc} (smallness at the odd integers implies smallness on an interval; proved in Appendix~\ref{app:pot}) and the Bernstein--Walsh inequality (Lemma~\ref{lem:bw}). The paragraph `Parameters' at the end of this section fixes the constants, and Section~\ref{sec:lower} derives the lower bounds.
+
+Call a pair of real polynomials $(p_0,p_1)$ \emph{$\epsilon$-admissible} if $|p_1(t)|<\epsilon\,p_0(t)$ for every $t\in X^+$ and $|p_0(t)|<\epsilon\,p_1(t)$ for every $t\in X^-$. By Definition~\ref{def:R} (with $g^{-1}(0)=X^+$, $g^{-1}(1)=X^-$), if no $\epsilon_0$-admissible pair with $\deg p_0\le d_0$, $\deg p_1\le d_1$ exists, then $R(g,d_0,d_1)\ge\epsilon_0$: a pair admissible at some $\epsilon\le\epsilon_0$ is admissible at $\epsilon_0$. Admissibility forces $p_0>0$ on $X^+$ and $p_1>0$ on $X^-$.
+
+For $0<a<b$ and $E=[a,b]$, $g_E(\cdot,z)$ denotes the Green function of $\widehat\C\setminus E$ with pole at $z$; the formulas used are collected in Appendix~\ref{app:pot}. The property we use is the Bernstein--Walsh inequality (Lemma~\ref{lem:bw}): if $p_0$ has no zeros on $E$ and the rational function $p_1/p_0$ is at most $M>0$ in absolute value on $E$, then at a finite point $w$ off $E$ that is not a zero of $p_0$, $\log|p_1(w)/p_0(w)|$ is at most $\log M$, plus one term $g_E(w,z)$ for each root $z$ of $p_0$ (counted with multiplicity), plus $\max\{\deg p_1-\deg p_0,0\}\,g_E(w,\infty)$. So $g_E(w,\infty)$ measures how fast a polynomial bounded on $E$ can grow at $w$, and $g_E(w,z)$ measures how much a pole at $z$ can help. Put
+\[
+\varphi:=\tfrac12\big/\tanh\tfrac12,\qquad S(\lambda):=2\sum_{i\ge1}\log\frac{1+\varphi\lambda^{-i}}{1-\varphi\lambda^{-i}}\quad(\lambda>\varphi).
+\]
+Here $\varphi$ is the best constant with $\tanh x\ge x/\varphi$ for $0<x\le\frac12$ (Lemma~\ref{lem:elem}(ii)), and $S(\lambda)$ bounds the total contribution of one pole, away from its own scale, at points whose Green-function values $g_E(\cdot,\infty)$ are at most $1$ and grow geometrically with ratio at least $\lambda$ (Lemma~\ref{lem:cap}).
+
+\begin{lemma}[Reflection]\label{lem:reflect}
+If $(p_0,p_1)$ is $\epsilon$-admissible, there is $p_0'$ with $\deg p_0'=\deg p_0$, all of whose roots lie in $\{\mathrm{Re}\,z\le0\}$, such that $(p_0',p_1)$ is $\epsilon$-admissible. Then $p_0'>0$ on $(0,\infty)$.
+\end{lemma}
+
+\begin{proof}
+Replace factors of $p_0$ one at a time: (i) for a conjugate pair $z,\bar z$ with $\mathrm{Re}\,z>0$, $(t-z)(t-\bar z)\mapsto(t+z)(t+\bar z)$; (ii) real roots in an interval $(2j-1,2j+1)$, $1\le j<k$, come in even number counted with multiplicity because $p_0>0$ at both ends; pair them and map $(t-c_1)(t-c_2)\mapsto(t+c_1)(t+c_2)$; (iii) a root $c\in(0,1)$: $(t-c)\mapsto(t+c)$; (iv) a root $c>N$: $(t-c)\mapsto-(t+c)$. No root lies in $X^+$. In each case the quotient $q$ of the new factor by the old one is real, $q\ge1$ on $X^+$ (as $|t+z|\ge|t-z|$ for $t>0$, $\mathrm{Re}\,z>0$, and the signs agree there) and $|q|\le1$ on $X^-$ (as $|-u+z|\le|u+z|$ for $u>0$). So $p_0q\ge p_0>|p_1|/\epsilon$ on $X^+$ and $|p_0q|\le|p_0|<\epsilon p_1$ on $X^-$. At the end $p_0'$ has no root in $(0,\infty)$ and is positive at $1$.
+\end{proof}
+
+Informally, the next lemma says: if $p_1/p_0$, with all roots of $p_0$ in the left half-plane, is smaller than $\epsilon$ in absolute value at the odd integers of $[a,N]$, where $a$ is odd and $a\le N/2$, $\deg p_0$ is at most a small multiple of $\sqrt a$ and $\deg p_1$ at most a small multiple of $\sqrt N$, then $|p_1/p_0|$ is smaller than $K\epsilon$ on the whole interval $[a,N]$, with an explicit constant $K$ (for the parameters fixed below, $K<1.08$).
+
+\begin{lemma}[Discretisation]\label{lem:disc}
+Let $\epsilon>0$, $d\ge1$, $n\ge0$; let $p_0$ be a real polynomial of degree $d'\le d$ with all roots in $\{\mathrm{Re}\,z\le0\}$ and $p_1$ a real polynomial of degree at most $n$ with $|p_1(t)|<\epsilon\,p_0(t)$ for every $t\in X^+$. Let $\rho>0$, $C_a,C_N>0$ and $a\in X^+$ with $a\ge C_ad^2$, $a\le N/2$, $a>3\rho$ and $N\ge C_Nn^2$. Suppose $y_1:=2\varphi\sqrt{\rho/C_a}<1$ and, with $G:=\sqrt{8\rho/C_N}+2\artanh y_1$, that $e^G<\rho$. Then $|p_1(t)/p_0(t)|<K\epsilon$ for every real $t\in[a,N]$, where $K:=1/(1-e^G/\rho)$.
+\end{lemma}
+
+The proof is in Appendix~\ref{app:pot}. The Markov--Bernstein inequality of Borwein, Erd\'elyi and Zhang~\cite[Thm.~3.5]{BEZ94}, for rational functions with real poles outside an interval, gives a bound of the same kind for a modified ratio, in which the roots of $p_0$ are moved onto the nonpositive real axis and extra poles are placed far away. We prove Lemma~\ref{lem:disc} directly because we need it for the original ratio and with explicit constants.
+
+\begin{lemma}[Trade-off]\label{lem:tau}
+Let $\epsilon_0\in(0,1)$ and let $\rho,C_a,C_N,y_1,G,K$ be as in Lemma~\ref{lem:disc}, with $L_0:=\log(1/(K\epsilon_0^2))>0$. Let $\kappa\ge3$ and $d\ge1$ be integers, $J:=\kappa d$, $\lambda>\varphi$, $\beta:=((\kappa-2)L_0-S(\lambda))(\lambda-1)/\lambda>0$ and $\gamma:=1.5\lambda^2$. Let $n\ge0$ and $a\in X^+$ satisfy the hypotheses of Lemma~\ref{lem:disc}, put $u_1=1$, let $u_{j+1}$ be the least odd integer $\ge\gamma(u_j+a)-a$ for $j<J$, and $\eta:=2\sqrt{(u_J+a)/(N-a)}$. If $\eta\le1$ and $n\eta<\beta d$, then no $\epsilon_0$-admissible pair $(p_0,p_1)$ with $\deg p_0\le d$, $\deg p_1\le n$ exists; in particular $R(g,d,n)\ge\epsilon_0$.
+\end{lemma}
+
+\begin{proof}
+Suppose $(p_0,p_1)$ is such a pair; by Lemma~\ref{lem:reflect} we may assume all roots $z_1,\dots,z_{d'}$ of $p_0$ ($d'\le d$) lie in $\{\mathrm{Re}\,z\le0\}$. Lemma~\ref{lem:disc} gives $|p_1/p_0|<K\epsilon_0$ on $E=[a,N]$. Put $x_j=2(u_j+a)/(N-a)$ and $\theta_j=g_E(-u_j,\infty)=\arcosh(1+x_j)$ by~\eqref{eq:gneg}. Then $x_J=\eta^2/2\le\frac12$, so $u_J+a\le(N-a)/4$ and every $-u_j$ (odd, $u_j\le u_J$) lies in $X^-$. At $t=-u_j$ either $p_0(t)=0$, so that $t$ is some $z_i$ and $g_E(t,z_i)=\infty$, or $|p_1(t)/p_0(t)|>1/\epsilon_0$ and Lemma~\ref{lem:bw} with $M=K\epsilon_0$ gives $\log(1/\epsilon_0)<\log(K\epsilon_0)+\sum_ig_E(-u_j,z_i)+n\theta_j$. In both cases
+\begin{equation}\label{eq:perpoint}
+L_0\le\sum_{i=1}^{d'}\min\{g_E(-u_j,z_i),L_0\}+n\theta_j
+\end{equation}
+(if some $g_E(-u_j,z_i)\ge L_0$, then~\eqref{eq:perpoint} holds trivially). Since $x_{j+1}\ge\gamma x_j$ (because $u_{j+1}+a\ge\gamma(u_j+a)$ by the choice of $u_{j+1}$) and $x_{j+1}\le\frac12$, Lemma~\ref{lem:elem}(i) gives $\theta_{j+1}\ge\sqrt{2x_{j+1}/(1+x_{j+1})}\ge\sqrt{4x_{j+1}/3}\ge\sqrt{4\gamma x_j/3}=\lambda\sqrt{2x_j}\ge\lambda\theta_j$, and $\theta_J\le\sqrt{2x_J}=\eta\le1$; hence $\sum_j\theta_j\le\eta\lambda/(\lambda-1)$. For each $i$, $\sigma:=g_E(z_i,\infty)>0$ because $z_i\notin E$, and $\theta_1,\dots,\theta_J$ satisfy the hypotheses of Lemma~\ref{lem:cap} by the previous sentence; so Lemmas~\ref{lem:H} and~\ref{lem:cap} (with $L=L_0$) give $\sum_j\min\{g_E(-u_j,z_i),L_0\}\le2L_0+S(\lambda)$. Summing~\eqref{eq:perpoint} over $j=1,\dots,J$:
+\[
+\kappa dL_0\le d\,(2L_0+S(\lambda))+n\eta\lambda/(\lambda-1),\quad\text{i.e.}\quad n\eta\ge\beta d,
+\]
+a contradiction.
+\end{proof}
+
+Unlike the continuous case~\cite{BT19}, where the rational function is large on a whole interval of the negative axis, here the large side is prescribed only at the negative odd integers, where $p_0$ may vanish; the capped sums of Lemma~\ref{lem:cap} handle this.
+
+\paragraph{Parameters.} From now on $\epsilon_0=0.64$, $\rho=32$, $C_a=4000$, $C_N=2048$, $\kappa=4$, $\lambda=4$, so $\gamma=24$. Numerically, rounded to the digits shown: $\varphi=1.082$, $y_1=0.1935$, $G=0.7456$, $e^G=2.108<\rho$, $K=1.071$, $L_0=0.8244$, $S(4)=1.471$ and $\beta=0.13366$. We use $\beta_0:=0.13365<\beta$. Note $\epsilon_0^2=0.4096>2/5$.
+
+\section{The lower bounds}\label{sec:lower}
+
+\begin{theorem}\label{thm:c2}
+Let $r\ge3$, $d\ge1$ and $k\ge1$ be integers, $n:=\lfloor2r/5\rfloor(d+1)$ and $a:=4000d^2+1$. If
+\begin{equation}\label{eq:star}
+2k-1>\frac{8\,n^2\,24^{4d-1}\,(a+1)}{\beta_0^2\,d^2},
+\end{equation}
+then $D_r(k)\ge\lfloor2r/5\rfloor(d+1)$. Condition~\eqref{eq:star} holds whenever $\log_2(2k-1)\ge2\log_2r+18.84\,d+17.6$.
+\end{theorem}
+
+\begin{proof}
+Use Lemma~\ref{lem:tau} with $J=4d$ and the parameters above. Since $u_j$ and $a$ are odd, $24(u_j+a)-a$ is an odd integer, so $u_{j+1}+a=24(u_j+a)$; with $u_1+a=a+1$ this gives $u_J+a=24^{J-1}(a+1)$. By~\eqref{eq:star} and $n>d$, $N>8(a+1)/\beta_0^2>2a$, so $N-a\ge N/2$ and $\eta^2\le8(u_J+a)/N=8\cdot24^{J-1}(a+1)/N<\beta_0^2d^2/n^2$, i.e.\ $n\eta<\beta_0d\le\beta d$; also $\eta<\beta_0<1$. The hypotheses of Lemma~\ref{lem:disc}: $a$ is odd, $a\ge4000d^2$, $a>3\rho=96$, $a\le N/2$, and $N>8n^2(a+1)/(\beta_0^2d^2)\ge 8\cdot4000\,n^2/\beta_0^2\ge2048n^2$. So $R(g,d,n)\ge0.64>\sqrt{2/5}$, and Theorem~\ref{thm:she69} with $\epsilon=\sqrt{2/5}$, $\ell=r$ and~\eqref{eq:red} give $D_r(k)\ge\min\{\lfloor2r/5\rfloor(d+1),n+1\}=\lfloor2r/5\rfloor(d+1)$.
+
+For the clean condition, take $\log_2$ of the right side of~\eqref{eq:star}, which is
+\[
+2\log_2\lfloor2r/5\rfloor+2\log_2(d+1)+(4d-1)\log_224+\log_2\frac{8(a+1)}{\beta_0^2d^2}.
+\]
+Here $2\log_2\lfloor2r/5\rfloor\le2\log_2r+2\log_2(2/5)\le2\log_2r-2.6438$; $2\log_2(d+1)\le d/2+4$; $(4d-1)\log_224\le18.34\,d-4.5849$ (as $4\log_224<18.33986$ and $\log_224>4.58496$); and $8(a+1)/d^2=8(4000+2/d^2)\le32016$, so the last term is at most $\log_2(32016/0.13365^2)\le20.7735$. The sum is at most $2\log_2r+18.84\,d+17.5448<2\log_2r+18.84\,d+17.6$.
+\end{proof}
+
+\begin{corollary}\label{cor:clean}
+(a) For every $r\ge2$ and every $k\ge r^2$, $D_r(k)\ge\max\bigl\{\lfloor r/2\rfloor,\lfloor2r/5\rfloor Z\bigr\}$ with $Z:=(\log_2(2k-1)-2\log_2r-17.6)/18.84$. Equivalently, by Proposition~\ref{prop:maj} with $k=(m+1)/2$, for every $r\ge2$ and every odd $m\ge2r^2-1$,
+\[
+\degthr(\AND_r\circ\MAJ_m)\ \ge\ \max\Bigl\{\lfloor r/2\rfloor,\ \lfloor 2r/5\rfloor\,\frac{\log_2m-2\log_2r-17.6}{18.84}\Bigr\}.
+\]
+(b) For every $\delta>0$, every $r\ge3$ and every $k\ge r^{2+\delta}$, $D_r(k)\ge\delta\,r\log_2(2k-1)/(283(2+\delta))$.
+\end{corollary}
+
+\begin{proof}
+(a) Lemma~\ref{lem:mp} with $\sqrt k\ge r$ gives $\lfloor r/2\rfloor$. For $r=2$ the second term is $0$, since $\lfloor2r/5\rfloor=0$, so there is nothing more to prove; let $r\ge3$. If $Z>1$, then $d:=\lceil Z\rceil-1\ge1$ satisfies $18.84\,d<18.84Z$, so Theorem~\ref{thm:c2} gives $D_r(k)\ge\lfloor2r/5\rfloor(d+1)\ge\lfloor2r/5\rfloor Z$. If $Z\le1$, then $\lfloor2r/5\rfloor Z\le\lfloor2r/5\rfloor\le\lfloor r/2\rfloor$. For odd $m$ and $k=(m+1)/2$ we have $k\ge r^2$ if and only if $m\ge2r^2-1$, and $\log_2(2k-1)=\log_2m$; so the form in $m$ follows from Proposition~\ref{prop:maj}.
+(b) Let $L=\log_2(2k-1)\ge\log_2k\ge(2+\delta)\log_2r$, so $L-2\log_2r\ge\delta L/(2+\delta)$. If $L-2\log_2r\ge36.44$, then $L-2\log_2r-17.6\ge(L-2\log_2r)/2\ge\delta L/(2(2+\delta))$, and $\lfloor2r/5\rfloor\ge r/7.5$ for $r\ge3$, so (a) gives $D_r(k)\ge r\delta L/(282.6\,(2+\delta))$. Otherwise $\delta L/(2+\delta)<36.44$, so the claimed bound is below $36.44\,r/283<r/3\le\lfloor r/2\rfloor\le D_r(k)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Theorem~\ref{thm:main} is not a special case of Corollary~\ref{cor:clean}(b), because $k=(m+1)/2$ may be smaller than $r^{2+\delta}$ (and than $r^2$). By Proposition~\ref{prop:maj}, $\degthr(\AND_r\circ\MAJ_m)=D_r(k)$ with $k=(m+1)/2$, and $\log_2(2k-1)=\log_2m$. Let $\delta>0$, $r\ge3$ and $m\ge r^{2+\delta}$ be odd, and $L=\log_2 m$, so $L-2\log_2r\ge\delta L/(2+\delta)$. If $L-2\log_2r\ge36.44$, then $k>m/2\ge r^2$ and the first case in the proof of Corollary~\ref{cor:clean}(b) applies verbatim: it uses only $k\ge r^2$ (for Corollary~\ref{cor:clean}(a)), $L-2\log_2r\ge36.44$ and $L-2\log_2r\ge\delta L/(2+\delta)$, and the last inequality now follows from $m\ge r^{2+\delta}$. Otherwise the target $\delta rL/(283(2+\delta))$ is less than $0.12877\,r$, while $k\ge(r^2+1)/2$ and Lemma~\ref{lem:mp} give $D_r(k)\ge\min\{r,\lfloor\sqrt k/2\rfloor\}\ge\lfloor r/(2\sqrt2)\rfloor$, which is at least $0.12877\,r$ for $r\ge5$; for $r=3,4$ we have $k\ge5$, respectively $k\ge9$, so $D_r(k)\ge1>0.12877\,r$. The case $m\ge r^3$ is $\delta=1$, as $283\cdot3=849$.
+\end{proof}
+
+\section{The upper bounds}\label{sec:upper}
+
+The construction in Theorem~\ref{thm:up} has two parts. The denominator $p_0$ places double poles at Newman-type points $-c_j$, spaced geometrically with ratio $24$; together with the matching factors $(c_j-t)^2$ of $p_1$ they make $p_1/p_0$ small on $[1,b]$ and large at the negative odd integers in $[-b,-1]$. A Chebyshev polynomial in a rescaled variable handles $[b,N]$ and $[-N,-b]$ at once. Because of it the poles need only reach $b$, so in Corollary~\ref{cor:upd} their number $D$ is of order $1+\log_2(k/r^2)$ rather than $\log k$; this gives the factor $1+\log_2(k/r^2)$ in Corollary~\ref{cor:theta}. Squared pole factors $(x-2^i)^2$ are used in the same way in~\cite[Sect.~3]{BRS95}.
+
+\begin{theorem}\label{thm:up}
+Let $D\ge0$ and $k\ge1$ be integers, $c_j:=\frac{18}{7}24^j$ for $0\le j<D$, $b:=(\frac{18}{7})^2\,24^{D-1}=\frac{27}{98}\,24^D$ if $D\ge1$ and $b:=1$ if $D=0$, and suppose $N=2k-1\ge9b$. Let $T_\mu$ be the Chebyshev polynomial of degree $\mu$, $\mu:=\lceil\arcosh2/\arcosh(1+4b/(N-b))\rceil$, and
+\[
+p_0(t)=\prod_{j<D}(t+c_j)^2,\qquad p_1(t)=\tfrac13\,T_\mu\Bigl(\frac{N+b-2t}{N-b}\Bigr)\prod_{j<D}(c_j-t)^2 .
+\]
+Then $p_0\ne0$ on $O_k$, $|p_1/p_0|\le1/3$ on $X^+$ and $p_1/p_0\ge2/3$ on $X^-$. Hence $\deg^+_{1/3}(g,2D)\le2D+\mu$, and $\mu\le1+1.0866\sqrt{N/24^D}$ if $D\ge1$, $\mu\le1+0.5703\sqrt N$ if $D=0$.
+\end{theorem}
+
+\begin{proof}
+No $c_j$ is an integer, so $p_0\ne0$ on $O_k$. Let $B(t)=\prod_{j<D}|t-c_j|/(t+c_j)\le1$ for $t>0$ (an empty product is $1$), $s(t)=(N+b-2t)/(N-b)$ and $Q(t)=\frac13T_\mu(s(t))$. For $t>0$, $p_1/p_0=Q(t)B(t)^2$; for $t=-u<0$, $p_1/p_0=Q(-u)/B(u)^2$, and $s(-u)=1+2(b+u)/(N-b)>1$, so $Q(-u)\ge\frac13$.
+
+\emph{Pole factor.} Let $D\ge1$ and $1\le t\le b$. With $w_0=\log\frac{18}{7}$, $t=e^s$ and $s_j=w_0+j\log24$, each factor is $|t-c_j|/(t+c_j)=|\tanh((s-s_j)/2)|$, and $\tanh(w_0/2)=\frac{11}{25}=0.44$. If $s\le s_0$, the factor $j=0$ is at most $\tanh(w_0/2)=0.44$ (as $s\ge0$). If $s\ge s_{D-1}$, then $s\le\log b=s_{D-1}+w_0$ and the factor $j=D-1$ is at most $0.44$. If $s_j\le s\le s_{j+1}$, the two factors $j,j+1$ give $\tanh(x/2)\tanh((\log24-x)/2)$ with $x=s-s_j$, which is at most $\tanh(\log24/4)^2<0.43687$ because $\log\tanh$ is concave. So $B(t)\le0.44$ for $1\le t\le b$.
+
+\emph{Chebyshev factor.} Let $\theta=\arcosh(1+4b/(N-b))\le\arcosh1.5<0.96243$ (as $b\le N/9$). By the choice of $\mu$, $\arcosh2\le \mu\theta<\arcosh2+\theta\le2.27939$. Positive $t\ge b$: $s(t)\in[-1,1]$, so $|Q|\le\frac13$ and $B\le1$. Positive $t<b$ (only if $D\ge1$): $1<s(t)\le1+4b/(N-b)$, so $|Q|\le\frac13\cosh(\mu\theta)\le\frac13\cosh(2.27939)$ and $|Q|B^2\le\frac13\cosh(2.27939)\cdot0.44^2<0.31858\le\frac13$. Negative $-u$ with $u<b$ (only if $D\ge1$): $Q\ge\frac13$ and $B(u)^2\le0.1936$, so $p_1/p_0\ge1.72$. Negative $-u$ with $u\ge b$: $s(-u)\ge1+4b/(N-b)$, so $Q\ge\frac13\cosh(\mu\theta)\ge\frac13\cosh(\arcosh 2)=\frac23$ and $B\le1$.
+
+\emph{Degree.} With $y=4b/(N-b)\le\frac12$, Lemma~\ref{lem:elem}(i) gives $\theta\ge\sqrt{4y/3}\ge4\sqrt{b/(3N)}$, so $\mu\le1+\tfrac14\arcosh2\cdot\sqrt{3N/b}\le1+0.57026\sqrt{N/b}$, and $0.57026\sqrt{98/27}<1.08644$.
+\end{proof}
+
+For example, for $D=0$ and $k=5$ ($N=9$, $b=1$): $\mu=\lceil\arcosh2/\arcosh1.5\rceil=2$ (the ratio is $1.368$ to three decimals), $p_0=1$ and $p_1(t)=\frac13T_2((10-2t)/8)$. At $t=1,3,5,7,9$ this is $\frac13,-\frac16,-\frac13,-\frac16,\frac13$, all at most $\frac13$ in absolute value; at $t=-1,-3,-5,-7,-9$ it is $\frac76,\frac73,\frac{23}6,\frac{17}3,\frac{47}6$, all at least $\frac23$. So $\deg^+_{1/3}(g,0)\le2$ on $O_5$.
+
+\begin{corollary}\label{cor:upd}
+For every $r\ge8$ and every $k$ with $2k-1>r^2$, $D_r(k)\le2\lceil\log_22r\rceil\bigl(2(r+1)D+1.0866r+1\bigr)$ with $D=\lceil\log_2((2k-1)/r^2)/\log_224\rceil$; and for every $r\ge2$ and $k\ge5$, $D_r(k)\le2\lceil\log_22r\rceil(1+0.5703\sqrt{2k-1})$.
+\end{corollary}
+
+\begin{proof}
+By~\eqref{eq:red} and the upper bound of Theorem~\ref{thm:she614}, $D_r(k)\le2\lceil\log_22r\rceil(r\cdot2D+\deg^+_{1/3}(g,2D))$ for every $D\ge0$. For the first bound, $D\ge1$, $24^D\ge N/r^2$ gives $\sqrt{N/24^D}\le r$, and $24^{D-1}<N/r^2$ gives $b<\frac{27}{98}\cdot24\,N/r^2\le6.6123\,N/r^2\le N/9$ as $r^2\ge64$; Theorem~\ref{thm:up} gives $\deg^+_{1/3}(g,2D)\le2D+1+1.0866r$. For the second, take $D=0$ ($N\ge9$).
+\end{proof}
+
+\begin{corollary}\label{cor:theta}
+For every $r\ge8$ and every $k\ge r^2$, $r(1+Y)/283\le D_r(k)\le8r\log_2(4r)(1+Y)$, where $Y=\log_2(k/r^2)$.
+\end{corollary}
+
+\begin{proof}
+Lower: if $Y\le36.2$, $D_r(k)\ge\lfloor r/2\rfloor\ge r/3\ge r(1+Y)/111.6$ by Corollary~\ref{cor:clean}(a). If $Y>36.2$, then $\log_2(2k-1)-2\log_2r\ge Y$ and $Y-17.6\ge(1+Y)/2$, so Corollary~\ref{cor:clean}(a) gives $D_r(k)\ge(r/7.5)(1+Y)/37.68=r(1+Y)/282.6$. Upper: $2k-1\ge2r^2-1>r^2$, and $\log_2((2k-1)/r^2)<Y+1$, so $D<(Y+1)/\log_224+1$ and $2(r+1)D<0.43621(r+1)(Y+1)+2(r+1)$. With $r+1\le1.125r$ and $3.0866r+3\le3.4616r$ (as $r\ge8$), the bracket in Corollary~\ref{cor:upd} is below $(0.49074+3.4616)\,r(1+Y)\le3.953\,r(1+Y)$; and $2\lceil\log_22r\rceil\le2\log_2(4r)$, so $D_r(k)\le2\log_2(4r)\cdot3.953\,r(1+Y)\le7.91\,r\log_2(4r)(1+Y)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:order}]
+By Proposition~\ref{prop:maj} the threshold degree is $D_r(k)$ with $k=(m+1)/2$. For odd $m\ge2r^2-1$ we have $k\ge r^2$ and $\log_2(k/r^2)=Y$, so Corollary~\ref{cor:theta} gives the first statement; for odd $m\ge9$ we have $k\ge5$ and $2k-1=m$, so Corollary~\ref{cor:upd} gives the second.
+\end{proof}
+
+\section{Open question}
+
+\begin{question}\label{q:logr}
+For fixed $\delta>0$, every $r\ge8$ and every $k\ge r^{2+\delta}$, Corollaries~\ref{cor:clean}(b) and~\ref{cor:theta} give $c_\delta\,r\log k\le D_r(k)\le C\,r\log r\log k$, with $c_\delta>0$ depending only on $\delta$ and $C$ absolute. What is the order of $D_r(k)$ in this range?
+\end{question}
+
+In our route, through Theorem~\ref{thm:she614} and~\eqref{eq:red}, the factor in question is the factor $2\lceil\log_22r\rceil$ of Sherstov's upper bound for the sign function on $O_k$. Theorem~\ref{thm:up} gives $\min_d\{rd+\deg^+_{1/3}(g,d)\}=O(r(1+\log_2(k/r^2)))$ for $r\ge8$ and $k\ge r^2$ (proof of Corollary~\ref{cor:upd}). We do not prove here the matching lower bound $\min_d\{rd+\deg^+_{1/3}(g,d)\}\ge c\,r(1+\log_2(k/r^2))$ for an absolute constant $c>0$. What this note does give is the weaker bound $\min_d\{rd+\deg^+_{1/3}(g,d)\}\ge D_r(k)/(2\lceil\log_22r\rceil)$, from Theorem~\ref{thm:she614}, combined with Corollary~\ref{cor:theta}. If the matching lower bound holds, then Question~\ref{q:logr} asks how much of the factor $2\lceil\log_22r\rceil$ in Theorem~\ref{thm:she614} is needed for $g$: all of it, none of it, or a growth strictly between a constant and $\log r$.
+
+\section*{AI use statement}
+
+AI systems are not authors. The author directed the project and is responsible for this note; the results, proofs and text were produced by Anthropic's Claude models working through Claude Code. Claude Opus 5.5 found the reduction to one-sided rational approximation, proved the bounds and wrote this text. Separate Claude Opus 5.5 agents re-derived every proof, read the cited theorems at their pages, recomputed the constants with their own code and read the note as referees before deposit; their corrections were applied. An OpenAI model (Codex) independently checked the note before deposit; its corrections were applied. Claude Sonnet 5.5 and Claude Opus 5.5 agents helped with the literature review. These agent checks are not peer review.
+
+\begin{thebibliography}{99}
+\bibitem{BRS95} R.~Beigel, N.~Reingold and D.~Spielman, \emph{PP is closed under intersection}, J.\ Comput.\ System Sci.\ 50(2) (1995), 191--202; extended abstract in Proc.\ 23rd ACM STOC (1991).
+\bibitem{BT19} B.~Beckermann and A.~Townsend, \emph{Bounds on the singular values of matrices with displacement structure}, SIAM Rev.\ 61(2) (2019), 319--344; arXiv:1609.09494.
+\bibitem{BEZ94} P.~Borwein, T.~Erd\'elyi and J.~Zhang, \emph{Chebyshev polynomials and Markov--Bernstein type inequalities for rational spaces}, J.\ London Math.\ Soc.\ (2) 50 (1994), 501--519.
+\bibitem{BT22} M.~Bun and J.~Thaler, \emph{Approximate degree in classical and quantum computing}, Found.\ Trends Theor.\ Comput.\ Sci.\ 15(3--4) (2022), 229--423.
+\bibitem{KOS04} A.~R.~Klivans, R.~O'Donnell and R.~A.~Servedio, \emph{Learning intersections and thresholds of halfspaces}, J.\ Comput.\ System Sci.\ 68(4) (2004), 808--840; extended abstract in Proc.\ 43rd IEEE FOCS (2002).
+\bibitem{KS07} A.~R.~Klivans and A.~A.~Sherstov, \emph{Unconditional lower bounds for learning intersections of halfspaces}, Mach.\ Learn.\ 69 (2007), 97--114.
+\bibitem{MP69} M.~L.~Minsky and S.~A.~Papert, \emph{Perceptrons: An Introduction to Computational Geometry}, MIT Press, 1969; expanded edition 1988.
+\bibitem{New64} D.~J.~Newman, \emph{Rational approximation to $|x|$}, Michigan Math.\ J.\ 11 (1964), 11--14.
+\bibitem{She13a} A.~A.~Sherstov, \emph{The intersection of two halfspaces has high threshold degree}, SIAM J.\ Comput.\ 42(6) (2013), 2329--2374; extended abstract in Proc.\ 50th IEEE FOCS (2009); arXiv:0910.1862v1 (theorem numbers as in this version).
+\bibitem{She18} A.~A.~Sherstov, \emph{Breaking the Minsky--Papert barrier for constant-depth circuits}, SIAM J.\ Comput.\ 47(5) (2018), 1809--1857; extended abstract in Proc.\ 46th ACM STOC (2014), 223--232.
+\end{thebibliography}
+
+\appendix
+\section{Potential theory on an interval}\label{app:pot}
+
+Let $0<a<b$, $E=[a,b]$ and $\Omega=\widehat{\C}\setminus E$. The map $w\mapsto\hat w=(2w-a-b)/(b-a)$ sends $E$ to $[-1,1]$, and $\zeta(w)=\hat w+\sqrt{\hat w^2-1}$ (the branch with $|\zeta|>1$) maps $\Omega$ conformally onto $\{|\zeta|>1\}\cup\{\infty\}$. The Green function of $\Omega$ with pole at $\infty$, respectively at $z\in\Omega\setminus\{\infty\}$, is
+\[
+g_E(w,\infty)=\log|\zeta(w)|,\qquad g_E(w,z)=\log\Bigl|\frac{1-\overline{\zeta(z)}\,\zeta(w)}{\zeta(w)-\zeta(z)}\Bigr| ;
+\]
+both are positive and harmonic on $\Omega$ off the pole, tend to $0$ at $E$, and $g_E(w,z)+\log|w-z|$, respectively $g_E(w,\infty)-\log|w|$, stays bounded near the pole. Since $|1-\bar\zeta_z\zeta_w|^2-|\zeta_w-\zeta_z|^2=(|\zeta_w|^2-1)(|\zeta_z|^2-1)$,
+\begin{equation}\label{eq:green}
+e^{2g_E(w,z)}=1+\frac{(|\zeta_w|^2-1)(|\zeta_z|^2-1)}{|\zeta_w-\zeta_z|^2}.
+\end{equation}
+For real $u\ge0$, $\hat w(-u)=-(1+2(u+a)/(b-a))$, so
+\begin{equation}\label{eq:gneg}
+g_E(-u,\infty)=\arcosh\bigl(1+2(u+a)/(b-a)\bigr).
+\end{equation}
+
+\begin{lemma}[Elementary inequalities]\label{lem:elem}
+(i) For $x>0$, $\sqrt{2x/(1+x)}\le\arcosh(1+x)\le\sqrt{2x}$. (ii) For $0<x\le\frac12$, $x/\varphi\le\tanh x\le x$, where $\varphi=\tfrac12/\tanh\tfrac12$. (iii) For $0\le y<1$, $\log\frac{1+y}{1-y}=2\artanh y\le 2y/(1-y)$, and $\artanh$ is convex on $[0,1)$.
+\end{lemma}
+
+\begin{proof}
+(i) Upper: $\cosh\sqrt{2x}\ge1+x$. Lower: with $\theta=\arcosh(1+x)$ the claim reads $F(\theta):=\theta^2\cosh\theta-2\cosh\theta+2\ge0$, and $F(0)=0$, $F'(\theta)=2(\theta\cosh\theta-\sinh\theta)+\theta^2\sinh\theta\ge0$. (ii) $x/\tanh x$ is increasing on $(0,\infty)$. (iii) Compare the power series $\sum_j y^{2j+1}/(2j+1)$ and $\sum_j y^{j+1}$.
+\end{proof}
+
+\begin{lemma}[Bernstein--Walsh]\label{lem:bw}
+Let $p_0\not\equiv0$ and $p_1$ be polynomials with $\deg p_0=d'$, $\deg p_1\le n$, $p_0$ without zeros on $E$, and let $z_1,\dots,z_{d'}$ be the zeros of $p_0$ listed with multiplicity. If $M>0$ and $|p_1/p_0|\le M$ on $E$, then for every $w\in\Omega\setminus\{\infty\}$ that is not a zero of $p_0$ (with $\log0=-\infty$),
+\[
+\log|p_1(w)/p_0(w)|\le\log M+\sum_{j=1}^{d'}g_E(w,z_j)+\max\{n-d',0\}\,g_E(w,\infty).
+\]
+\end{lemma}
+
+\begin{proof}
+If $p_1\equiv0$ there is nothing to prove; let $f=p_1/p_0$. The function $v=\log|f|-\sum_jg_E(\cdot,z_j)-\max\{n-d',0\}g_E(\cdot,\infty)$ is subharmonic on $\Omega$ minus the zeros of $p_0$ and $\infty$; it is bounded above near each $z_j$ (a zero of order $\nu$ of $p_0$ contributes $-\nu\log|w-z_j|$ to $\log|f|$ and $\nu\log|w-z_j|+O(1)$ to $-\sum_jg_E$) and near $\infty$ (where $\log|f|\le\max\{n-d',0\}\log|w|+O(1)$). So it extends to a subharmonic function on $\Omega$ whose boundary values on $E$ are at most $\log M$, and the maximum principle gives $v\le\log M$.
+\end{proof}
+
+\begin{lemma}\label{lem:H}
+Let $w,z\in\Omega\setminus\{\infty\}$, $\theta=g_E(w,\infty)$, $\sigma=g_E(z,\infty)$ with $\theta\ne\sigma$, and
+\[
+y:=\frac{\tanh(\min\{\theta,\sigma\}/2)}{\tanh(\max\{\theta,\sigma\}/2)}.
+\]
+Then $g_E(w,z)\le H(\theta,\sigma):=\log\frac{1+y}{1-y}$.
+\end{lemma}
+
+\begin{proof}
+In~\eqref{eq:green}, $|\zeta_w|=e^\theta$, $|\zeta_z|=e^\sigma$ and $|\zeta_w-\zeta_z|\ge|e^\theta-e^\sigma|$. With $(e^{2\theta}-1)(e^{2\sigma}-1)+(e^\theta-e^\sigma)^2=(e^{\theta+\sigma}-1)^2$ this gives $e^{g_E(w,z)}\le(e^{\theta+\sigma}-1)/|e^\theta-e^\sigma|=\sinh\frac{\theta+\sigma}2\big/\bigl|\sinh\frac{\theta-\sigma}2\bigr|$, and $\sinh(A+B)/\sinh(A-B)=(\tanh A+\tanh B)/(\tanh A-\tanh B)$ for $A>B\ge0$.
+\end{proof}
+
+\begin{lemma}\label{lem:stadium}
+Set $g_{[-1,1]}(w,\infty)=0$ for $w\in[-1,1]$, and $g_E(w,\infty)=0$ for $w\in E$. If $h\ge0$ and $\mathrm{dist}(w,[-1,1])\le h$, then $g_{[-1,1]}(w,\infty)\le\arcosh(1+h)\le\sqrt{2h}$. Consequently, for $E=[a,b]$: if $\rho\ge0$ and $\mathrm{dist}(w,E)\le\rho$ then $g_E(w,\infty)\le\sqrt{4\rho/(b-a)}$.
+\end{lemma}
+
+\begin{proof}
+If $h=0$, then $w\in[-1,1]$ and all three quantities are $0$; let $h>0$. The set $\{g_{[-1,1]}\le\arcosh(1+h)\}$ is the closed region bounded by the ellipse with foci $\pm1$ and semi-axes $A=1+h$, $B=\sqrt{2h+h^2}$; it is convex, so it suffices that the two disks of radius $h$ centred at $\pm1$ lie in it, i.e.\ (by symmetry and convexity of the disk) that the circle $1+he^{i\alpha}$ does. With $c=\cos\alpha$, $F(c)=(1+hc)^2/A^2+h^2(1-c^2)/B^2$ is a quadratic in $c$ with leading coefficient $h^2/A^2-h^2/B^2<0$, $F(1)=1$ and $F'(1)=2h/(1+h)-2h/(2+h)>0$; a concave function lies below its tangent, so $F(c)\le1$ for $c\le1$. The second inequality is Lemma~\ref{lem:elem}(i). For $E=[a,b]$ apply this after the affine map $w\mapsto\hat w$, which multiplies distances by $2/(b-a)$ and preserves Green functions.
+\end{proof}
+
+\begin{lemma}[Capped sums]\label{lem:cap}
+Let $\lambda>\varphi$, $0<\theta_1<\theta_2<\dots<\theta_J\le1$ with $\theta_{j+1}\ge\lambda\theta_j$, $\sigma>0$ and $L>0$. With $H$ as in Lemma~\ref{lem:H} (and $H(\theta,\theta)=+\infty$),
+\[
+\sum_{j=1}^J\min\{H(\theta_j,\sigma),L\}\le 2L+S(\lambda).
+\]
+\end{lemma}
+
+\begin{proof}
+Let $j^*$ be the largest index with $\theta_{j^*}\le\sigma$ ($j^*=0$ if there is none). Bound the terms $j^*$ and $j^*+1$ (those that exist) by $L$. For $j=j^*-i$ with $i\ge1$: $\theta_j<\sigma$ and $y=\tanh(\theta_j/2)/\tanh(\sigma/2)\le\tanh(\theta_j/2)/\tanh(\theta_{j^*}/2)\le\varphi\,\theta_j/\theta_{j^*}\le\varphi\lambda^{-i}$ by Lemma~\ref{lem:elem}(ii) (all $\theta\le1$). For $j=j^*+1+i$ with $i\ge1$: $\theta_j>\theta_{j^*+1}>\sigma$ and $y=\tanh(\sigma/2)/\tanh(\theta_j/2)\le\tanh(\theta_{j^*+1}/2)/\tanh(\theta_j/2)\le\varphi\lambda^{-i}$. Since $\log\frac{1+y}{1-y}$ is increasing in $y$ and $\varphi\lambda^{-i}<1$, summing over $i\ge1$ on both sides gives at most $S(\lambda)$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:disc}]
+Let $E=[a,N]$, $f=p_1/p_0$ (analytic on $\mathrm{Re}\,w>0$) and $M=\max_E|f|=|f(t^*)|$; if $M=0$ there is nothing to prove, so let $M>0$. Since $a$ and $N$ are odd, some $t_i\in X^+\cap E$ has $|t^*-t_i|\le1$, and $|f(t_i)|<\epsilon$. By the mean value theorem and Cauchy's estimate on the circle $|w-\xi|=\rho$, which lies in $\{\mathrm{Re}\,w\ge a-\rho>0\}$,
+\[
+M<\epsilon+\max_{\xi\in E}|f'(\xi)|\le\epsilon+\frac1\rho\max_{\xi\in E}\ \max_{|w-\xi|=\rho}|f(w)| .
+\]
+Fix $\xi\in E$ and $w$ with $|w-\xi|=\rho$; if $w\in E$, then $|f(w)|\le M$ directly, so let $w\notin E$ and apply Lemma~\ref{lem:bw}. By Lemma~\ref{lem:stadium}, $\tau:=g_E(w,\infty)\le\sqrt{4\rho/(N-a)}\le\sqrt{8\rho/N}$, so $\max\{n-d',0\}\,\tau\le n\sqrt{8\rho/N}\le\sqrt{8\rho/C_N}$ (as $n\le\sqrt{N/C_N}$). For a root $z$ of $p_0$ let $\sigma=g_E(z,\infty)$. The level sets $\{g_E(\cdot,\infty)=s\}$, $s>0$, are the confocal ellipses with foci $a$ and $N$, and $g_E(\cdot,\infty)$ increases outward. The ellipse $\{g_E=\sigma_{\min}\}$ through $0$, $\cosh\sigma_{\min}=1+x$ with $x=2a/(N-a)\le2$, has leftmost point $0$, so $\mathrm{Re}\,z\le0$ gives $\sigma\ge\sigma_{\min}\ge\sqrt{2x/(1+x)}\ge\sqrt{4a/(3(N-a))}$ (Lemma~\ref{lem:elem}(i)). As $a>3\rho$, $\tau<\sigma$, and Lemma~\ref{lem:H} applies with $y=\tanh(\tau/2)/\tanh(\sigma/2)$. If $\sigma\le1$, Lemma~\ref{lem:elem}(ii) gives $y\le\varphi\tau/\sigma\le\varphi\sqrt{4\rho/(N-a)}\sqrt{3(N-a)/(4a)}=\varphi\sqrt{3\rho/a}$; if $\sigma>1$, $y\le\varphi\tau\le\varphi\sqrt{4\rho/a}$ (as $N-a\ge a$). In both cases $y\le2\varphi\sqrt{\rho/a}\le y_1/d$, so each $g_E(w,z)\le2\artanh(y_1/d)$ by Lemmas~\ref{lem:H} and~\ref{lem:elem}(iii); by convexity of $\artanh$ with $\artanh0=0$, $\sum_zg_E(w,z)\le d\cdot2\artanh(y_1/d)\le2\artanh y_1$. Hence, by Lemma~\ref{lem:bw}, $|f(w)|\le Me^G$, and $M<\epsilon+Me^G/\rho$, i.e.\ $M<K\epsilon$.
+\end{proof}
+
+\end{document}

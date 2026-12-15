@@ -4,16 +4,17 @@ Short mathematics notes by Timothy Werby, deposited on [Hexagon](https://hexagon
 the current Hexagon version of each note. The Hexagon page of each note is the record of publication; this copy adds the
 checksums and timestamp proofs.
 
-| Hexagon | Version | Title | Files |
-|---|---|---|---|
-| [2612.00725](https://hexagonmath.org/2612.00725) | 3 | Multiplicative lower bounds for the sign-rank of Kronecker products with hyperplane-arrangement matrices | [`2612.00725/`](2612.00725/) |
-| [2612.00731](https://hexagonmath.org/2612.00731) | 1 | The number of independent sets modulo an odd prime is not definable in the uniform rank logic IFP+R | [`2612.00731/`](2612.00731/) |
-| [2612.00861](https://hexagonmath.org/2612.00861) | 1 | Inner product against linearly many halfspaces: an exponentially small correlation bound at any circuit depth | [`2612.00861/`](2612.00861/) |
-| [2612.00972](https://hexagonmath.org/2612.00972) | 1 | Exact second-order nonlinearity of the cubic power functions $x^{2^{2r}+2^r+1}$ on $\mathbb{F}_{2^{4r}}$ and $\mathbb{F}_{2^{5r}}$ | [`2612.00972/`](2612.00972/) |
-| [2612.01160](https://hexagonmath.org/2612.01160) | 1 | Majority votes of threshold gates computing the parity of the number of inversions need size 2^{(1/2−o(1))n} | [`2612.01160/`](2612.01160/) |
-| [2612.01311](https://hexagonmath.org/2612.01311) | 1 | A weight–window tradeoff for max-pooling readouts: deciding whether the largest degree is odd needs and attains weight $2^{\Theta(n/c)}$ with windows of at most $c$ vertices, $41\sqrt n\le c\le n/2$ | [`2612.01311/`](2612.01311/) |
-| [2612.01574](https://hexagonmath.org/2612.01574) | 1 | Low-degree polynomials on permutation matrices: a proof of the Liebler–Zimmermann bound for the regular module over every field, with an equality theorem | [`2612.01574/`](2612.01574/) |
-| [2612.01854](https://hexagonmath.org/2612.01854) | 2 | The independence number of claw-free graphs is definable in fixed-point logic with counting | [`2612.01854/`](2612.01854/) |
+| Hexagon | Version | Title | Files | Zenodo DOI |
+|---|---|---|---|---|
+| [2612.00725](https://hexagonmath.org/2612.00725) | 3 | Multiplicative lower bounds for the sign-rank of Kronecker products with hyperplane-arrangement matrices | [`2612.00725/`](2612.00725/) |  |
+| [2612.00731](https://hexagonmath.org/2612.00731) | 1 | The number of independent sets modulo an odd prime is not definable in the uniform rank logic IFP+R | [`2612.00731/`](2612.00731/) |  |
+| [2612.00861](https://hexagonmath.org/2612.00861) | 1 | Inner product against linearly many halfspaces: an exponentially small correlation bound at any circuit depth | [`2612.00861/`](2612.00861/) |  |
+| [2612.00972](https://hexagonmath.org/2612.00972) | 1 | Exact second-order nonlinearity of the cubic power functions $x^{2^{2r}+2^r+1}$ on $\mathbb{F}_{2^{4r}}$ and $\mathbb{F}_{2^{5r}}$ | [`2612.00972/`](2612.00972/) |  |
+| [2612.01160](https://hexagonmath.org/2612.01160) | 1 | Majority votes of threshold gates computing the parity of the number of inversions need size 2^{(1/2−o(1))n} | [`2612.01160/`](2612.01160/) |  |
+| [2612.01311](https://hexagonmath.org/2612.01311) | 1 | A weight–window tradeoff for max-pooling readouts: deciding whether the largest degree is odd needs and attains weight $2^{\Theta(n/c)}$ with windows of at most $c$ vertices, $41\sqrt n\le c\le n/2$ | [`2612.01311/`](2612.01311/) |  |
+| [2612.01574](https://hexagonmath.org/2612.01574) | 1 | Low-degree polynomials on permutation matrices: a proof of the Liebler–Zimmermann bound for the regular module over every field, with an equality theorem | [`2612.01574/`](2612.01574/) |  |
+| [2612.01854](https://hexagonmath.org/2612.01854) | 2 | The independence number of claw-free graphs is definable in fixed-point logic with counting | [`2612.01854/`](2612.01854/) |  |
+| [2612.02194](https://hexagonmath.org/2612.02194) | 1 | The intersection of r ≥ 3 majorities on disjoint blocks of odd length m ≥ r^(2+δ) has threshold degree Ω(r log m) for every fixed δ > 0 | [`2612.02194/`](2612.02194/) | [10.5281/zenodo.25216920](https://doi.org/10.5281/zenodo.25216920) |
 
 ## What each folder holds
 
