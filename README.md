@@ -15,6 +15,7 @@ checksums and timestamp proofs.
 | [2612.01574](https://hexagonmath.org/2612.01574) | 1 | Low-degree polynomials on permutation matrices: a proof of the Liebler–Zimmermann bound for the regular module over every field, with an equality theorem | [`2612.01574/`](2612.01574/) |  |
 | [2612.01854](https://hexagonmath.org/2612.01854) | 2 | The independence number of claw-free graphs is definable in fixed-point logic with counting | [`2612.01854/`](2612.01854/) |  |
 | [2612.02194](https://hexagonmath.org/2612.02194) | 2 | The intersection of r ≥ 3 majorities on disjoint blocks of odd length m ≥ r^(2+δ) has threshold degree Ω(r log m) for every fixed δ > 0 | [`2612.02194/`](2612.02194/) | [10.5281/zenodo.25218518](https://doi.org/10.5281/zenodo.25218518) |
+| [2612.02576](https://hexagonmath.org/2612.02576) | 1 | A DNF formula of width h with threshold degree h has at least 2^{h-1} terms | [`2612.02576/`](2612.02576/) |  |
 
 ## What each folder holds
 

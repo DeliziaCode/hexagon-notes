@@ -1,0 +1,241 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[shortlabels]{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A DNF formula of width h with threshold degree h has at least 2\textasciicircum(h-1) terms},pdfauthor={Timothy Werby}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{question}[theorem]{Question}
+\newtheorem*{remarkx}{Remark}
+\newtheorem*{examplex}{Example}
+
+\newcommand{\dpm}{\deg_{\pm}}
+\newcommand{\OR}{\mathrm{OR}}
+\newcommand{\AND}{\mathrm{AND}}
+\newcommand{\R}{\mathbb{R}}
+
+\title{A DNF formula of width $h$ with threshold degree $h$\\ has at least $2^{h-1}$ terms}
+\author{Timothy Werby\\ {\small Independent Researcher, San Francisco}\\ {\small ORCID 0009-0007-6424-8303}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The threshold degree of a Boolean function is the least degree of a real polynomial that is positive on its true inputs and negative on its false inputs. For every $h\ge1$, every DNF with fewer than $2^{h-1}$ terms, each of width at most $h$, has threshold degree at most $h-1$. Parity on $h$ variables, a DNF with $2^{h-1}$ terms of width $h$, shows that the bound is exact. Consequently the read-once OR of $w$ ANDs of $h$ variables each has threshold degree $h$ if and only if $w\ge2^{h-1}$. With Sherstov's composition theorem and known approximations of OR, the same method gives this formula threshold degree $\Theta_\delta(\min\{w,h,\sqrt{h\log w}\})$ for every fixed $\delta>0$, all $h\ge1$ and all $w\ge\max\{2,h^{1/2+\delta}\}$. At the leaves of Klivans and Servedio's decision-list construction, the sharper bound for small width gives threshold degree $O(n^{1/3}(\log s)^{2/3})$ for $s$-term DNF ($s\ge2$) and $O((n\log n)^{1/3})$ for read-once DNF on $n\ge2$ variables.
+\end{abstract}
+
+\section{Introduction}
+
+A real polynomial $p$ on $\{0,1\}^n$ \emph{sign-represents} $f:\{0,1\}^n\to\{0,1\}$ if $p(x)>0$ whenever $f(x)=1$ and $p(x)<0$ whenever $f(x)=0$. The \emph{threshold degree} $\dpm(f)$ is the least degree of such a polynomial; it is at most $n$. Threshold degree matters for learning: a class of functions on $n$ variables whose threshold degree is at most $d$ can be learned in Valiant's PAC model in time $n^{O(d)}$, times a polynomial in the inverse accuracy and the logarithm of the inverse confidence, by linear programming over the monomials of degree at most $d$, and this is how Klivans and Servedio~\cite{KS04} learn DNF formulas in time $2^{\tilde O(n^{1/3})}$. Minsky and Papert~\cite{MP69} (see~\cite[Sect.~1.1]{OS10}) showed that parity on $n$ variables has threshold degree $n$ and that a read-once DNF on $n$ variables can have threshold degree $\Omega(n^{1/3})$; Klivans and Servedio~\cite[Theorem~2]{KS04} proved that every DNF with $s\ge2$ terms on $n$ variables has threshold degree $O(n^{1/3}\log s)$. A subscript on $O$, $\Theta$ or $\Omega$ means that the implied constants depend only on that parameter.
+
+A DNF is a disjunction of terms, each a conjunction of literals; its \emph{width} is the largest number of literals in a term, and it is \emph{read-once} if no variable occurs in more than one of its literals. For integers $w,h\ge1$ let $\OR_w\circ\AND_h$ be the read-once DNF with $w$ terms on pairwise disjoint sets of $h$ variables, and $D(w,h)=\dpm(\OR_w\circ\AND_h)$.
+
+\begin{theorem}\label{thm:main}
+For every integer $h\ge1$, every DNF formula with fewer than $2^{h-1}$ terms, each of width at most $h$, has threshold degree at most $h-1$. Parity on $h$ variables is a DNF with $2^{h-1}$ terms of width $h$ and has threshold degree $h$. Consequently, for all integers $w,h\ge1$, $D(w,h)=h$ if and only if $w\ge2^{h-1}$.
+\end{theorem}
+
+Equivalently, the first assertion of Theorem~\ref{thm:main} is the statement of the title: a DNF of width $h\ge1$ whose threshold degree equals $h$ has at least $2^{h-1}$ terms.
+
+\paragraph{Scope.} Theorem~\ref{thm:main} holds for every $h\ge1$ and every DNF formula: terms may share variables and contain negated literals, and the number of variables is arbitrary. It is an upper bound, $h-1$, on the threshold degree, not its value. It does not say that a width-$h$ DNF with $2^{h-1}$ or more terms has threshold degree $h$: for $h\ge2$ and $n\ge2h$, the DNF of all $\binom nh\ge2^h$ monotone terms of width $h$ on $n$ variables computes $[\,x_1+\dots+x_n\ge h\,]$, which has threshold degree $1$.
+
+Idea of the proof: give the $i$-th term of a DNF with $s$ terms of width at most $h$ the count $c_i$, its number of satisfied literals plus $h$ minus its width, so that $c_i=h$ exactly when the term is satisfied. If a univariate polynomial $q$ has $|q|\le1$ at $0,1,\dots,h-1$ and $q(h)>2s-1$, then $\sum_iq(c_i)-s-\eta$ sign-represents the DNF for every $0<\eta<q(h)-(2s-1)$; at degree $h-1$, Lagrange interpolation shows that the largest possible value of $|q(h)|$ is exactly $2^h-1$.
+
+The same extremal quantity governs $D(w,h)$ for all $w$:
+
+\begin{theorem}\label{thm:order}
+There are absolute constants $c,C>0$ such that for all integers $w,h\ge1$,
+\[
+c\cdot\min\big\{w,\ h,\ \sqrt{h\ln(2+w/\sqrt h)}\big\}\ \le\ D(w,h)
+\quad\text{and}\quad
+D(w,h)\ \le\ \min\big\{w,\ h,\ \lceil C\sqrt{h\ln(2w)}\,\rceil\big\}.
+\]
+Hence, for every fixed $\delta>0$ and all $h\ge1$ and $w\ge\max\{2,h^{1/2+\delta}\}$, we have $D(w,h)=\Theta_\delta(\min\{w,h,\sqrt{h\log w}\})$; and for every fixed $C_2\ge1$, $D(w,h)=\Theta_{C_2}(w)$ for all $h\ge1$ and $w\le C_2\sqrt h$.
+\end{theorem}
+
+\paragraph{Plan of the note.} Section~\ref{sec:prelim} sets up notation and the extremal quantity $M_d(h)$. Section~\ref{sec:full} proves Theorem~\ref{thm:main} from Proposition~\ref{prop:lin} (a DNF with $s$ terms of width at most $h$ has threshold degree at most $d$ whenever $M_d(h)>2s-1$) and Lemma~\ref{lem:mfull} ($M_{h-1}(h)=2^h-1$). Section~\ref{sec:order} proves Theorem~\ref{thm:order}: the upper bound is Proposition~\ref{prop:lin} with a known approximation of OR, and the lower bound is Sherstov's composition theorem with Lemmas~\ref{lem:rcheb}--\ref{lem:growth}. Section~\ref{sec:ks} puts the upper bound of Section~\ref{sec:order} into Klivans and Servedio's decision-list construction.
+
+\paragraph{Credit.} Proposition~\ref{prop:lin} is the construction of~\cite[Theorem~1]{KS04} with the best univariate polynomial in place of a power of a Chebyshev polynomial; a sum of approximants as a sign-representation goes back to Beigel, Reingold and Spielman~\cite[Lemma~10]{BRS95}, and the read-once case is Sherstov's~\cite[Theorem~6.12]{She18} with a constant denominator ($d_0=0$ in the notation of Section~\ref{sec:order}). The lower bound of Theorem~\ref{thm:order} is Sherstov's~\cite[Theorem~6.9]{She18} with an error $\varepsilon$ that may tend to $0$ (see Theorem~\ref{thm:she}) combined with the vanishing-error lower bound for OR~\cite{BCWZ99,BT22} and Minsky and Papert's bound; Sherstov's~\cite[Theorem~6.14]{She18} determines $D(w,h)$ up to a factor $O(\log w)$ for $w\ge2$. The upper bound $O(\sqrt{h\log w})$ for $w\ge2$ is~\cite[Lemma~8]{BT22}. Section~\ref{sec:ks} uses Klivans and Servedio's argument~\cite{KS04} with a sharper bound at the leaves; with Alman, Chan and Williams' polynomial~\cite[Theorem~1.2]{ACW16} at the leaves, that argument already gives Theorem~\ref{thm:ks} whenever $s\ge n^c$ for a constant $c>0$. To our knowledge, Theorem~\ref{thm:main} and the two-sided bound of Theorem~\ref{thm:order} have not been stated before.
+
+\section{Preliminaries}\label{sec:prelim}
+
+We write $\ln$ for the natural logarithm; inside $O(\cdot)$, $\Theta(\cdot)$ and $\Omega(\cdot)$ we write $\log$, and the base does not matter. For a statement $P$, $[P]$ is $1$ if $P$ holds and $0$ otherwise. For $T\subseteq\{1,\dots,h\}$, $1_T\in\{0,1\}^h$ is the indicator vector of $T$; $1^h$ is the all-ones vector, and $|y|$ is the Hamming weight of $y\in\{0,1\}^h$.
+
+A literal $x_j$ or $\neg x_j$ is arithmetized as $x_j$ or $1-x_j$. If $p$ sign-represents $f$ and every variable of $f$ is replaced by a literal in new variables or by a constant, the resulting polynomial sign-represents the resulting function and has degree at most $\deg p$. Hence $D(w,h)$ is non-decreasing in $w$ and in $h$ (to pass from $(w,h)$ to $(w',h')$ with $w'\le w$ and $h'\le h$, set every variable of $w-w'$ terms to $0$ and $h-h'$ variables of each remaining term to $1$), and every read-once DNF with at most $w$ terms of width at most $h$ has threshold degree at most $D(w,h)$. Averaging a polynomial on $\{0,1\}^h$ over all permutations of the coordinates gives a polynomial of no larger degree in $|y|$~\cite{MP69}; we call this \emph{symmetrization}.
+
+\begin{lemma}[Minsky and Papert]\label{lem:mp}
+(a) For every $h\ge1$, parity on $h$ variables has threshold degree $h$ {\cite{MP69}; see \cite[Corollary~3.2]{OS10}}. (b) For every $m\ge1$, $D(m,4m^2)\ge m$ {\cite[Theorem~8]{KS04}}.
+\end{lemma}
+
+For integers $h\ge1$ and $d\ge0$ let
+\[
+M_d(h)=\sup\big\{|q(h)|:\ q\in\R[z],\ \deg q\le d,\ |q(k)|\le1\text{ for }k=0,1,\dots,h-1\big\};
+\]
+this is a value in $[1,\infty]$. For $d\ge h$ it is $+\infty$ (interpolate). For $d\le h-1$ a polynomial of degree at most $d$ is determined by its values at $0,\dots,d$, so the supremum is a finite maximum; $M_0(h)=1$, and $M_d(h)$ is non-decreasing in $d$. For real $x$ let $m_h(x)$ be the least $d\in\{0,\dots,h-1\}$ with $M_d(h)\ge x$, and $m_h(x)=h$ if there is none; $m_h$ is non-decreasing in $x$. Thus, when $m_h(x)<h$, it is the least degree of a univariate polynomial that is at most $1$ in absolute value at $0,\dots,h-1$ and at least $x$ in absolute value at $h$. By Proposition~\ref{prop:lin} below, every DNF with $s$ terms of width at most $h$ has threshold degree at most the least $d$ with $M_d(h)>2s-1$, and Section~\ref{sec:order} shows that $m_h$ also controls the lower bound for $\OR_w\circ\AND_h$.
+
+\begin{examplex}
+For $h=3$: $M_0(3)=1$; $M_1(3)=2$, attained by $q(z)=z-1$; and $M_2(3)=7$, attained by $q(z)=2z^2-4z+1$, which takes the values $1,-1,1,7$ at $z=0,1,2,3$. By Proposition~\ref{prop:lin} with $d=2$, every DNF with at most $3$ terms of width at most $3$ has threshold degree at most $2$: for $0<\eta<7-(2s-1)$ the polynomial $\sum_iq(c_i)-s-\eta$ of the idea of the proof sign-represents it. Parity on $3$ variables, a DNF with $4$ terms of width $3$, has threshold degree $3$, and $7=2\cdot4-1$ is exactly where the condition $M_2(3)>2s-1$ fails.
+\end{examplex}
+
+\section{Full threshold degree}\label{sec:full}
+
+\begin{proposition}\label{prop:lin}
+Let $h,s\ge1$ and $d\ge0$ be integers and let $f=T_1\vee\dots\vee T_s$ be a DNF whose terms have widths $h_1,\dots,h_s\le h$. If $M_d(h)>2s-1$, then $\dpm(f)\le d$.
+\end{proposition}
+
+\begin{proof}
+As $M_d(h)$ is a supremum exceeding $2s-1$, some $q$ of degree at most $d$ has $|q(k)|\le1$ for $k<h$ and $|q(h)|=M$ for a real $M>2s-1$; replacing $q$ by $-q$ if necessary, we may assume $q(h)=-M$. Choose $\varepsilon>0$ with $s\varepsilon<(M-1)/2-(s-1)$, and put $g(z)=-(1+q(z))/2-\varepsilon$, so that $g(k)\in[-1-\varepsilon,-\varepsilon]$ for $k<h$ and $g(h)=(M-1)/2-\varepsilon$. Let $c_i(x)=(h-h_i)+\sum_{\ell\in T_i}\ell(x)$, where the sum runs over the $h_i$ literal occurrences of $T_i$ (with repetition, as in its width), an affine function with values in $\{0,\dots,h\}$ that equals $h$ exactly when $T_i$ is satisfied (a term containing a variable and its negation is never satisfied and has $c_i\le h-1$). Then $P=\sum_{i=1}^sg(c_i(x))$ has degree at most $d$. If no term is satisfied, $P(x)\le-s\varepsilon<0$. If some term is satisfied, then, as every other term contributes at least $-1-\varepsilon$ (because $g(h)=(M-1)/2-\varepsilon>-\varepsilon$), $P(x)\ge(M-1)/2-\varepsilon-(s-1)(1+\varepsilon)=[(M-1)/2-(s-1)]-s\varepsilon>0$ by the choice of $\varepsilon$.
+\end{proof}
+
+\begin{lemma}\label{lem:mfull}
+For every $h\ge1$, $M_{h-1}(h)=2^h-1$.
+\end{lemma}
+
+\begin{proof}
+By Lagrange interpolation on $\{0,\dots,h-1\}$, every $q$ of degree at most $h-1$ satisfies $q(h)=\sum_{k=0}^{h-1}q(k)\ell_k(h)$ with
+\[
+\ell_k(h)=\prod_{r\ne k}\frac{h-r}{k-r}=\frac{h!/(h-k)}{k!\,(-1)^{h-1-k}(h-1-k)!}=(-1)^{h-1-k}\binom hk .
+\]
+So $|q(h)|\le\sum_{k<h}\binom hk=2^h-1$, with equality for $q(k)=(-1)^{h-1-k}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $f$ have $s<2^{h-1}$ terms of width at most $h$. If $s=0$, $f$ is constant. Otherwise $M_{h-1}(h)=2^h-1>2s-1$ by Lemma~\ref{lem:mfull}, and Proposition~\ref{prop:lin} with $d=h-1$ gives $\dpm(f)\le h-1$. For parity, let $T_1,\dots,T_{2^{h-1}}$ be the subsets of $\{1,\dots,h\}$ of odd size; the term $\bigwedge_{i\in T_j}z_i\wedge\bigwedge_{i\notin T_j}\neg z_i$ is satisfied exactly at $z=1_{T_j}$, so their disjunction is parity $[\,|z|\text{ odd}\,]$ (for $h=2$: $(z_1\wedge\neg z_2)\vee(\neg z_1\wedge z_2)$, two terms of width $2$), which has threshold degree $h$ by Lemma~\ref{lem:mp}(a). Writing $x_{j,1},\dots,x_{j,h}$ for the variables of the $j$-th term of $\OR_{2^{h-1}}\circ\AND_h$ and substituting $x_{j,i}=z_i$ for $i\in T_j$ and $x_{j,i}=1-z_i$ for $i\notin T_j$ gives this DNF, so $D(2^{h-1},h)\ge h$. As $D(w,h)\le h$ (Proposition~\ref{prop:lin} with $d=h$) and $D$ is non-decreasing in $w$, $D(w,h)=h$ for $w\ge2^{h-1}$, and $D(w,h)\le h-1$ for $w<2^{h-1}$ by the first statement.
+\end{proof}
+
+\section{\texorpdfstring{The order of $D(w,h)$}{The order of D(w,h)}}\label{sec:order}
+
+The upper bound in Theorem~\ref{thm:order} is $\min\{w,h\}$ together with Corollary~\ref{cor:leaf}, which comes from Proposition~\ref{prop:lin} and Lemma~\ref{lem:approx} (a lower bound on $M_d(h)$ from the approximate degree of OR). The lower bound combines Sherstov's Theorem~\ref{thm:she} with Lemma~\ref{lem:rcheb} (which turns an upper bound on $M_d(h)$ into a lower bound on Sherstov's measure $R(\AND_h,0,d)$), Lemma~\ref{lem:cap} (the resulting bound in terms of $m_h$) and Lemma~\ref{lem:growth} (a lower bound on $m_h$ from the approximate degree of OR), together with the Minsky--Papert bound of Lemma~\ref{lem:mp}(b) when $w$ is small compared with $\sqrt h$.
+
+A polynomial $p$ \emph{approximates} $f:\{0,1\}^h\to\R$ \emph{within} $\varepsilon$ if $|p(z)-f(z)|\le\varepsilon$ for every $z\in\{0,1\}^h$. ``Values $\pm1$'' means that $\OR_h$ is encoded as $+1$ when true and $-1$ when false, and ``values $0,1$'' means the usual encoding; changing the encoding doubles or halves the error.
+
+\begin{lemma}\label{lem:approx}
+There is an absolute constant $C_1\ge1$ such that $M_d(h)\ge x$ for all integers $h\ge1$, all reals $x\ge2$ and all integers $d\ge C_1\sqrt{h\ln x}$.
+\end{lemma}
+
+\begin{proof}
+By~\cite{BCWZ99} in the form~\cite[Theorem~14]{BT22}, there is $C_0$ such that for every $h\ge1$ and $\varepsilon\in[3^{-h},2/3]$ some polynomial $p$ of degree at most $C_0\sqrt{h\ln(1/\varepsilon)}$ approximates $\OR_h$ (values $\pm1$) within $\varepsilon$. Put $C_1=\max\{1,C_0\}$ and $\varepsilon=2/(x+1)$. If $\varepsilon<3^{-h}$, then $x>3^h$, so $d\ge C_1\sqrt{h\ln x}>h\sqrt{\ln3}>h$ and $M_d(h)=\infty$. Otherwise, as $\AND_h(z)=1-\OR_h(1^h-z)$ in values $0,1$, the polynomial $a(z)=(1-p(1^h-z))/2$ approximates $\AND_h$ (values $0,1$) within $\varepsilon/2=1/(x+1)$, and its degree is at most $C_0\sqrt{h\ln((x+1)/2)}\le d$. Its symmetrization $\bar a$ has $|\bar a(k)|\le1/(x+1)$ for $k<h$ and $\bar a(h)\ge x/(x+1)$, and $q=(x+1)\bar a$ gives $M_d(h)\ge x$.
+\end{proof}
+
+\begin{corollary}[Leaf bound; the name is explained in Section~\ref{sec:ks}]\label{cor:leaf}
+For all integers $s,t\ge1$, every DNF with at most $s$ terms, each of width at most $t$, has threshold degree at most $\min\{t,\lceil C_1\sqrt{t\ln(2s)}\,\rceil\}$.
+\end{corollary}
+
+\begin{proof}
+The bound $t$ holds by Proposition~\ref{prop:lin} with $d=t$ ($M_t(t)=\infty$). With $d=\lceil C_1\sqrt{t\ln(2s)}\rceil$, Lemma~\ref{lem:approx} at $x=2s$ gives $M_d(t)\ge2s>2s-1$, and Proposition~\ref{prop:lin} applies (a DNF with no terms is constant).
+\end{proof}
+
+For $t=n$ this is the bound $O(\sqrt{n\log s})$ that Bun and Thaler state for every DNF of size $s\ge2$~\cite[p.~105]{BT22}, and for read-once DNF it is~\cite[Lemma~8]{BT22} after De Morgan. For the lower bound we use Sherstov's measure~\cite[Definition~6.4]{She18}: for $f:X\to\{0,1\}$ on a finite set $X$ and integers $d_0,d_1\ge0$, $R(f,d_0,d_1)$ is the infimum of the $\varepsilon>0$ for which there are polynomials $p_0,p_1$ of degrees at most $d_0,d_1$ with $|p_1(x)|<\varepsilon p_0(x)$ whenever $f(x)=0$ and $|p_0(x)|<\varepsilon p_1(x)$ whenever $f(x)=1$. These inequalities force $p_0>0$ where $f=0$ and $p_1>0$ where $f=1$; thus $|p_1/p_0|<\varepsilon$ where $f=0$ and $|p_0/p_1|<\varepsilon$ where $f=1$ ($p_0$ may vanish where $f=1$, so each ratio is taken only on its own set of inputs). If no $\varepsilon$ works, $R(f,d_0,d_1)=\infty$.
+
+\begin{theorem}[{Sherstov~\cite[Theorem~6.9]{She18}}]\label{thm:she}
+Let $d_0,d_1\ge0$ be integers, $X$ a finite subset of $\R^m$, $f:X\to\{0,1\}$ and $\varepsilon\ge0$ real. If $R(f,d_0,d_1)>\varepsilon$, then $\dpm(\OR_n\circ f)\ge\min\{\lfloor\varepsilon^2n\rfloor(d_0+1),\,d_1+1\}$ for every $n\ge1$, where $\OR_n\circ f:X^n\to\{0,1\}$ is $(x^1,\dots,x^n)\mapsto f(x^1)\vee\dots\vee f(x^n)$.
+\end{theorem}
+
+\begin{lemma}\label{lem:rcheb}
+For all integers $h\ge1$ and $0\le d\le h-1$ and every $0<\varepsilon<1$: if $M_d(h)<1/\varepsilon^2$, then $R(\AND_h,0,d)>\varepsilon$.
+\end{lemma}
+
+\begin{proof}
+Let $\delta=M_d(h)^{-1/2}$, which exceeds $\varepsilon$. We show that $\delta$ is not witnessed. Since polynomials that witness some $\varepsilon'$ in the definition of $R$ witness every larger number too, every witnessed number then exceeds $\delta$, so $R(\AND_h,0,d)\ge\delta>\varepsilon$. Suppose $\delta$ were witnessed by $p_0=c$, a constant, and $p_1$. Then $c>0$, and after dividing by $c$, $|p_1(y)|<\delta$ for $y\ne1^h$ and $p_1(1^h)>1/\delta$. Symmetrizing gives a univariate $q$ of degree at most $d$ with $|q(k)|<\delta$ for $k<h$ and $q(h)>1/\delta$, and then $q/\delta$ has value greater than $\delta^{-2}=M_d(h)$ at $h$ while $|q(k)/\delta|<1$ for $k<h$, a contradiction.
+\end{proof}
+
+\begin{lemma}\label{lem:cap}
+For all integers $w,h\ge1$ and $1\le k\le w$: $D(w,h)\ge\min\{k,\,m_h(w/k)\}$.
+\end{lemma}
+
+\begin{proof}
+Let $d=m_h(w/k)-1$; if $d<0$ there is nothing to prove. Otherwise $d\le h-1$ and $M_d(h)<w/k$ by the minimality of $m_h(w/k)$; as $M_d(h)\ge1$, $k<w$. With $\varepsilon=\sqrt{k/w}\in(0,1)$, Lemma~\ref{lem:rcheb} gives $R(\AND_h,0,d)>\varepsilon$, and Theorem~\ref{thm:she} with $n=w$, $d_0=0$, $d_1=d$ gives $D(w,h)\ge\min\{k,d+1\}$.
+\end{proof}
+
+Sherstov's Corollary~6.10~\cite{She18}, which allows every error $\varepsilon\ge0$, gives
+\[D(w,h)\ge\min\{k,\lceil m_h((w/k)^2-1)/2\rceil\}\]
+(in Sherstov's notation take $d=0$, $n=w$ and $\varepsilon=(k/w)^2$, and symmetrize); for $w\ge2k$ this is within a factor $2$ of Lemma~\ref{lem:cap}.
+
+\begin{lemma}\label{lem:growth}
+There is an absolute constant $c_0\in(0,1/2]$ such that $m_h(x)\ge c_0\sqrt{h\ln x}$ for every integer $h\ge1$ and every real $6\le x\le2^{h+1}$.
+\end{lemma}
+
+\begin{proof}
+By~\cite[Theorem~51]{BT22} there is $c_1>0$ such that every polynomial approximating $\OR_h$ (values $\pm1$) within $\varepsilon\in[2^{-h},1/3]$ has degree at least $c_1\sqrt{h\ln(1/\varepsilon)}$. Put $c_0=\min\{1/2,\,c_1\sqrt{\ln3/\ln6}\}$. If $m_h(x)=h$, then $c_0\sqrt{h\ln x}\le\frac12\sqrt{h(h+1)\ln2}\le h$. Otherwise $d=m_h(x)\le h-1$ and some $q$ of degree at most $d$ has $|q(k)|\le1$ for $k<h$ and $|q(h)|\ge x$. Then $r=q/q(h)$ has $r(h)=1$ and $|r(k)|\le1/x$ for $k<h$, so $1-r(h-|y|)$ approximates $\OR_h$ (values $0,1$) within $1/x$, that is, within $2/x\in[2^{-h},1/3]$ in values $\pm1$. Hence $d\ge c_1\sqrt{h\ln(x/2)}\ge c_0\sqrt{h\ln x}$, as $\ln(x/2)\ge(\ln3/\ln6)\ln x$ for $x\ge6$.
+\end{proof}
+
+\begin{remarkx}
+Coppersmith and Rivlin~\cite{CR92} determined the order of $m_h(x)$: by Erd\'elyi's form of their result~\cite[Theorem~2.2]{Erd16} there are absolute constants $c',C'>0$ with $c'\min\{\sqrt{h\ln x},h\}\le m_h(x)\le C'\min\{\sqrt{h\ln x},h\}+4$ for all $h\ge1$ and $x>2$.\footnote{Erd\'elyi~\cite[p.~3]{Erd16} attributes this order to Coppersmith and Rivlin. With $Q(j)=q(h-j)$, the least $d$ with $M_d(h)>x$ is his $\mu_\infty(h,1/x)$ (his complex coefficients give the same value: multiply a complex polynomial by a constant of modulus $1$ so that $Q(0)\ge0$, then take real parts). As $m_h$ uses $\ge$ where $\mu_\infty$ uses $>$, $\mu_\infty(h,1/x')\le m_h(x)\le\mu_\infty(h,1/x)$ for $2\le x'<x$, so his Theorem~2.2, applied at every such $x'$ for the lower bound, gives the stated bounds.} Lemma~\ref{lem:growth} is the part of this we use, with a short proof.
+\end{remarkx}
+
+\begin{proof}[Proof of Theorem~\ref{thm:order}]
+\emph{Upper bound.} $D(w,h)\le h$ by Proposition~\ref{prop:lin} with $d=h$. Also $D(w,h)\le w$: with $e_j(x)$ the number of variables of term $j$ equal to $1$, the polynomial $\frac12-\prod_{j=1}^w(h-e_j(x))$, of degree $w$, is $\frac12$ when some term is satisfied and at most $-\frac12$ otherwise. Corollary~\ref{cor:leaf} with $s=w$, $t=h$ gives $D(w,h)\le\lceil C_1\sqrt{h\ln(2w)}\rceil$; take $C=C_1$.
+
+\emph{Lower bound.} Put $y=w/\sqrt h$. For $h\ge4$, Lemma~\ref{lem:mp}(b) with $m=\min\{w,\lfloor\sqrt h/2\rfloor\}$ (so $4m^2\le h$ and $m\le w$) and monotonicity give $D(w,h)\ge\min\{w,\lfloor\sqrt h/2\rfloor\}\ge\min\{w,\sqrt h/4\}$, and this also holds for $h\le3$, where $D(w,h)\ge1>\sqrt h/4$. If $y\le34$, then $\ln(2+y)\le\ln36<4$, so $\sqrt h/4\ge\frac18\sqrt{h\ln(2+y)}$ and $D(w,h)\ge\frac18\min\{w,\sqrt{h\ln(2+y)}\}$. If $y>34$, the idea is to apply Lemma~\ref{lem:cap} with $k\approx w/\sqrt y$, so that $k$ is about $\sqrt{hy}\ge\sqrt{h\ln y}$ while $w/k\approx\sqrt y$ still makes $m_h(w/k)$ of order $\min\{h,\sqrt{h\ln y}\}$. Precisely, let $K=\sqrt{2+y}\ge6$ and $k=\lfloor w/K\rfloor$. Since $w/K=\sqrt h\,y/\sqrt{2+y}>1$, we have $k\ge w/(2K)=\frac12\sqrt{hy}\sqrt{y/(2+y)}\ge\frac13\sqrt{hy}$ (as $y/(2+y)\ge34/36$) and $\sqrt{hy}\ge\sqrt{h\ln(2+y)}$ (as $y\ge\ln(2+y)$), and $w/k\ge K$. If $w/k\le2^{h+1}$, Lemma~\ref{lem:growth} and monotonicity give $m_h(w/k)\ge m_h(K)\ge c_0\sqrt{h\ln K}=(c_0/\sqrt2)\sqrt{h\ln(2+y)}$. If $w/k>2^{h+1}$, then $w/k>2^h-1\ge M_d(h)$ for every $d\le h-1$ (Lemma~\ref{lem:mfull}), so $m_h(w/k)=h$. Lemma~\ref{lem:cap} gives $D(w,h)\ge\min\{\frac13,c_0/\sqrt2\}\cdot\min\{h,\sqrt{h\ln(2+y)}\}$. So the lower bound holds with $c=\min\{1/8,c_0/\sqrt2\}$.
+
+\emph{Consequences.} Let $\delta>0$ and $w\ge\max\{2,h^{1/2+\delta}\}$. Then $\ln(2w)\le2\ln w$ and $\sqrt{h\ln w}\ge\sqrt{\ln2}>\frac12$, so the upper bound is at most $(\sqrt2\,C_1+2)\min\{w,h,\sqrt{h\ln w}\}$; and $\sqrt h\le w^{1/(1+2\delta)}$ gives $\ln(2+y)\ge\ln(w/\sqrt h)\ge\frac{2\delta}{1+2\delta}\ln w$, so the lower bound is at least $c\sqrt{2\delta/(1+2\delta)}\,\min\{w,h,\sqrt{h\ln w}\}$. If $w\le C_2\sqrt h$, the lower bound gives $D(w,h)\ge c\min\{w,\sqrt{h\ln 2}\}$ (as $\sqrt{h\ln2}<h$ for $h\ge1$)${}\ge(c\sqrt{\ln2}/C_2)\,w$.
+\end{proof}
+
+\begin{remarkx}
+For all $w\ge1$ and $h\ge16$ the ratio of the upper to the lower bound in Theorem~\ref{thm:order} is $O(\sqrt{\log h/\log\log h})$; along a sequence of pairs $(w,h)$ it tends to infinity exactly when $w/\sqrt h\to\infty$ and $\ln(w/\sqrt h)=o(\ln w)$. For example, $w=\lceil\sqrt h\ln h\rceil$ gives a ratio of order $\sqrt{\ln h/\ln\ln h}$.
+
+To see this, write $y=w/\sqrt h$, $A=\sqrt{h\ln(2+y)}$ and $B=\sqrt{h\ln(2w)}$; as $B\ge\sqrt{\ln2}$, up to absolute constant factors the lower bound is $\min\{w,h,A\}$ and the upper bound is $\min\{w,h,B\}$. On pairs with $y\le Y$ for a constant $Y$, $h\ge\sqrt h\ge w/Y$ and $A\ge\sqrt{h\ln2}\ge w\sqrt{\ln2}/Y$, so the lower bound is $\Omega_Y(w)$ and the ratio is bounded; hence a diverging ratio forces $y\to\infty$. Once $y\ge2$, $w=y\sqrt h>A$; then the ratio is at most a constant when $A\ge h$, and at most a constant times $\min\{w,B\}/A=\min\{y,\sqrt{\ln(2w)}\}/\sqrt{\ln(2+y)}\le B/A$ when $A<h$. So divergence also forces $\ln(2+y)=o(\ln(2w))$, which for $y\to\infty$ is the stated condition. Conversely, under the condition $\ln y=o(\ln h)$, so $h\to\infty$ and $\ln(2w)=\ln(2y)+\frac12\ln h=O(\ln h)$, and $w/A=y/\sqrt{\ln(2+y)}$, $h/A=\sqrt{h/\ln(2+y)}$ and $B/A$ all tend to infinity, hence so does the ratio. For the bound on the ratio, let $h\ge16$, $y\ge2$ and $A<h$ (otherwise the ratio is bounded, as shown). If $y\le\sqrt{\ln h}$, the bound $y/\sqrt{\ln(2+y)}$, which is increasing in $y$, is at most $\sqrt{\ln h/\ln(2+\sqrt{\ln h})}\le\sqrt{2\ln h/\ln\ln h}$. If $y>\sqrt{\ln h}$, then $\ln(2+y)>\frac12\ln\ln h$ and $\ln(2w)=\ln(2y)+\frac12\ln h\le2\ln(2+y)+\frac12\ln h$, so $B/A\le\sqrt{2+\ln h/\ln\ln h}$. Either way the ratio is $O(\sqrt{\log h/\log\log h})$.
+\end{remarkx}
+
+\begin{question}\label{q:band}
+Is there an absolute constant $c>0$ with $D(w,h)\ge c\,w$ for every $w\ge2$ and every $h\ge w^2/\ln w$?
+\end{question}
+
+A positive answer would give, with $w=\lfloor(n\ln n)^{1/3}/2\rfloor$ terms of width $\lfloor n/w\rfloor$, a read-once DNF on $n$ variables with threshold degree $\Omega((n\log n)^{1/3})$ for all sufficiently large $n$, matching Theorem~\ref{thm:ro}.
+
+\section{Klivans and Servedio's bound with a sharper leaf bound}\label{sec:ks}
+
+An \emph{$r$-decision list} $(K_1,f_1),\dots,(K_R,f_R)$ computes, on input $x$, the value $f_j(x)$ for the least $j$ with $K_j(x)=1$, where each $K_j$ is a conjunction of at most $r$ literals. Klivans and Servedio~\cite[Lemmas~5 and~10, proof of Theorem~2]{KS04} write an $s$-term DNF on $n$ variables, for every $1\le t\le n$, as an $r$-decision list with $r\le(2n/t)\ln s+1$ in which each $f_j$ is a DNF with at most $s$ terms, of width at most $t$ and possibly constant. They sign-represent it by $\sum_jA_j\tilde K_j(x)P_j(x)$, where $\tilde K_j$ is the product of the literals of $K_j$, $P_j$ sign-represents $f_j$ with $|P_j|\ge1$ on the cube, and the positive constants $A_j$ decrease fast enough~\cite[polynomial~(1)]{KS04}; its degree is at most $r+\max_j\deg P_j$. We call a bound on the threshold degree of the DNFs $f_j$ a \emph{leaf bound}. Their leaf bound is $O(\sqrt t\log s)$ for $s\ge2$~\cite[Theorem~1]{KS04}; the one change below is to use Corollary~\ref{cor:leaf} instead.
+
+\begin{theorem}\label{thm:ks}
+For all integers $n\ge1$, $s\ge2$ and $1\le t\le n$, every DNF $f$ on $n$ variables with at most $s$ terms has $\dpm(f)\le(2n/t)\ln s+1+\min\{t,\lceil C_1\sqrt{t\ln(2s)}\,\rceil\}$. Consequently $\dpm(f)=O(n^{1/3}(\log s)^{2/3})$.
+\end{theorem}
+
+\begin{proof}
+The first bound is the construction above with Corollary~\ref{cor:leaf} at the leaves (if the list from~\cite[Lemma~5]{KS04} leaves an input uncovered, append the empty conjunction with the list's default output, a constant). For the second, let $u=n^{2/3}(\ln s)^{1/3}$. If $\ln s>n$, then $\dpm(f)\le n<n^{1/3}(\ln s)^{2/3}$. Otherwise $u\le n$, and $t=\lceil u\rceil$ satisfies $1\le t\le n$ and $t\le2u$, since $u\ge(\ln2)^{1/3}>\frac12$. Then $(2n/t)\ln s\le2n^{1/3}(\ln s)^{2/3}$ and $C_1\sqrt{t\ln(2s)}\le2C_1\sqrt{u\ln s}=2C_1n^{1/3}(\ln s)^{2/3}$, using $\ln(2s)\le2\ln s$; the remaining additive $2$ (the $+1$ of the bound and the $+1$ from the ceiling) is less than $3n^{1/3}(\ln s)^{2/3}$, as $(\ln2)^{2/3}>2/3$.
+\end{proof}
+
+\begin{remarkx}
+Alman, Chan and Williams~\cite[Theorem~1.2]{ACW16} construct a univariate polynomial $p$ of degree $O(\sqrt{t\log(st)})$ that is at most $1$ in absolute value on $\{0,\dots,t\}$ and at least $s$ from $t+1$ on; on their p.~6 they compare the resulting bound for an OR of threshold functions with~\cite[Theorem~1]{KS04}. With target $2s$ in place of $s$ and $q(z)=p(z+1)$, so that $|q|\le1$ at $0,\dots,t-1$ and $q(t)\ge2s>2s-1$, Proposition~\ref{prop:lin} gives the leaf bound $O(\sqrt{t\log(st)})$ for $s\ge2$. Optimizing $t$ then gives $O(n^{1/3}(\log s\cdot\log(sn))^{1/3})$ for $s\ge2$, which is the bound of Theorem~\ref{thm:ks} whenever $s\ge n^c$ for a fixed $c>0$.
+\end{remarkx}
+
+The \emph{rank} of a decision tree is defined recursively: a leaf has rank $0$, and a node whose children have ranks $r_1,r_2$ has rank $\max\{r_1,r_2\}$ if $r_1\ne r_2$ and $r_1+1$ if $r_1=r_2$.
+
+\begin{theorem}\label{thm:ro}
+For all integers $n\ge1$, $s\ge2$ and $1\le t\le n$, every read-once DNF $f$ on $n$ variables with at most $s$ terms has $\dpm(f)\le n/t+\min\{t,\lceil C_1\sqrt{t\ln(2s)}\,\rceil\}$. Consequently $\dpm(f)=O((n\log s)^{1/3})$, and every read-once DNF on $n\ge2$ variables has threshold degree $O((n\log n)^{1/3})$.
+\end{theorem}
+
+\begin{proof}
+By~\cite[Lemma~15]{KS04}, $f$ is computed by a decision tree of rank at most $n/t$ whose leaves are read-once DNFs of width at most $t$; the tree is built by restricting variables of $f$, so each leaf has at most $s$ terms. A decision tree of rank $r$ is an $r$-decision list with the same leaves: at a query node, list first the entries of a child of rank at most $r-1$ (a child of smaller rank, or either child if their ranks are equal), each conjunction prefixed by the literal that leads to that child, and then the entries of the other child; by induction on the tree every conjunction has at most $r$ literals, and on every input the first satisfied entry is the one of the leaf the input reaches. The first bound then follows as for Theorem~\ref{thm:ks}. For the second, if $f$ has an empty term or at most one term, $\dpm(f)\le1$. Otherwise its terms are nonempty and pairwise disjoint, so their number $s'$ satisfies $2\le s'\le\min\{s,n\}$. Put $\lambda=\ln(2s')$, which lies in $[\ln4,n]$ since $2\le s'\le n$ and $\ln(2n)\le n$; put $X=(n\lambda)^{1/3}>1$, $u=n^{2/3}\lambda^{-1/3}\in[1,n]$ and $t=\lceil u\rceil\le2u$. The first bound with $s'$ in place of $s$ gives $\dpm(f)\le n/u+C_1\sqrt{2u\lambda}+1=(1+\sqrt2\,C_1)X+1<(\sqrt2\,C_1+2)(n\ln(2s'))^{1/3}$, and $s'\le s$, $s'\le n$.
+\end{proof}
+
+By Lemma~\ref{lem:mp}(b), read-once DNF on $n\ge4$ variables reach threshold degree $\lfloor(n/4)^{1/3}\rfloor$, so for read-once DNF the gap between the bounds is a factor $O((\log n)^{1/3})$; Klivans and Servedio's Theorem~3~\cite{KS04} has $O(n^{1/3}\log^{2/3}n)$. A DNF with at most $s\ge2$ terms and at most $L$ literal occurrences is obtained, by substituting literals for variables, from a read-once DNF with at most $s$ terms on at most $L$ variables (a reduction Klivans and Servedio use for learning~\cite[Remark after Corollary~16]{KS04}), so Theorem~\ref{thm:ro} gives it threshold degree $O((L\log s)^{1/3})$.
+
+\section*{AI use statement}
+
+AI systems are not authors. The author directed the project and is responsible for this note; the results, proofs and text were produced by Anthropic's Claude models through Claude Code: Claude Opus 5.5 found and proved the results and wrote this text. Separate Claude Opus 5.5 agents re-derived each proof, read the cited theorems at their pages and asked for repairs, which were made; Claude Sonnet 5.5 agents recomputed small cases and searched the literature. A further Claude Opus 5.5 agent read the final note as a referee; its corrections were applied. An OpenAI model, run through the Codex command-line tool, read a pre-publication draft; every item it raised was confirmed and repaired. These agent checks are not peer review.
+
+{\footnotesize
+\begin{thebibliography}{99}
+\bibitem{ACW16} J.~Alman, T.~M.~Chan and R.~Williams, \emph{Polynomial representations of threshold functions and algorithmic applications}, Proc.\ 57th IEEE Symposium on Foundations of Computer Science (FOCS 2016); arXiv:1608.04355.
+\bibitem{BRS95} R.~Beigel, N.~Reingold and D.~Spielman, \emph{PP is closed under intersection}, J.\ Comput.\ System Sci.\ 50(2) (1995), 191--202.
+\bibitem{BCWZ99} H.~Buhrman, R.~Cleve, R.~de Wolf and C.~Zalka, \emph{Bounds for small-error and zero-error quantum algorithms}, Proc.\ 40th IEEE Symposium on Foundations of Computer Science (FOCS 1999), 358--368; arXiv:cs/9904019.
+\bibitem{BT22} M.~Bun and J.~Thaler, \emph{Approximate degree in classical and quantum computing}, Foundations and Trends in Theoretical Computer Science 15(3--4) (2022), 229--423 (cited by the authors' version of 16 May 2023).
+\bibitem{CR92} D.~Coppersmith and T.~J.~Rivlin, \emph{The growth of polynomials bounded at equally spaced points}, SIAM J.\ Math.\ Anal.\ 23(4) (1992), 970--983.
+\bibitem{Erd16} T.~Erd\'elyi, \emph{Coppersmith--Rivlin type inequalities and the order of vanishing of polynomials at $1$}, arXiv:1406.2560.
+\bibitem{KS04} A.~R.~Klivans and R.~A.~Servedio, \emph{Learning DNF in time $2^{\tilde O(n^{1/3})}$}, J.\ Comput.\ System Sci.\ 68(2) (2004), 303--318.
+\bibitem{MP69} M.~L.~Minsky and S.~A.~Papert, \emph{Perceptrons: An Introduction to Computational Geometry}, MIT Press, 1969.
+\bibitem{OS10} R.~O'Donnell and R.~A.~Servedio, \emph{New degree bounds for polynomial threshold functions}, Combinatorica 30(3) (2010), 327--358.
+\bibitem{She18} A.~A.~Sherstov, \emph{Breaking the Minsky--Papert barrier for constant-depth circuits}, SIAM J.\ Comput.\ 47(5) (2018), 1809--1857 (cited by the author's version).
+\end{thebibliography}
+}
+
+\end{document}
