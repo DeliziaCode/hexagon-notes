@@ -1,0 +1,447 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[shortlabels]{enumitem}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The parity of the number of L-cycles, L >= 3, is determined by the 2-dimensional Weisfeiler-Leman test exactly for L in 3,4,5,6,7,9},pdfauthor={Timothy Werby}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem*{examplex}{Example}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\tw}{\operatorname{tw}}
+\newcommand{\inj}{\operatorname{inj}}
+\newcommand{\sub}{\operatorname{sub}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\CFI}{\mathrm{CFI}}
+\newcommand{\WL}{\mathrm{WL}}
+\newcommand{\eqwl}[1]{\equiv_{#1\text{-}\WL}}
+
+\title{The parity of the number of $L$-cycles, $L\ge3$, is determined by the\\ $2$-dimensional Weisfeiler--Leman test exactly for $L\in\{3,4,5,6,7,9\}$}
+\author{Timothy Werby\\ {\small Independent Researcher, San Francisco}\\ {\small ORCID 0009-0007-6424-8303}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For $L\ge3$, the parity of the number $C_L$ of $L$-cycles in a graph is invariant under the $2$-dimensional Weisfeiler--Leman test (folklore $2$-WL) if and only if $L\in\{3,4,5,6,7,9\}$. For every $L\ge10$ and every $m\ge2$, $C_L\bmod m$ is not $2$-WL-invariant, and for some $c>0$ and all sufficiently large $L$ the least $k$ for which the parity of $C_L$ is $k$-WL-invariant lies between $cL$ and $L-1$. The parity of the number of $L$-vertex paths is $2$-WL-invariant if and only if $1\le L\le 11$. The negative results for cycles rest on an exact formula for the difference of cycle counts on Cai--F\"urer--Immerman graphs over $\Z_p$ (standard pairs that $k$-WL cannot tell apart); on suitably subdivided Hamiltonian cubic base graphs it is a power of $p$ times an odd number of closed walks. The positive results for $C_9$ and for paths are congruences modulo $4$ with homomorphism counts from graphs of treewidth at most $2$.
+\end{abstract}
+
+\section{Introduction}
+
+The $k$-dimensional Weisfeiler--Leman test ($k$-WL; we use the folklore version throughout, so that $2$-WL is the classical edge-coloring test) measures the expressive power of combinatorial graph invariants, of counting logics and of graph neural networks. Two graphs are $k$-WL-equivalent if and only if they satisfy the same sentences of the $(k+1)$-variable counting logic $C^{k+1}$~\cite{CFI92}, \cite[Lemma~12]{DGR18}, and if and only if they have the same number of homomorphisms from every graph of treewidth at most $k$~\cite{Dvo10}, \cite[Thm.~3]{DGR18}. A graph invariant $f$ is \emph{$k$-WL-invariant} if $f(G)=f(H)$ whenever $G\eqwl{k}H$; for an integer $m\ge2$, $f\bmod m$ is $k$-WL-invariant if $f(G)\equiv f(H)\pmod m$ whenever $G\eqwl{k}H$. The \emph{WL dimension} of $f$ (or of $f\bmod m$) is the least $k$ for which it is $k$-WL-invariant.
+
+For readers outside this area: folklore $k$-WL colors $k$-tuples of vertices. It starts from the isomorphism type of each tuple, and for $k\ge2$, in each round it refines the color of a tuple $(v_1,\dots,v_k)$ by the multiset, over all vertices $w$, of the $k$-tuples of colors of the tuples obtained by replacing one $v_i$ by $w$; for $k=2$, a pair $(u,v)$ is recolored by the multiset of the pairs $(\mathrm{color}(u,w),\mathrm{color}(w,v))$. For $k=1$, folklore $1$-WL is ordinary color refinement: the color of a vertex is refined by the multiset of the colors of its neighbors. Then $G\eqwl{k}H$ means that the stable colorings of $G$ and $H$ have the same multiset of colors. Nothing about the test is used in this note beyond Theorem~\ref{thm:dgr} and, in the proof of Lemma~\ref{lem:eq}, the equivalence of $k$-WL with the counting logic $C^{k+1}$ and its pebble game. Theorem~\ref{thm:dgr} says: $G\eqwl{k}H$ if and only if $\hom(F,G)=\hom(F,H)$ for every graph $F$ of treewidth at most $k$, where $\hom(F,G)$ is the number of homomorphisms $F\to G$ (Section~\ref{sec:prelim}).
+
+For exact subgraph counts the question is settled. F\"urer~\cite{Fur17} showed that $2$-WL determines the number of cycles of each length up to $6$ and does not determine the number of $8$-cycles. Arvind, Fuhlbr\"uck, K\"obler and Verbitsky~\cite[Thm.~3.5]{AFKV20} showed that among cycles, paths and matchings, $2$-WL determines exactly the counts of $C_3,\dots,C_7$, of the paths $P_1,\dots,P_7$ ($P_s$ with $s$ vertices) and of the matchings $sK_2$ ($s$ disjoint edges) for $s\le5$, and Neuen~\cite[Thm.~1.3]{Neu24} proved that the number of subgraphs isomorphic to $F$ is $k$-WL-invariant if and only if every homomorphic image of $F$ has treewidth at most $k$. Counting modulo $2$ behaves differently: the parity of the number of $k$-matchings can be computed through a determinant, while counting $k$-paths modulo $2$ is as hard as the hardest parity problems of parameterized complexity ($\oplus\mathrm W[1]$-complete~\cite{CDH21}). We ask which cycle and path counts $2$-WL determines modulo $2$. The answer is not monotone in $L$: the parity of $C_9$ is $2$-WL-invariant although $C_9$ itself is not~\cite{AFKV20}, while the parity of $C_8$ is not $2$-WL-invariant. So for the WL hierarchy, residues can be strictly easier than exact counts. Appendix~\ref{sec:match} adds a result on matching counts modulo higher powers of $2$.
+
+Throughout, $C_L(G)$ is the number of cycles with $L$ vertices in $G$ and $P_L(G)$ the number of paths with $L$ vertices, both counted as subgraphs.
+
+\begin{theorem}[Cycles; computer-assisted for $L=9$]\label{thm:cycles}
+For $L\ge3$, the parity of $C_L$ is $2$-WL-invariant if and only if $L\in\{3,4,5,6,7,9\}$. For every $L\ge10$ and every odd prime $p$ there are $2$-WL-equivalent graphs on $4p^2+(L-8)p$ vertices ($3L+12$ vertices for $p=3$) whose numbers of $L$-cycles differ by exactly $11p^3$, an odd number; for $L=8$ the Cai--F\"urer--Immerman pair over $\Z_p$ on $K_4$ (Section~\ref{sec:cfi}; $4p^2$ vertices) has $8$-cycle counts differing by exactly $33p^3$, also odd.
+\end{theorem}
+
+\paragraph{Scope.} Theorem~\ref{thm:cycles} holds for every $L\ge3$ and concerns folklore $2$-WL, that is, equivalence in the $3$-variable counting logic $C^3$. Its classification of invariance concerns residues modulo $2$ only: it does not give that $C_9$ itself is $2$-WL-invariant (it is not~\cite{AFKV20}). Theorem~\ref{thm:moddim}(a) below does not cover $C_9$ modulo any $m\ge3$, nor $C_8$ modulo $3$, $11$ or $33$.
+
+\begin{theorem}[Residues and dimension; part (a) computer-assisted]\label{thm:moddim}
+\begin{enumerate}[(a)]
+\item For every integer $m\ge2$ and every $L\ge10$, $C_L\bmod m$ is not $2$-WL-invariant. For $L=8$ the same holds for every $m\ge2$ that does not divide $33$.
+\item There is $c>0$ such that for every sufficiently large $L$ the parity of $C_L$ is not $k$-WL-invariant for any $k\le cL$. For every $L\ge3$ the count $C_L$ is $(L-1)$-WL-invariant. Hence the WL dimension of the parity of $C_L$ lies between $cL$ and $L-1$ for all sufficiently large $L$.
+\end{enumerate}
+\end{theorem}
+
+In (b) every $c<\eta/3$ with $\eta=\iota/(3+\iota)=0.14/3.14$ works, where $\iota=0.14$ is a vertex-expansion bound for random cubic graphs, that is, $c<0.14/9.42$ (Section~\ref{sec:proofs}), for example $c=1/68$; the threshold for $L$ comes from asymptotic theorems on random cubic graphs and is not explicit.
+
+\begin{theorem}[Paths; computer-assisted]\label{thm:paths}
+The parity of $P_L$ is $2$-WL-invariant for every $1\le L\le 11$ and for no $L\ge12$. For $3\le L\le11$, $2P_L(G)\equiv\sum_F a_F\hom(F,G)\pmod 4$ for every graph $G$, with the coefficients $a_F\in\{1,2,3\}$ and the graphs $F$ of Appendix~\ref{app:paths}, all of treewidth at most $2$. For every $L\ge12$ there are $2$-WL-equivalent graphs with at most $45\cdot2^{\lfloor (L-12)/2\rfloor}$ vertices whose numbers of $L$-vertex paths have different parities.
+\end{theorem}
+
+For $L\ge2$ we work with $2P_L=\inj(P_L,\cdot)$, which by M\"obius inversion (Section~\ref{sec:prelim}) is an integer combination of homomorphism counts. A congruence modulo $4$ for $2P_L$, halved, gives $P_L$ modulo $2$, and the right-hand side is $2$-WL-invariant by Theorem~\ref{thm:dgr}.
+
+\paragraph{Idea of the proofs.} The negative results use the Cai--F\"urer--Immerman (CFI) graphs $G_0,G_1$ over $\Z_p$ built on a base graph $B$ of treewidth at least $3$: they replace each vertex $v$ of $B$ by a \emph{gadget} of $p^{\deg v-1}$ vertices and each edge by a pattern of edges between two gadgets, and $G_1$ differs from $G_0$ by a \emph{twist}, a shift by $1$ in $\Z_p$ on one edge; they are $k$-WL-equivalent when $B$ has treewidth greater than $k$. Cycles whose projection to $B$ misses an edge of $B$ are equinumerous in $G_0$ and $G_1$, because the twist can be moved to that edge. The other cycles project to closed walks of $B$ through every edge, and with $T$ the set of odd-degree vertices of $B$, $L=|E(B)|+|T|/2$ is a lower bound for the length of such a walk; at this length, counting them by M\"obius inversion within each gadget leaves only the walks that use each edge of $B$ once and each edge of a perfect matching of $T$ twice, so the difference of the cycle counts is $\pm p^{\beta(B)}$, for bases of maximum degree at most $4$, times the number of such walks (Theorem~\ref{thm:cycgen}). On a Hamiltonian cubic graph whose cycle edges are subdivided so that only one perfect matching of $T$ remains available, this number of walks is odd (Corollary~\ref{cor:cycall} and Theorem~\ref{thm:nodd}, by Traldi's extended Cohn--Lempel equality), so the difference is odd for odd $p$. With several available matchings the total can be even: for example, subdividing a single edge of $K_4$ leaves two matchings with $11$ walks each, $22$ in all; this is why the proof of Theorem~\ref{thm:cycles} subdivides two adjacent edges. The positive results are identities such as $2C_9\equiv\sum_F a_F\hom(F,\cdot)\pmod 4$ with every $F$ of treewidth at most $2$, certified by expanding both sides in the basis of subgraph counts (Lemma~\ref{lem:subbasis}).
+
+\paragraph{Computer-assisted parts.} The identity for $C_9$ (Theorem~\ref{thm:c9}) and the path identities for $L\le11$ are proved by Lemma~\ref{lem:subbasis} from the data printed in Table~\ref{tab:c9} and Appendix~\ref{app:paths}: for each identity, every partition into independent sets of the vertex set of each graph $F$ on its right-hand side is enumerated, the quotients $F/\theta$ (Section~\ref{sec:prelim}) are sorted into isomorphism classes by canonical labeling (nauty), and every coefficient $w_K$ of Lemma~\ref{lem:subbasis} is computed in exact integer arithmetic; all are divisible by $4$. That each listed graph has treewidth at most $2$ is checked by series-parallel reduction. The walk counts $30$ and $41$ in the proof of Theorem~\ref{thm:moddim}(a) are obtained by listing all closed walks with the prescribed edge multiplicities, with a start and a direction, and dividing by $2L$; the path counts in Section~\ref{sec:paths} by listing all paths with $11$, $12$ and $13$ vertices in both graphs. The walk count $11$ is derived by hand (Example~\ref{ex:k4}). The thresholds of Theorem~\ref{thm:match} rest on a separate computation described in Appendix~\ref{sec:match}. The programs for the other computations, with their output, are included in the directory \texttt{anc/computations} of the source archive.
+
+\paragraph{Credit.} The CFI construction~\cite{CFI92} is used over $\Z_p$ with the indistinguishability argument of Atserias, Bulatov and Dawar~\cite[Lemma~3]{ABD07}. Theorem~\ref{thm:nodd} rests on Traldi's extended Cohn--Lempel equality~\cite[Thm.~4]{Tra09}, and Theorem~\ref{thm:moddim}(b) on the vertex expansion of random cubic graphs~\cite{KW15} and their Hamiltonicity~\cite{RW92,Wor99}. The exact-count analogue of Theorem~\ref{thm:moddim}(b) is known: the WL dimension of a finite combination $\sum_F\alpha_F\hom(F,\cdot)$ with nonzero real coefficients over pairwise non-isomorphic $F$ is the largest $\tw(F)$~\cite[Thm.~6.2]{CN24}, or $1$ if that largest treewidth is $0$ (in our convention $k\ge1$), credited there to Lanzinger and Barcel\'o~\cite[Thm.~2]{LB24} and Neuen~\cite{Neu24}. Dawar and Wilsenach~\cite[Thm.~19]{DW20} give $k$-equivalent pairs whose numbers of perfect matchings differ by exactly a power of $2$, the same shape as Theorem~\ref{thm:cycgen}. The identities of Sections~\ref{sec:c9} and~\ref{sec:paths} were found with the modulo-$2$ M\"obius expansion of Peyerimhoff et al.~\cite[Sect.~5]{PRSSV21} and a modulo-$4$ analogue. To our knowledge, the parity statements of Theorems~\ref{thm:cycles}--\ref{thm:paths} and the difference formula of Theorem~\ref{thm:cycgen} are new, and so are the thresholds of Theorem~\ref{thm:match}.
+
+\section{Preliminaries}\label{sec:prelim}
+
+Graphs are finite and simple. For graphs $F,G$, $\hom(F,G)$ is the number of homomorphisms $F\to G$, $\inj(F,G)$ the number of injective ones and $\sub(F,G)=\inj(F,G)/|\Aut F|$ the number of subgraphs of $G$ isomorphic to $F$; so $C_L=\inj(C_L,\cdot)/2L$ for $L\ge3$ and $P_L=\inj(P_L,\cdot)/2$ for $L\ge2$, where $C_L$ and $P_L$ also denote the cycle and the path with $L$ vertices. $\mathrm{Hom}(F,G)$ is the set of homomorphisms, so $\hom(F,G)=|\mathrm{Hom}(F,G)|$; $\mathbf 1_e$ is the indicator vector of an edge $e$, and $[P]$ is $1$ if $P$ holds and $0$ otherwise. For a partition $\theta$ of $V(F)$ into independent sets, $F/\theta$ is the simple graph on the blocks in which two blocks are adjacent when some edge of $F$ joins them. Grouping homomorphisms $\varphi$ by their \emph{kernel}, the partition of $V(F)$ into the nonempty fibers $\varphi^{-1}(x)$, gives
+\begin{equation}\label{eq:hominj}
+\hom(F,G)=\sum_{\theta}\inj(F/\theta,G)\qquad(\theta\text{ a partition of }V(F)\text{ into independent sets}),
+\end{equation}
+and M\"obius inversion on the partition lattice~\cite[Sect.~5.2.3]{Lov12} gives $\inj(F,G)=\sum_\theta\mu(\theta)\hom(F/\theta,G)$ with $\mu(\theta)=\prod_{X\in\theta}(-1)^{|X|-1}(|X|-1)!$ (the formula for $\mu$ as stated in~\cite[Sect.~5]{PRSSV21}); partitions with a block containing an edge contribute $0$. Partitions are ordered by refinement: $\theta\le\theta'$ when every block of $\theta$ lies in a block of $\theta'$. The treewidth of $F$ is $\tw(F)$, and $\beta(B)=|E(B)|-|V(B)|+1$ is the cycle rank of a connected graph $B$.
+
+\begin{theorem}[\cite{Dvo10}; {\cite[Thm.~3 and Lemma~12]{DGR18}}]\label{thm:dgr}
+For every $k\ge1$ and all graphs $G,H$: $G\eqwl{k}H$ if and only if $\hom(F,G)=\hom(F,H)$ for every graph $F$ with $\tw(F)\le k$.
+\end{theorem}
+
+So every rational combination of homomorphism counts from graphs of treewidth at most $k$ is $k$-WL-invariant, and by M\"obius inversion so is $\sub(F,\cdot)$ when every homomorphic image of $F$ has treewidth at most $k$. In particular $C_L$ is $(L-1)$-WL-invariant, since every homomorphic image of $C_L$ has at most $L$ vertices; this is the second sentence of Theorem~\ref{thm:moddim}(b).
+
+\subsection{CFI graphs over \texorpdfstring{$\Z_p$}{Zp}}\label{sec:cfi}
+
+Let $B$ be a connected graph with at least two vertices, $p$ a prime and $\tau\in\Z_p^{E(B)}$. Write $E(v)$ for the set of edges at $v$. The graph $\CFI_p(B;\tau)$ has the vertices $(v,x)$ with $v\in V(B)$, $x\in\Z_p^{E(v)}$ and $\sum_{e\in E(v)}x(e)=0$; two vertices $(u,x)$ and $(v,y)$ are adjacent if and only if $e=uv\in E(B)$ and $x(e)+y(e)=\tau_e$. The \emph{color} of $(v,x)$ is $v$; the vertices of color $v$ form the \emph{gadget} of $v$, an independent set of $p^{\deg v-1}$ vertices, and the color map is a homomorphism to $B$ that is surjective on vertices. Fix an edge $e^*$ and put $G_t=\CFI_p(B;t\cdot\mathbf 1_{e^*})$ for $t\in\Z_p$.
+
+\begin{examplex}
+Take $B=C_3$ and $p=2$. Each gadget has $2=p^{\deg v-1}$ vertices $(v,(a,a))$, $a\in\Z_2$. In $G_0$ the vertices $(u,(a,a))$ and $(v,(b,b))$ of adjacent gadgets are adjacent if and only if $a=b$, so $G_0$ is two disjoint triangles; in $G_1$ the condition is reversed on $e^*$, so $G_1$ is a $6$-cycle. Both are $2$-regular on $6$ vertices, hence $1$-WL-equivalent, as Lemma~\ref{lem:eq} predicts since $\tw(C_3)=2$, and their numbers of $3$-cycles are $2$ and $0$.
+\end{examplex}
+
+\begin{lemma}[Moving the twist]\label{lem:move}
+For vectors $\delta_v\in\Z_p^{E(v)}$ with $\sum_{e\in E(v)}\delta_v(e)=0$ for every $v\in V(B)$, the map $(v,x)\mapsto(v,x+\delta_v)$ is a color-preserving isomorphism $\CFI_p(B;\tau)\to\CFI_p(B;\tau')$ with $\tau'_e=\tau_e+\delta_u(e)+\delta_v(e)$ for $e=uv$. Consequently:
+\begin{enumerate}[(a)]
+\item if $\sum_e\tau_e=t$, then $\CFI_p(B;\tau)$ is color-preservingly isomorphic to $G_t$; in particular the twist of $G_1$ can be placed on any edge;
+\item for every proper subset $S\subsetneq V(B)$, the subgraphs $G_0[S]$ and $G_1[S]$ induced by the gadgets of the vertices in $S$ are color-preservingly isomorphic.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The first sentence is immediate from the definition. For an edge $e$ at $w$, another edge $e'$ at $w$ and $c\in\Z_p$, the choice $\delta_w=c(\mathbf 1_{e}-\mathbf 1_{e'})$, all other $\delta_v=0$, moves an amount $c$ of twist from $e'$ to $e$ and changes only the gadget of $w$. Since $B$ is connected, repeated moves of this kind carry all twist onto $e^*$, which gives (a). For (b) we may assume $S\ne\emptyset$; as $B$ is connected, some edge $e'$ has exactly one end in $S$. By (a) we may put the twist of $G_1$ on $e'$, and no edge of $G_t[S]$ lies over $e'$.
+\end{proof}
+
+\begin{lemma}[cf.~\cite{CFI92} and {\cite[Lemma~3]{ABD07}}]\label{lem:eq}
+If $\tw(B)\ge k+1$, then $G_0\eqwl{k}G_1$ (even as vertex-colored graphs), for every prime $p$.
+\end{lemma}
+
+The proof, the standard robber strategy in the bijective pebble game, is given in Appendix~\ref{app:proofs}.
+
+Let $F$ be a graph and $\psi\colon F\to B$ a homomorphism. A \emph{lift} of $\psi$ to $G_t$ is a homomorphism $\varphi\colon F\to G_t$ whose composition with the color map is $\psi$. Writing $\varphi(a)=(\psi(a),x_a)$, the lifts correspond to the solutions over $\Z_p$ of the system $S_t(\psi)$ with unknowns $x_a\in\Z_p^{E(\psi(a))}$ $(a\in V(F))$ and equations
+\[
+\textstyle\sum_{e}x_a(e)=0\quad(a\in V(F)),\qquad x_a(e)+x_b(e)=t\,[e=e^*]\quad(ab\in E(F),\ e=\psi(a)\psi(b)).
+\]
+Let $N_t(\psi)$ be the number of solutions. The systems $S_0(\psi)$ and $S_1(\psi)$ have the same left-hand sides and $S_0(\psi)$ is solved by $0$.
+
+\begin{lemma}\label{lem:lift}
+\begin{enumerate}[(a)]
+\item $N_1(\psi)=N_0(\psi)$ if $S_1(\psi)$ is consistent, and $N_1(\psi)=0$ otherwise. $S_1(\psi)$ is inconsistent if and only if there are $\lambda_a,\kappa_{ab}\in\Z_p$ with $\sum_a\lambda_a(\text{vertex equation of }a)+\sum_{ab}\kappa_{ab}(\text{edge equation of }ab)=0$ on the left-hand sides and $\sum_{ab:\,\psi(a)\psi(b)=e^*}\kappa_{ab}\ne0$.
+\item If $\psi$ misses an edge of $B$, then $N_1(\psi)=N_0(\psi)$.
+\item If $\psi$ is an isomorphism of $F$ onto $B$, then $N_1(\psi)=0$ and $N_0(\psi)=p^{\beta(B)}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) is linear algebra over the field $\Z_p$. (b) Put the twist on a missed edge (Lemma~\ref{lem:move}(a)); a color-preserving isomorphism maps the lifts of $\psi$ bijectively to the lifts in the new graph, whose system is $S_0(\psi)$. (c) Adding all edge equations and subtracting all vertex equations gives $0=1$. Solutions of $S_0(\psi)$ are assignments $x_u(e)=-x_v(e)=y_e$ (for a fixed orientation $u\to v$ of each edge) whose net flow at every vertex is $0$, the $\Z_p$-flows of $B$, a space of dimension $\beta(B)$.
+\end{proof}
+
+\section{Exact CFI differences for cycle counts}\label{sec:cycgen}
+
+For a connected graph $B$ with at least two vertices let $T$ be the set of its odd-degree vertices and $\mathcal J(B)$ the set of perfect matchings of $T$ by edges of $B$ with both ends in $T$. For $J\in\mathcal J(B)$ let $W(B,J)$ be the number of closed walks of $B$ that traverse each edge of $J$ exactly twice and every other edge exactly once, counted up to rotation and reversal. Put $d_v=\lceil\deg(v)/2\rceil$ and $\sigma(B)=\prod_{v}(-1)^{d_v-1}(d_v-1)!$. When every degree of $B$ is even, $T=\emptyset$, $\mathcal J(B)=\{\emptyset\}$ and $W(B,\emptyset)$ is the number of Euler circuits of $B$ up to rotation and reversal.
+
+\begin{theorem}\label{thm:cycgen}
+Let $B$ be a connected graph with at least $3$ vertices and $\mathcal J(B)\ne\emptyset$, and let $L=|E(B)|+|T|/2$. For every prime $p$,
+\[
+C_L(G_0)-C_L(G_1)=p^{\beta(B)}\cdot\sigma(B)\cdot\sum_{J\in\mathcal J(B)}W(B,J).
+\]
+\end{theorem}
+
+For $B=C_3$ (the example of Section~\ref{sec:cfi}) this gives $T=\emptyset$, $L=3$, $\beta=1$, $\sigma=1$ and $W=1$, so the difference is $p$, which is $2-0$ for $p=2$.
+
+\begin{proof}
+\emph{Step 1 (only color-surjective cycles count).} Group the $L$-cycles of $G_t$ by their set of colors. For a proper subset $S\subsetneq V(B)$, the cycles with color set $S$ are cycles of $G_t[S]$, so by Lemma~\ref{lem:move}(b) $G_0$ and $G_1$ have equally many of them. Hence $C_L(G_0)-C_L(G_1)=X_0-X_1$, where $X_t$ is the number of $L$-cycles of $G_t$ that meet every gadget. Every $L$-cycle of $G_t$ projects to a closed walk $h\colon C_L\to B$, and $2L\cdot X_t$ is the number of pairs $(h,\varphi)$ with $h$ surjective on $V(B)$ and $\varphi$ an injective lift of $h$.
+
+\emph{Step 2 (M\"obius inversion fiberwise).} Fix $h$. Injectivity of a lift is only at stake inside the fibers of $h$, so M\"obius inversion over the partitions $\theta$ of $V(C_L)$ that refine the kernel partition $\ker h$ gives
+\[
+\#\{\text{injective lifts of }h\text{ to }G_t\}=\sum_{\theta\le\ker h}\mu(\theta)\,N_t(\psi_{\theta}),
+\]
+where $\psi_\theta\colon Q_\theta=C_L/\theta\to B$ is the homomorphism induced by $h$ (adjacent vertices of $C_L$ have distinct images, so no block contains an edge). By Lemma~\ref{lem:lift}(a), $2L(X_0-X_1)=\sum\mu(\theta)N_0(\psi_\theta)$ over the pairs $(h,\theta)$ with $S_1(\psi_\theta)$ inconsistent.
+
+\emph{Step 3 (which walks).} By Lemma~\ref{lem:lift}(b) only walks $h$ that use every edge of $B$ contribute. Let $m_e\ge1$ be the number of times $h$ uses $e$; then $\sum_e(m_e-1)=L-|E(B)|=|T|/2$. A closed walk uses an even number of edge-ends at each vertex, so the edges with $m_e-1$ odd form a $T$-join (an edge set whose odd-degree vertices are exactly those of $T$). A $T$-join has at least $|T|/2$ edges, and each of them contributes at least $1$ to $\sum_e(m_e-1)=|T|/2$. So this one has exactly $|T|/2$ edges, each with $m_e=2$, it is a perfect matching $J\in\mathcal J(B)$ of $T$, and every other edge has $m_e=1$: $m_e=1+[e\in J]$. Hence $h$ visits each vertex $v$ exactly $(\deg v+[v\in T])/2=d_v$ times.
+
+\emph{Step 4 ($S_1$ is consistent unless $\theta=\ker h$).} Let $\theta<\ker h$, so some block $a$ of $\theta$ is a proper subset of the visits of a vertex $v$ (a \emph{split} block). A $Q_\theta$-edge $ab$ lies \emph{over} the edge $e$ of $B$ if $\psi_\theta(a)\psi_\theta(b)=e$. Take a dependency $(\lambda,\kappa)$ as in Lemma~\ref{lem:lift}(a); we show that $\kappa_{ab}=0$ for every $Q_\theta$-edge $ab$, so that $\sum\kappa_{ab}$ over the $Q_\theta$-edges over $e^*$ is $0$ and $S_1(\psi_\theta)$ is consistent. First $\lambda_a=0$ at every split block $a$, then $\kappa_{ab}=0$ on every $Q_\theta$-edge at a split block, and then $\kappa=0$ spreads to the unsplit blocks along $Q_\theta$, which is connected. The coefficient of the unknown $x_a(e)$ is $\lambda_a+\sum\kappa_{ab}$ over the $Q_\theta$-edges $ab$ at $a$ over $e$, and it vanishes. A split block $a$ uses at most $2|a|\le\deg(v)-1$ edge-ends at $v$ (if $v\notin T$ the visits use each edge once and $2|a|\le\deg v-2$; if $v\in T$, $2|a|\le 2d_v-2=\deg v-1$), so some edge at $v$ carries no $Q_\theta$-edge at $a$, and $\lambda_a=0$. Over an edge used once, $a$ has at most one $Q_\theta$-edge, whose $\kappa$ is then $0$. Over a doubled edge $e=vu$: if both uses are at $a$ and go to one block of $u$, there is one $Q_\theta$-edge and its $\kappa$ is $0$; if they go to two blocks $b\ne b'$ of $u$, these are split, so $\lambda_b=\lambda_{b'}=0$, and each of $b,b'$ has exactly one $Q_\theta$-edge over $e$, whose $\kappa$ is therefore $0$; if only one use is at $a$, its $Q_\theta$-edge is the only one at $a$ over $e$. So every $Q_\theta$-edge at a split block has $\kappa=0$.
+
+Now let $b$ be an unsplit block (all visits of $u$) with an incident $Q_\theta$-edge over $e$ whose $\kappa$ is $0$. The $Q_\theta$-edges at $b$ over $e$ are that edge alone, or two edges to two split blocks (whose $\kappa$ are $0$), so $\lambda_b=0$; then over every edge $e'$ at $u$ the $Q_\theta$-edges at $b$ are one edge (so its $\kappa$ is $0$) or two edges to split blocks. Since $Q_\theta$ is connected and has a split block, $\kappa=0$ everywhere, and $S_1(\psi_\theta)$ is consistent.
+
+\emph{Step 5 (the kernel).} For $\theta=\ker h$, $\psi_\theta$ is an isomorphism $Q_\theta\to B$, because $h$ is surjective on vertices and edges. By Lemma~\ref{lem:lift}(c) each such pair contributes $\mu(\ker h)\,p^{\beta(B)}$, and $\mu(\ker h)=\prod_v(-1)^{d_v-1}(d_v-1)!=\sigma(B)$. So $2L(X_0-X_1)=\sigma(B)\,p^{\beta(B)}\cdot\#\{h\}$, where $h$ ranges over the closed walks of Step~3 with a start and a direction. No non-trivial rotation or reflection of $C_L$ fixes such an $h$: some edge is used once ($J\ne E(B)$, since otherwise every vertex of the connected graph $B$ would have degree $1$ and $B$ would be a single edge, while $|V(B)|\ge3$), a rotation fixing $h$ would make every multiplicity a multiple of its order, and a reflection fixing $h$ would have to map the unique position of a once-used edge to itself, reversing it, which forces equal images of adjacent vertices. So $\#\{h\}=2L\sum_JW(B,J)$.
+\end{proof}
+
+\begin{corollary}\label{cor:cycall}
+Let $H$ be a cubic graph on $n$ vertices with a Hamiltonian cycle $C$, let $M=E(H)\setminus E(C)$ (a perfect matching), and let $B$ arise from $H$ by replacing each edge $e\in C$ by a path of length $\ell_e\ge1$, such that $M$ is the only perfect matching of $H$ all of whose edges are unsubdivided. Let $L=\sum_e\ell_e+n$ and let $N(H,M)$ be the number of closed walks of $H$ that use each edge of $C$ once and each edge of $M$ twice, up to rotation and reversal. Then for every prime $p$, $C_L(G_0)-C_L(G_1)=p^{n/2+1}N(H,M)$, and $G_0,G_1$ have $np^2+(L-2n)p$ vertices. If $\tw(H)\ge k+1$, then $G_0\eqwl{k}G_1$.
+\end{corollary}
+
+\begin{proof}
+Here $T=V(H)$, $\mathcal J(B)=\{M\}$, $\sigma(B)=(-1)^n=1$ (degree-$3$ vertices have $d_v=2$, subdivision vertices $d_v=1$), $\beta(B)=\beta(H)=n/2+1$, $|E(B)|=\sum\ell_e+n/2$, and a walk in $B$ passes straight through subdivision vertices, so $W(B,M)=N(H,M)$. The vertex count is $n$ gadgets of size $p^2$ and $L-2n$ of size $p$. Finally $\tw(B)\ge\tw(H)$ since $H$ is a minor of $B$, and Lemma~\ref{lem:eq} applies.
+\end{proof}
+
+We call a perfect matching of $H$ none of whose edges is subdivided \emph{admissible}; so the corollary asks that $M$ be the only admissible one.
+
+\begin{theorem}\label{thm:nodd}
+In Corollary~\ref{cor:cycall}, $N(H,M)$ is odd.
+\end{theorem}
+
+\begin{proof}
+Contract every edge of $M$. The result $D$ is a connected $4$-regular multigraph on $n/2$ vertices without loops ($H$ is simple), and $C$ becomes an Euler circuit of $D$. Let $x$ be the vertex of $D$ coming from $uv\in M$, with the $C$-edges $f,g$ at $u$ and $h,i$ at $v$. A walk counted by $N$ passes $x$ twice and so pairs the four edge-ends as $\{fg\mid hi\}$, $\{fh\mid gi\}$ or $\{fi\mid gh\}$. The pairing $\{fg\mid hi\}$ (the one $C$ uses) arises in two ways, with the double use of $uv$ as an excursion $u\to v\to u$ on the $f$--$g$ passage or $v\to u\to v$ on the $h$--$i$ passage; each other pairing arises in one way. Hence $N(H,M)=\sum_{E'}2^{c(E')}$ over the Euler circuits $E'$ of $D$, where $c(E')$ is the number of vertices at which $E'$ uses the pairing of $C$, and $N(H,M)$ is congruent modulo $2$ to the number of Euler circuits of $D$ that differ from $C$ at every vertex.
+
+At each vertex there are two pairings other than that of $C$; in Traldi's terminology~\cite{Tra09} one is orientation-consistent with $C$ (it pairs each edge-end by which $C$ enters $x$ with an edge-end by which $C$ leaves $x$, so the trails it gives can be traversed in the direction of $C$) and one is orientation-inconsistent. The \emph{interlace matrix} $I$ of $D$ with respect to $C$ is the symmetric $0/1$ matrix over $\mathrm{GF}(2)$, indexed by the vertices of $D$, with $I_{xy}=1$ if and only if $x\ne y$ and $C$ visits them interlaced ($x\dots y\dots x\dots y$). Choosing a pairing at every vertex splits the edges of $D$ into closed trails; we call this set of trails a \emph{circuit partition}, and it is an Euler circuit exactly when it has one trail. Record the choice at vertex $x$ by $\varepsilon_x\in\{0,1\}$ ($1$ for inconsistent). By the extended Cohn--Lempel equality~\cite[Thm.~4]{Tra09}, the circuit partition $P_\varepsilon$ so obtained has $|P_\varepsilon|=\nu(I+\operatorname{diag}\varepsilon)+1$, where $\nu$ is the nullity over $\mathrm{GF}(2)$. So $P_\varepsilon$ is an Euler circuit if and only if $\det(I+\operatorname{diag}\varepsilon)=1$ in $\mathrm{GF}(2)$, and $N(H,M)\equiv\sum_{\varepsilon\in\{0,1\}^{n/2}}\det(I+\operatorname{diag}\varepsilon)\pmod 2$. The determinant is a multilinear polynomial in $\varepsilon$ whose coefficient of $\prod_x\varepsilon_x$ is $1$, and the sum over $\{0,1\}^{n/2}$ of the monomial $\prod_{x\in Y}\varepsilon_x$ is $2^{n/2-|Y|}$, odd only for $Y$ the whole vertex set. So the sum is $1$ modulo $2$.
+\end{proof}
+
+\begin{example}\label{ex:k4}
+For $H=K_4$ with $C=0123$ and $M=\{02,13\}$, $D$ has two vertices joined by four parallel edges $a=01$, $b=12$, $c=23$, $d=30$, with $C$-pairings $\{ad\mid bc\}$ at the vertex from $02$ and $\{ab\mid cd\}$ at the vertex from $13$. Of the $3\times3=9$ transition systems (a choice of pairing at each of the two vertices), exactly $6$ are Euler circuits: $C$ itself (weight $2^{c(C)}=4$), two that keep the $C$-pairing at exactly one vertex (weight $2^{c(E')}=2$ each) and three that differ from $C$ at both vertices (weight $1$ each). So $N(K_4,M)=4+2+2+1+1+1=11$, and by symmetry the same holds for each of the three perfect matchings of $K_4$.
+\end{example}
+
+\section{The 9-cycle identity}\label{sec:c9}
+
+\begin{lemma}[Certificates in the subgraph basis]\label{lem:subbasis}
+Let $f=\sum_K u_K\sub(K,\cdot)+\sum_F c_F\hom(F,\cdot)$ be a finite combination with integer coefficients, over graphs $K,F$ without isolated vertices. Then $f=\sum_K w_K\sub(K,\cdot)$ with
+\[
+w_K=u_K+|\Aut K|\cdot\sum_F c_F\cdot\#\{\theta\text{ a partition of }V(F)\text{ into independent sets}:\ F/\theta\cong K\}.
+\]
+If every $w_K$ is divisible by $4$, then $f(G)\equiv0\pmod 4$ for every graph $G$.
+\end{lemma}
+
+\begin{proof}
+By~\eqref{eq:hominj}, $\hom(F,\cdot)=\sum_\theta\inj(F/\theta,\cdot)=\sum_\theta|\Aut(F/\theta)|\sub(F/\theta,\cdot)$. Subgraph counts are integers.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lll}
+graph & vertices & edges (vertices numbered $0,1,2,\dots$)\\\hline
+$U$ & 6 & \texttt{01 02 05 23 24 34 35} \\
+$W_{1}$ & 9 & \texttt{01 08 12 23 34 45 56 67 78} \\
+$W_{2}$ & 4 & \texttt{01 02 12 13} \\
+$W_{3}$ & 5 & \texttt{01 02 13 14 23 34} \\
+$W_{4}$ & 5 & \texttt{01 02 04 14 23 24} \\
+$W_{5}$ & 6 & \texttt{01 02 05 15 23 34 45} \\
+$W_{6}$ & 7 & \texttt{01 02 16 23 34 45 56} \\
+$W_{7}$ & 6 & \texttt{01 02 15 23 34 35} \\
+$W_{8}$ & 6 & \texttt{01 02 04 23 24 45} \\
+$W_{9}$ & 7 & \texttt{01 02 05 23 34 45 56} \\
+$W_{10}$ & 7 & \texttt{01 06 12 13 25 26 34 45} \\
+$W_{11}$ & 6 & \texttt{01 05 12 13 23 25 34} \\
+$W_{12}$ & 7 & \texttt{01 06 12 13 34 45 46} \\
+$W_{13}$ & 7 & \texttt{01 06 12 23 24 34 35 56} \\
+$W_{14}$ & 8 & \texttt{01 07 12 23 34 35 56 67} \\
+\end{tabular}
+\caption{The $15$ graphs of Theorem~\ref{thm:c9}. An entry \texttt{ij} is the edge between vertices $i$ and $j$; every graph has treewidth at most $2$. $W_1$ is the $9$-cycle.}\label{tab:c9}
+\end{table}
+
+\begin{theorem}[Computer-assisted]\label{thm:c9}
+With the graphs $U,W_1,\dots,W_{14}$ of Table~\ref{tab:c9}, for every graph $G$,
+\[
+2\,C_9(G)\equiv 2\hom(U,G)+\sum_{i=1}^{14}\hom(W_i,G)\pmod 4.
+\]
+All $15$ graphs have treewidth at most $2$. Hence $C_9(G)\equiv\hom(U,G)+\tfrac12\sum_i\hom(W_i,G)\pmod 2$, and the parity of $C_9$ is $2$-WL-invariant.
+\end{theorem}
+
+\begin{proof}
+Apply Lemma~\ref{lem:subbasis} to $f=2\sub(C_9,\cdot)-2\hom(U,\cdot)-\sum_i\hom(W_i,\cdot)$. The partitions of the $15$ graphs into independent sets number $5{,}061$; their quotients fall into $58$ isomorphism classes $K$, $C_9$ among them, and every resulting $w_K$ is divisible by $4$ (computed exactly, with canonical forms from nauty). A series-parallel reduction shows that each graph of Table~\ref{tab:c9} has treewidth at most $2$. If $G\eqwl{2}H$, Theorem~\ref{thm:dgr} gives equal right-hand sides, hence $2C_9(G)\equiv 2C_9(H)\pmod 4$.
+\end{proof}
+
+\paragraph{How the identity was found.} The proof above does not depend on this paragraph. For odd $L$, a cycle with a marked edge $ab$ is a path from $a$ to $b$ plus that edge, so $C_L\equiv\sum_{ab\in E}\pi_L(a,b)\pmod 2$, with $\pi_L(a,b)$ the number of paths with $L$ vertices from $a$ to $b$. Modulo $2$ the rooted M\"obius expansion of $\pi_L$ (rooted: over homomorphisms that send the two ends of the path to $a$ and $b$) keeps only partitions into blocks of size at most $2$~\cite[proof of Lemma~5.1]{PRSSV21}, and a graph with an involutive automorphism fixing the roots may be replaced by its quotient (by the rooted form of Lemma~\ref{lem:fold4}(b) below, with the same proof). For $L=9$, with the marked edge $ab$ kept in each rooted quotient (the sum counts homomorphisms of the path together with that edge), two rooted classes of treewidth $3$ remain (without the edge none would have treewidth $3$); they are mirror images, and together they contribute the number of homomorphisms from $K_4$ with one edge subdivided, which is even (swapping the two vertices of $K_4$ not on the subdivided edge, which are adjacent, is an involution whose quotient has a loop).
+
+\section{Proofs of the theorems on cycles}\label{sec:proofs}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cycles}]
+For $L\le7$, $C_L$ is $2$-WL-invariant~\cite[Thm.~3.5]{AFKV20}, and so is its parity. For $L=9$ this is Theorem~\ref{thm:c9}. For $L=8$ take $B=K_4$ in Theorem~\ref{thm:cycgen}: $T=V(K_4)$, $\mathcal J(K_4)$ consists of the three perfect matchings, $L=6+2=8$, $\sigma=1$, $\beta=3$, and $\sum_JW=3\cdot11=33$ (Example~\ref{ex:k4}); since $\tw(K_4)=3$, the pair is $2$-WL-equivalent (Lemma~\ref{lem:eq}) and its $8$-cycle counts differ by $33p^3$, which is odd for $p$ odd. For $L\ge10$ take $H=K_4$, $C=0123$, $M=\{02,13\}$ in Corollary~\ref{cor:cycall}, with the two adjacent edges $01$ and $12$ subdivided ($\ell_{01},\ell_{12}\ge2$, $\ell_{23}=\ell_{30}=1$): the perfect matchings $\{01,23\}$ and $\{03,12\}$ use a subdivided edge, so $M$ is the only admissible one, and $L=\ell_{01}+\ell_{12}+6$ takes every value $L\ge10$. The difference is $p^3N(K_4,M)=11p^3$, odd for $p$ odd, on $4p^2+(L-8)p$ vertices.
+\end{proof}
+
+Odd primes are needed here: for $p=2$ every difference in Theorem~\ref{thm:cycgen} is divisible by $2^{\beta(B)}$. F\"urer's CFI pair over $\Z_2$ on $K_4$ has $8$-cycle counts $11{,}952$ and $11{,}688$, and all its differences for lengths $8$ to $16$ are even~\cite[Table~1]{Fur17}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:moddim}(a)]
+Let $m\ge2$ and $L\ge10$. If $m\ne11$, choose an odd prime $p\nmid m$; the pair of Theorem~\ref{thm:cycles} has difference $11p^3$, and $11p^3\equiv0\pmod m$ would force $m\mid 11$. For $m=11$ take $p=2$ and the following bases in Theorem~\ref{thm:cycgen}, all of treewidth $3$. For $L=10$: the wheel $K_1+C_4$ (a $4$-cycle and a hub joined to all four rim vertices); $T$ is the rim, $\mathcal J$ consists of the two perfect matchings of the rim cycle, $L=8+2$, $\sigma=-1$ (the hub and each rim vertex have $d=2$), $\beta=4$, and $W(B,J)=30$ for each matching $J$ (computed), so the difference is $-60p^4$. For $L=11$: this wheel with one spoke subdivided once; the spoke is in no $J$, a walk passes straight through the new vertex, and the difference is again $-60p^4$. For $L\ge12$: $K_{3,3}$ with one edge $e$ subdivided $L-12$ times (none if $L=12$); here $T$ is all six vertices, $\sigma=1$, $\beta=4$, $W(B,J)=41$ for each of the six perfect matchings $J$ (computed; they are equivalent under $\Aut(K_{3,3})$), and $\mathcal J$ consists of the perfect matchings avoiding the subdivided edge, $6$ of them if $L=12$ and $4$ if $L\ge13$ (each edge lies in two of the six). The difference is $41kp^4$ with $k\in\{4,6\}$. Neither $60$ nor $41k$ is divisible by $11$. For $L=8$, the pair on $K_4$ over $\Z_p$ with $p\nmid m$ has difference $33p^3$, which is nonzero modulo every $m\nmid 33$.
+\end{proof}
+
+For Theorem~\ref{thm:moddim}(b) we need Hamiltonian cubic graphs of linear treewidth. The vertex isoperimetric number of a graph $G$ on $n\ge2$ vertices is $i_V(G)=\min\{|\partial U|/|U|:\ \emptyset\ne U\subseteq V(G),\ |U|\le n/2\}$, where $\partial U$ is the set of vertices outside $U$ with a neighbor in $U$.
+
+\begin{lemma}[{as in~\cite[Sect.~5]{Wer26}}]\label{lem:twiso}
+If $i_V(G)\ge\iota$ with $0<\iota<1$, then $\tw(G)\ge\iota n/(3+\iota)-1$.
+\end{lemma}
+
+The proof (a balanced-separator argument) is in Appendix~\ref{app:proofs}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:moddim}(b)]
+Let $G_{n,3}$ be a uniformly random simple cubic graph on $n$ vertices ($n$ even). Kolesnik and Wormald~\cite[Thm.~1 and Table~2]{KW15} prove that there is a constant $A_3>0.14$ (their Table~2 gives $A_3\approx0.14420$) such that for every $\iota<A_3$, $i_V(G_{n,3})\ge\iota$ with probability tending to $1$ as $n\to\infty$ over even $n$; and $G_{n,3}$ is Hamiltonian with probability tending to $1$, by the theorem of Robinson and Wormald~\cite{RW92} (stated as Theorem~2.26 in~\cite{Wor99}). So, with $\iota=0.14$ and $\eta=\iota/(3+\iota)$, for every sufficiently large even $n$ there is a Hamiltonian cubic graph $H_n$ with $\tw(H_n)\ge\eta n-1$ (Lemma~\ref{lem:twiso}). Given $L$, let $n$ be the largest even number with $3n\le L$ (so $n>L/3-2$), take $H=H_n$ with a Hamiltonian cycle $C$, and subdivide every edge of $C$ into a path of length $\ell_e\ge2$ with $\sum_e\ell_e=L-n\ge 2n$. Then the unsubdivided edges are exactly those of $M$, so $M$ is the only admissible matching, and Corollary~\ref{cor:cycall} with $p=3$ and Theorem~\ref{thm:nodd} give a pair with odd $C_L$-difference that is $k$-WL-equivalent for every $k\le\tw(H)-1$, in particular for every $k\le\eta(L/3-2)-2$. Every $c<\eta/3=0.14/9.42$, for example $c=1/68$, satisfies $cL\le\eta(L/3-2)-2$ for all sufficiently large $L$. The upper bound $L-1$ was shown after Theorem~\ref{thm:dgr}.
+\end{proof}
+
+\section{Paths}\label{sec:paths}
+
+\subsection{Lengths up to 11}\label{sec:paths11}
+
+For $3\le L\le11$, Appendix~\ref{app:paths} lists coefficients $a_F\in\{1,2,3\}$ and graphs $F$ (between $2$ and $50$ of them for each $L$), each of treewidth at most $2$, such that
+\begin{equation}\label{eq:pathid}
+2P_L(G)\equiv\sum_F a_F\hom(F,G)\pmod 4\qquad\text{for every graph }G.
+\end{equation}
+
+\begin{proof}[Proof of~\eqref{eq:pathid}, and of Theorem~\ref{thm:paths} for $L\le11$]
+Apply Lemma~\ref{lem:subbasis} to $f=\inj(P_L,\cdot)-\sum_Fa_F\hom(F,\cdot)$, using $\inj(P_L,\cdot)=2\sub(P_L,\cdot)$. For $L=3,\dots,11$ the partitions into independent sets number $3$, $7$, $24$, $64$, $319$, $1{,}336$, $7{,}251$, $38{,}709$ and $239{,}090$; the quotient classes number $2$, $4$, $8$, $15$, $30$, $65$, $149$, $362$ and $929$; every $w_K$ is divisible by $4$ (computed exactly). Every listed $F$ has treewidth at most $2$ (series-parallel reduction), so the right-hand side of~\eqref{eq:pathid} is $2$-WL-invariant by Theorem~\ref{thm:dgr}, and so is $P_L\bmod 2$. For $L=1,2$, $P_L$ is $\hom(K_1,\cdot)$ or $\tfrac12\hom(K_2,\cdot)$, which is $2$-WL-invariant.
+\end{proof}
+
+\begin{examplex}
+For $L=3$, Appendix~\ref{app:paths} gives $2P_3\equiv3\hom(K_2,\cdot)+\hom(P_3,\cdot)\pmod 4$. Indeed, with $d(v)$ the degree of $v$ in $G$, $\hom(K_2,G)=\sum_vd(v)$ and $\hom(P_3,G)=\sum_vd(v)^2$, while $2P_3(G)=\sum_vd(v)(d(v)-1)$; the right-hand side minus the left-hand side is $4\sum_vd(v)\equiv0\pmod 4$. The coefficient $3$ stands for $-1$ modulo $4$.
+\end{examplex}
+
+For a group $\Lambda$ acting on $V(F)$ let $F/\Lambda$ be the graph obtained by identifying each $\Lambda$-orbit to a vertex, with $\hom(F/\Lambda,\cdot)=0$ when an orbit contains an edge.
+
+\begin{lemma}[Folding modulo $4$]\label{lem:fold4}
+Let $F$ be a graph and $G$ any graph.
+\begin{enumerate}[(a)]
+\item If $\Gamma\le\Aut(F)$ is a $2$-group and $q$ is the number of subgroups of index $2$ in $\Gamma$, then
+\[
+\hom(F,G)\equiv\sum_{[\Gamma:\Lambda]=2}\hom(F/\Lambda,G)-(q-1)\hom(F/\Gamma,G)\pmod 4.
+\]
+\item If $\rho\in\Aut(F)$ has order $2$, then $\hom(F,G)\equiv\hom(F/\langle\rho\rangle,G)\pmod 2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) $\Gamma$ acts on $X=\mathrm{Hom}(F,G)$ by $\varphi\mapsto\varphi\circ g^{-1}$; orbits have size a power of $2$, so $|X|\equiv|X^\Gamma|+2\cdot\#\{\text{orbits of size }2\}\pmod4$. An orbit of size $2$ has as stabilizer a subgroup $\Lambda$ of index $2$, which is normal, so the elements with stabilizer exactly $\Lambda$ are $X^\Lambda\setminus X^\Gamma$ and form $(|X^\Lambda|-|X^\Gamma|)/2$ orbits. Summing over $\Lambda$ gives $|X|\equiv\sum_\Lambda|X^\Lambda|-(q-1)|X^\Gamma|$. Finally $X^\Lambda=\mathrm{Hom}(F/\Lambda,G)$, which is empty if a $\Lambda$-orbit contains an edge, since $G$ has no loops. (b) For $|\Gamma|=2$, (a) says nothing ($q=1$, and the only subgroup of index $2$ is trivial), but with $\Gamma=\langle\rho\rangle$ its proof, read modulo $2$, gives $|X|\equiv|X^\Gamma|=\hom(F/\langle\rho\rangle,G)\pmod 2$: the orbits of size $2$ vanish.
+\end{proof}
+
+Part (b) is the case $p=2$ of the congruence $\hom(F,\cdot)\equiv\hom(F/\langle\rho\rangle,\cdot)\pmod p$ for an automorphism $\rho$ of prime order $p$~\cite[proof of Lemma~6.2]{PRSSV21}.
+
+\paragraph{How the identities were found.} The proof above does not depend on this paragraph. The identities came from the following procedure. (1) Expand $\inj(P_L,\cdot)=\sum_\theta\mu(\theta)\hom(P_L/\theta,\cdot)$ modulo $4$; only partitions with all blocks of size at most $4$ and at most one block of size $3$ or $4$ have $\mu(\theta)\not\equiv0\pmod 4$. (2) Replace each term with odd coefficient using Lemma~\ref{lem:fold4}(a). (3) Replace each term $2\hom(F,\cdot)$ by $2\hom(F/\langle\rho\rangle,\cdot)$ for an involution $\rho$ of $F$ (Lemma~\ref{lem:fold4}(b), doubled). (4) Repeat until every remaining graph has treewidth at most $2$, or has odd coefficient and no subgroup of order $4$ in its automorphism group, or has coefficient $2$ and no involution.
+
+\subsection{Lengths 12 and 13}
+
+Run at $L=12$, the procedure of Section~\ref{sec:paths11} stops with two graphs of treewidth $3$ that it cannot remove, both subdivisions of $K_4$ with $7$ vertices and $9$ edges. We take one of them as the CFI base graph:
+\[
+F_1:\quad\text{edges }01,02,03,14,15,25,26,34,46,
+\]
+$K_4$ on $\{0,1,2,4\}$ with the three edges of the Hamiltonian path $0$--$4$--$2$--$1$ subdivided once (by the vertices $3$, $6$ and $5$). Since $\tw(F_1)=3$, the pair $G_0,G_1$ over $\Z_3$ on $B=F_1$ ($4$ gadgets of $9$ vertices and $3$ of $3$, so $45$ vertices) is $2$-WL-equivalent by Lemma~\ref{lem:eq}. Its path counts are (computed):
+\begin{center}
+\begin{tabular}{rrrr}
+$L$ & $P_L(G_0)$ & $P_L(G_1)$ & difference\\\hline
+$11$ & $171{,}420{,}444$ & $171{,}418{,}662$ & $1{,}782$\\
+$12$ & $736{,}005{,}006$ & $736{,}002{,}171$ & $2{,}835$\\
+$13$ & $3{,}052{,}703{,}646$ & $3{,}052{,}700{,}001$ & $3{,}645$
+\end{tabular}
+\end{center}
+The differences at $L=12,13$ are odd; the difference at $L=11$ is even, as~\eqref{eq:pathid} requires.
+
+\subsection{Lengths 14 and more}
+
+\begin{lemma}[Coronas]\label{lem:corona}
+Let $G\circ K_1$ be $G$ with a new leaf attached to every vertex. (a) If $G\eqwl{2}H$, then $G\circ K_1\eqwl{2}H\circ K_1$. (b) For every $L\ge4$, $P_L(G\circ K_1)=P_L(G)+2P_{L-1}(G)+P_{L-2}(G)$.
+\end{lemma}
+
+\begin{proof}
+(a) In a homomorphism $F\to G\circ K_1$ the vertices sent to leaves form an independent set $I$ of $F$, and a vertex of $I$ sent to the leaf of $v$ forces all its neighbors to $v$. So $\hom(F,G\circ K_1)=\sum_I\hom(F_I,G)$, where $F_I$ arises from $F$ by contracting, for each $x\in I$, the star of $x$ to a single vertex (so $F_I$ is a minor of $F$; it has a loop, and then $\hom(F_I,\cdot)=0$, if an edge of $F$ outside these stars joins two vertices that are contracted together; an isolated $x\in I$ stays as an isolated vertex, accounting for the choice of its leaf). So for every $F$ with $\tw(F)\le2$, $\hom(F,G\circ K_1)=\sum_I\hom(F_I,G)=\sum_I\hom(F_I,H)=\hom(F,H\circ K_1)$: the middle equality is Theorem~\ref{thm:dgr} when $F_I$ has no loop (as $\tw(F_I)\le\tw(F)\le2$), and both of its terms are $0$ when $F_I$ has a loop. Theorem~\ref{thm:dgr} then gives the claim. (b) Leaves have degree $1$, so a path with $L\ge4$ vertices in $G\circ K_1$ is a path of $G$ with $k\ge2$ vertices, extended at neither end ($k=L$), at one of its two ends ($k=L-1$) or at both ($k=L-2$).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:paths} for $L\ge12$]
+For $L=12,13$ use the $45$-vertex pair above. For $L\ge14$, let $(G_0,G_1)$ be a $2$-WL-equivalent pair whose $P_{L-2}$ counts have different parities. If their $P_L$ counts also have different parities we are done; otherwise, by Lemma~\ref{lem:corona}(b), $P_L(G_t\circ K_1)\equiv P_L(G_t)+P_{L-2}(G_t)\pmod 2$, so the corona pair, which is $2$-WL-equivalent by Lemma~\ref{lem:corona}(a), has different parities. Induction from $L=12,13$ gives pairs with at most $45\cdot2^{\lfloor(L-12)/2\rfloor}$ vertices.
+\end{proof}
+
+\appendix
+\section{Proofs of two lemmas}\label{app:proofs}
+
+\begin{proof}[Proof of Lemma~\ref{lem:eq}]
+By Hella's theorem~\cite{Hel96} (in the form stated in~\cite[Sect.~2]{ABD07}) and the equivalence of $k$-WL with $C^{k+1}$~\cite[Lemma~12]{DGR18}, it suffices to give Duplicator a winning strategy in the bijective $(k+1)$-pebble game on $G_0,G_1$: in each round Spoiler picks up a pair of pebbles, Duplicator chooses a bijection $g\colon V(G_0)\to V(G_1)$ that agrees with the map given by the pebble pairs still on the board, and Spoiler places the pair on some $a$ and $g(a)$; Spoiler wins if the pebbled map is not a partial isomorphism. Since $\tw(B)\ge k+1$, the robber escapes $k+1$ cops in the cops-and-robber game on $B$ in which the cops announce their next position and the robber then runs along a path free of the cops that stay~\cite{ST93} (as stated in~\cite[Sect.~2]{ABD07}).
+
+For a vertex $w$ of $B$ call a color-preserving bijection $f\colon V(G_0)\to V(G_1)$ \emph{good for $w$} if $f$ has the form $(v,x)\mapsto(v,x+\delta_v)$ and is an isomorphism from $\CFI_p(B;\mathbf 1_{e})$ onto $G_1$ for some edge $e$ at $w$ (equivalently, from $G_0$ onto $\CFI_p(B;\mathbf 1_{e^*}-\mathbf 1_{e})$); since $G_0$ and $\CFI_p(B;\mathbf 1_{e})$ have the same vertices and the same adjacencies except over $e$, such an $f$ preserves adjacency and non-adjacency between all pairs of vertices except pairs lying over the edge $e$. If $f$ is good for $w$ and $w=u_0,u_1,\dots,u_r=w'$ is a path in $B$, then moving the twist from $e$ to $u_0u_1$, then to $u_1u_2$, and so on, changes $f$ only on the gadgets of $u_0,\dots,u_{r-1}$ and yields a bijection good for $w'$.
+
+Duplicator plays along a robber strategy. Initially the robber stands at some $w$ and $f$ is good for $w$ (Lemma~\ref{lem:move}(a)). Invariant: the cops stand on the colors of the pebbled vertices, the robber stands at $w$ with no cop on $w$, $f$ is good for $w$, and every pebble pair $(a,b)$ on the board has $b=f(a)$. When Spoiler picks up a pair, at most $k$ cops remain, on a set $X$. For each vertex $v$ of $B$ let $w'(v)$ be the robber's answer if the next cop lands on $v$; it lies in the component of $B-X$ that contains $w$, and $w'(v)\notin X\cup\{v\}$. Let $f_v$ be the bijection good for $w'(v)$ obtained from $f$ along a path from $w$ to $w'(v)$ in $B-X$. Duplicator plays the bijection $g$ that agrees with $f_v$ on the gadget of each $v$. Every $f_v$ agrees with $f$ on the gadgets of $X$ and maps each gadget onto the corresponding gadget, so $g$ is a bijection and agrees with the remaining pebbles. If Spoiler pebbles $a$ in the gadget of $v$, the new $f$ is $f_v$, the robber moves to $w'(v)$ and the invariant holds. The pebbled vertices lie in the gadgets of $X\cup\{v\}$, while the only edge over which $f_v$ fails to be an isomorphism has an end at $w'(v)\notin X\cup\{v\}$; so the pebbled map is a partial isomorphism. Since the robber is never caught, Duplicator wins.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:twiso}]
+Take a tree decomposition $(\mathcal T,(X_t)_{t\in V(\mathcal T)})$ of width $\tw(G)$. Some bag $S$ has the property that every component of $G-S$ has at most $n/2$ vertices: otherwise direct each tree edge $tt'$ from $t$ to $t'$ when $G-X_t$ has a component with more than $n/2$ vertices in the bags on the side of $t'$; every node then has an out-edge, so two adjacent nodes point at each other, and the two large components they name are disjoint, a contradiction. Put $s=|S|\le\tw(G)+1$ and $r=n-s$. If $s\ge n/4$ we are done, since $\iota n/(3+\iota)<n/4$. Otherwise we find a union $U$ of components of $G-S$ with $r/3\le|U|\le r/2$: if the largest component $Z$ has $|Z|\ge r/3$, then $r-|Z|\ge r-n/2=n/2-s>r/3$ (as $s<n/4$), and $U$ is the smaller of $Z$ and its complement in $V(G)\setminus S$; otherwise add components, largest first, until their union $X$ has $|X|\ge r/3$, so that $|X|<2r/3$, and let $U$ be the smaller of $X$ and its complement in $V(G)\setminus S$. Then $|U|\le n/2$ and $\partial U\subseteq S$, so $s\ge\iota|U|\ge\iota(n-s)/3$, that is $s\ge\iota n/(3+\iota)$.
+\end{proof}
+
+\section{The path identities}\label{app:paths}
+
+For each $L$ from $3$ to $11$, the identity~\eqref{eq:pathid} is $2P_L\equiv\sum a_F\hom(F,\cdot)\pmod4$ with the terms $a_F\,[F]$ listed below; $[\texttt{01 12 23}]$ denotes the graph with edges $01$, $12$, $23$ (vertices numbered from $0$, then $a=10$). Every graph listed has treewidth at most $2$.
+
+\begin{itemize}[leftmargin=4.2em,itemsep=2pt]\footnotesize
+\item[$L=3$:] $2$ terms: 3\,[\texttt{01}] + 1\,[\texttt{01 12}]
+\item[$L=4$:] $3$ terms: 3\,[\texttt{01}] + 3\,[\texttt{01 02 12}] + 1\,[\texttt{01 12 23}]
+\item[$L=5$:] $5$ terms: 1\,[\texttt{01}] + 1\,[\texttt{01 12}] + 3\,[\texttt{01 02 12}] + 3\,[\texttt{01 12 13}] + 1\,[\texttt{01 12 23 34}]
+\item[$L=6$:] $3$ terms: 1\,[\texttt{01}] + 3\,[\texttt{01 04 12 23 34}] + 1\,[\texttt{01 12 23 34 45}]
+\item[$L=7$:] $11$ terms: 3\,[\texttt{01}] + 3\,[\texttt{01 02}] + 1\,[\texttt{01 12 13}] + 3\,[\texttt{01 02 23}] + 1\,[\texttt{01 02 03 12}] + 3\,[\texttt{01 12 23 34}] + 1\,[\texttt{01 02 13 14 23}] + 3\,[\texttt{01 02 14 23 34}] + 3\,[\texttt{01 03 04 12 13}] + 3\,[\texttt{01 12 23 24 45}] + 1\,[\texttt{01 12 23 34 45 56}]
+\item[$L=8$:] $9$ terms: 3\,[\texttt{01}] + 3\,[\texttt{01 02 12}] + 3\,[\texttt{01 02 23}] + 3\,[\texttt{01 02 04 12 13 34}] + 2\,[\texttt{01 03 04 12 13 45}] + 3\,[\texttt{01 04 05 12 13 34}] + 2\,[\texttt{01 12 23 24 45 56}] + 3\,[\texttt{01 06 12 23 34 45 56}] + 1\,[\texttt{01 12 23 34 45 56 67}]
+\item[$L=9$:] $20$ terms: 1\,[\texttt{01}] + 3\,[\texttt{01 02 12}] + 1\,[\texttt{01 03 23}] + 3\,[\texttt{01 02 13 14 23}] + 3\,[\texttt{01 02 03 12 24 34}] + 3\,[\texttt{01 02 04 12 13 23}] + 1\,[\texttt{01 12 23 24 45}] + 2\,[\texttt{01 12 13 23 24 45}] + 3\,[\texttt{01 04 05 12 23 34}] + 3\,[\texttt{01 03 05 12 13 34}] + 1\,[\texttt{01 12 23 34 45 56}] + 2\,[\texttt{01 03 04 12 13 45 56}] + 2\,[\texttt{01 04 05 12 13 34 56}] + 3\,[\texttt{01 02 16 23 34 45 56}] + 3\,[\texttt{01 05 06 12 13 34 45}] + 3\,[\texttt{01 12 23 24 34 35 56}] + 3\,[\texttt{01 05 06 12 23 34 45}] + 2\,[\texttt{01 12 23 24 45 56 67}] + 3\,[\texttt{01 12 23 34 35 56 67}] + 1\,[\texttt{01 12 23 34 45 56 67 78}]
+\item[$L=10$:] $20$ terms: 1\,[\texttt{01}] + 3\,[\texttt{01 02 12}] + 3\,[\texttt{01 13 23}] + 3\,[\texttt{01 02 03 12 25 34 45}] + 1\,[\texttt{01 02 23 24 34 35 56}] + 2\,[\texttt{01 12 13 23 24 45 56}] + 3\,[\texttt{01 02 03 15 16 34 45}] + 1\,[\texttt{01 02 06 12 13 34 45 56}] + 1\,[\texttt{01 02 06 13 14 23 45 56}] + 1\,[\texttt{01 12 23 24 45 46 67}] + 2\,[\texttt{01 03 04 12 13 45 56 67}] + 2\,[\texttt{01 04 05 12 13 34 56 67}] + 2\,[\texttt{01 05 06 12 13 34 45 67}] + 2\,[\texttt{01 12 23 24 34 35 56 67}] + 3\,[\texttt{01 06 07 12 13 34 45 56}] + 3\,[\texttt{01 12 23 24 35 36 45 67}] + 2\,[\texttt{01 12 23 24 45 56 67 78}] + 2\,[\texttt{01 12 23 34 35 56 67 78}] + 3\,[\texttt{01 08 12 23 34 45 56 67 78}] + 1\,[\texttt{01 12 23 34 45 56 67 78 89}]
+\item[$L=11$:] $50$ terms: 1\,[\texttt{01}] + 1\,[\texttt{01 02 12}] + 1\,[\texttt{01 02 03 23}] + 1\,[\texttt{01 12 14 23 34}] + 1\,[\texttt{01 02 23 34 45}] + 1\,[\texttt{01 02 23 25 45}] + 1\,[\texttt{01 12 13 23 24 35 45}] + 1\,[\texttt{01 02 05 12 13 34 45}] + 1\,[\texttt{01 12 23 24 34 35 56}] + 1\,[\texttt{03 04 12 15 16 23 45}] + 1\,[\texttt{01 12 14 23 35 36 45}] + 2\,[\texttt{01 12 13 24 25 34 56}] + 2\,[\texttt{01 02 03 23 24 45 56}] + 1\,[\texttt{01 02 03 12 26 34 45 56}] + 1\,[\texttt{01 02 06 12 13 34 45 46}] + 1\,[\texttt{01 02 03 12 15 34 35 56}] + 2\,[\texttt{01 02 03 12 15 26 34 35}] + 2\,[\texttt{01 05 06 12 13 23 24 45}] + 2\,[\texttt{01 05 06 12 13 24 25 34}] + 3\,[\texttt{01 03 04 12 23 36 45 56}] + 3\,[\texttt{01 02 03 13 14 36 45 56}] + 2\,[\texttt{01 12 23 24 45 56 67}] + 3\,[\texttt{01 12 23 34 35 56 67}] + 1\,[\texttt{01 06 07 12 23 34 45 56}] + 1\,[\texttt{01 12 23 24 34 36 45 67}] + 2\,[\texttt{01 03 04 12 13 45 46 67}] + 2\,[\texttt{01 05 06 12 13 34 35 67}] + 2\,[\texttt{01 12 13 23 24 45 56 67}] + 2\,[\texttt{01 13 14 23 25 26 45 67}] + 2\,[\texttt{01 12 23 24 34 35 56 67}] + 3\,[\texttt{01 02 16 17 23 24 45 56}] + 3\,[\texttt{01 06 07 12 13 34 45 46}] + 1\,[\texttt{01 12 23 24 45 56 57 78}] + 2\,[\texttt{01 12 23 24 45 46 67 78}] + 3\,[\texttt{01 12 23 34 45 56 67 78}] + 1\,[\texttt{01 02 17 18 23 34 45 56 67}] + 2\,[\texttt{01 03 04 12 13 45 56 67 78}] + 2\,[\texttt{01 04 05 12 13 34 56 67 78}] + 2\,[\texttt{01 05 06 12 13 34 45 67 78}] + 2\,[\texttt{01 06 07 12 13 34 45 56 78}] + 2\,[\texttt{01 12 23 24 34 35 56 67 78}] + 2\,[\texttt{01 12 23 24 35 36 45 67 78}] + 3\,[\texttt{01 02 18 23 34 45 56 67 78}] + 3\,[\texttt{01 07 08 12 13 34 45 56 67}] + 3\,[\texttt{01 12 23 24 36 37 45 56 78}] + 3\,[\texttt{01 12 23 34 35 45 46 67 78}] + 2\,[\texttt{01 12 23 24 45 56 67 78 89}] + 2\,[\texttt{01 12 23 34 35 56 67 78 89}] + 3\,[\texttt{01 12 23 34 45 46 67 78 89}] + 1\,[\texttt{01 12 23 34 45 56 67 78 89 9a}]
+\end{itemize}
+
+
+\section{Matchings}\label{sec:match}
+
+For a graph $G$ let $m_s(G)$ be the number of matchings with $s$ edges. For $s\ge1$ let $2^{\tau_s}$ be the largest power of $2$ such that $m_s\bmod 2^{\tau_s}$ is $2$-WL-invariant ($\tau_s=\infty$ if $m_s$ itself is invariant); $\tau_s\ge1$ for every $s$, by the paragraph after Theorem~\ref{thm:match}.
+
+\begin{theorem}[Matchings; computer-assisted]\label{thm:match}
+$\tau_s=\infty$ for $s\le5$, and $\tau_6=4$, $\tau_7=4$, $\tau_8=2$, $\tau_9=2$.
+\end{theorem}
+
+The cases $s\le5$ are due to Arvind, Fuhlbr\"uck, K\"obler and Verbitsky~\cite[Thm.~3.5]{AFKV20}. The parity of $m_s$ is $2$-WL-invariant for every $s$: over $\mathrm{GF}(2)$ the sum of the principal $2s\times2s$ minors of the adjacency matrix $A$ (up to sign, the coefficient of $x^{n-2s}$ in $\det(xI-A)$) equals $m_s$, since the determinant of an alternating matrix is the square of its Pfaffian (the determinant route of~\cite{CDH21}); and $2$-WL-equivalent graphs have the same characteristic polynomial, since over $\mathbb Q$ the traces $\operatorname{tr}A^j$ determine it by Newton's identities and $\operatorname{tr}A^j$ is $0$ for $j=1$, $\hom(K_2,\cdot)$ for $j=2$ and $\hom(C_j,\cdot)$ for $j\ge3$.
+
+\begin{lemma}[Expansion of matching counts]\label{lem:matchcoef}
+For every $s\ge1$, $m_s=\sum_Fc_F\hom(F,\cdot)$ over the graphs $F$ without isolated vertices and with at most $s$ edges, where
+\[
+c_F=\frac{1}{|\Aut F|}\sum_{\mathbf m}\ \prod_{e\in E(F)}\frac{1}{m_e!}\ \prod_{v\in V(F)}(-1)^{f_v-1}(f_v-1)!,\qquad f_v=\sum_{e\ni v}m_e,
+\]
+the sum over the vectors $\mathbf m\colon E(F)\to\Z_{\ge1}$ with $\sum_em_e=s$.
+\end{lemma}
+
+\begin{proof}
+$m_s=\inj(sK_2,\cdot)/(s!\,2^s)$, and $\inj(sK_2,\cdot)=\sum_\theta\mu(\theta)\hom(sK_2/\theta,\cdot)$. The partitions $\theta$ with $sK_2/\theta\cong F$ correspond, $|\Aut F|$ to one, to the homomorphisms $sK_2\to F$ that are surjective on edges; such a map uses each edge $e$ of $F$ some $m_e\ge1$ times, there are $s!\,2^s/\prod_em_e!$ maps with a given vector $\mathbf m$, and the fiber of $v$ has $f_v$ elements, so $\mu(\theta)=\prod_v(-1)^{f_v-1}(f_v-1)!$.
+\end{proof}
+
+Let $T_s$ be the part of this sum over the $F$ with $\tw(F)\ge3$, and expand it as $T_s=\sum_Kw_K\sub(K,\cdot)$ by~\eqref{eq:hominj} (by the formula of Lemma~\ref{lem:subbasis}, here with the rational coefficients $c_F$). Write $\Z_{(2)}$ for the rationals with odd denominator and $v_2$ for the $2$-adic valuation.
+
+\begin{lemma}\label{lem:thresh}
+Let $r\ge1$ be an integer. If $w_K\in2^r\Z_{(2)}$ for every $K$ that has a homomorphic image of treewidth at least $3$, then $m_s\bmod 2^r$ is $2$-WL-invariant. If $G\eqwl{2}H$, then $G\sqcup K_2\eqwl{2}H\sqcup K_2$, and $m_s(G\sqcup K_2)=m_s(G)+m_{s-1}(G)$.
+\end{lemma}
+
+\begin{proof}
+$m_s-T_s$ is a rational combination of homomorphism counts of treewidth at most $2$; for each $K$ whose homomorphic images all have treewidth at most $2$, $\sub(K,\cdot)$ is a rational combination of such counts by M\"obius inversion. Both are $2$-WL-invariant by Theorem~\ref{thm:dgr}. The remaining terms $w_K\sub(K,\cdot)$ lie in $2^r\Z_{(2)}$ on every graph. So for $G\eqwl{2}H$ the integer $m_s(G)-m_s(H)$ lies in $2^r\Z_{(2)}$, hence in $2^r\Z$. For the second sentence, homomorphism counts from a connected $F$ add over disjoint unions, those from a disconnected $F$ multiply over its components, and the components of a graph of treewidth at most $2$ have treewidth at most $2$; a matching of $G\sqcup K_2$ with $s$ edges uses the new edge or not.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:match}]
+The case $s\le5$ is quoted above. For $s=6,\dots,9$ the computation of $c_F$ and of the coefficients $w_K$ of $T_s$ gives:
+\begin{center}
+\begin{tabular}{cccc p{6.2cm}}
+$s$ & $\#F$ & $\#K$ & $\min v_2$ & attained at (value of $w_K$)\\\hline
+$6$ & $1$ & $1$ & $4$ & $K_4$ ($w=16$)\\
+$7$ & $4$ & $7$ & $4$ & $K_4$ ($-48$), $K_4$ with an edge subdivided ($-16$), $K_4\sqcup K_2$ ($16$)\\
+$8$ & $19$ & $38$ & $2$ & $K_4$ ($1{,}212$)\\
+$9$ & $88$ & $153$ & $2$ & $K_4$ with a pendant edge ($-4{,}396$), $K_4\sqcup K_2$ ($1{,}212$)
+\end{tabular}
+\end{center}
+Here $\#F$ is the number of graphs $F$ with $\tw(F)\ge3$ and $c_F\ne0$, $\#K$ the number of classes $K$ with $w_K\ne0$, and $\min v_2$ the least $v_2(w_K)$ over the $K$ that have a homomorphic image of treewidth at least $3$. By Lemma~\ref{lem:thresh}, $\tau_6,\tau_7\ge4$ and $\tau_8,\tau_9\ge2$. For the upper bounds, the pair $G_0,G_1$ over $\Z_3$ on $B=K_4$ ($36$ vertices, $2$-WL-equivalent by Lemma~\ref{lem:eq}) has
+\begin{align*}
+\Delta m_6&=432=2^4\cdot27, & \Delta m_7&=34{,}992=2^4\cdot3^7,\\
+\Delta m_8&=1{,}196{,}532=2^2\cdot299{,}133, & \Delta m_9&=22{,}606{,}776=2^3\cdot2{,}825{,}847,
+\end{align*}
+where $\Delta m_s=m_s(G_0)-m_s(G_1)$. This gives $\tau_6\le4$, $\tau_7\le4$ and $\tau_8\le2$. By Lemma~\ref{lem:thresh} the pair $G_t\sqcup K_2$ ($38$ vertices) is $2$-WL-equivalent and has $\Delta m_9=22{,}606{,}776+1{,}196{,}532=23{,}803{,}308=2^2\cdot5{,}950{,}827$, so $\tau_9\le2$.
+\end{proof}
+
+For $s=6$ the value follows by hand: $K_4$ is the only graph of treewidth at least $3$ with at most $6$ edges and no isolated vertex, so $T_6=c_{K_4}\hom(K_4,\cdot)$ with $c_{K_4}=2^4/24=2/3$. As $m_6-T_6$ is $2$-WL-invariant, only $T_6$ can differ between $G_0$ and $G_1$. Moreover $\hom(F,G_t)=\sum_\psi N_t(\psi)$ over the homomorphisms $\psi\colon F\to B$, and for $F=B=K_4$ all $24$ of them are isomorphisms, so by Lemma~\ref{lem:lift}(c) $\hom(K_4,G_0)-\hom(K_4,G_1)=24p^3$ and $\Delta m_6=\tfrac23\cdot24p^3=16p^3$, which is $432$ for $p=3$.
+
+\paragraph{Computation.} The table was computed twice, by separately written programs (the graphs $F$ from a complete list of graphs, exact rational arithmetic, canonical forms from nauty), and the expansion of Lemma~\ref{lem:matchcoef} was compared with a brute-force M\"obius sum for $s=4$ and $s=6$. The matching counts of the CFI pair were computed by two methods for $\Delta m_6,\Delta m_7,\Delta m_8$, a vertex-by-vertex dynamic program and a contraction of the whole matching polynomial over the base edges, and $\Delta m_9$ by the contraction alone, which was itself tested against a subset dynamic program for $p=2$. The matching programs were written separately from those in \texttt{anc/computations} and are not included in the source archive. We do not determine $\tau_s$ for $s\ge10$.
+
+\section*{AI use statement}
+
+AI systems are not authors. The author directed the work and is responsible for this note. The results, proofs and text were produced by Anthropic's Claude models through Claude Code. Claude Sonnet 5.5 found Theorem~\ref{thm:c9}, Corollary~\ref{cor:cycall}, Theorem~\ref{thm:nodd} and the negative cases of Theorem~\ref{thm:cycles}. Claude Opus 5.5 found a rooted form of the $9$-cycle identity, Theorem~\ref{thm:cycgen}, the modulus $11$ in Theorem~\ref{thm:moddim}(a), Theorems~\ref{thm:paths} and~\ref{thm:match} and the certificates, and drafted the text. Separate agents checked the proofs and computations and refereed the note; corrections were applied. An OpenAI model, run through the Codex command-line tool, read a pre-publication draft; every item it raised was confirmed and repaired. These agent checks are not peer review.
+
+{\small
+\begin{thebibliography}{99}
+\bibitem{AFKV20} V.~Arvind, F.~Fuhlbr\"uck, J.~K\"obler and O.~Verbitsky, \emph{On Weisfeiler--Leman invariance: subgraph counts and related graph properties}, J.\ Comput.\ System Sci.\ 113 (2020), 42--59; arXiv:1811.04801v3.
+\bibitem{ABD07} A.~Atserias, A.~Bulatov and A.~Dawar, \emph{Affine systems of equations and counting infinitary logic}, Proc.\ 34th International Colloquium on Automata, Languages and Programming (ICALP 2007); journal version Theoret.\ Comput.\ Sci.\ 410 (2009).
+\bibitem{CFI92} J.-Y.~Cai, M.~F\"urer and N.~Immerman, \emph{An optimal lower bound on the number of variables for graph identification}, Combinatorica 12(4) (1992), 389--410.
+\bibitem{CDH21} R.~Curticapean, H.~Dell and T.~Husfeldt, \emph{Modular counting of subgraphs: matchings, matching-splittable graphs, and paths}, Proc.\ 29th European Symposium on Algorithms (ESA 2021); arXiv:2107.00629.
+\bibitem{CN24} R.~Curticapean and D.~Neuen, \emph{Counting small induced subgraphs: hardness via Fourier analysis}, arXiv:2407.07051v3.
+\bibitem{DW20} A.~Dawar and G.~Wilsenach, \emph{Symmetric arithmetic circuits}, Proc.\ 47th International Colloquium on Automata, Languages and Programming (ICALP 2020); arXiv:2002.06451.
+\bibitem{DGR18} H.~Dell, M.~Grohe and G.~Rattan, \emph{Lov\'asz meets Weisfeiler and Leman}, Proc.\ 45th International Colloquium on Automata, Languages and Programming (ICALP 2018); arXiv:1802.08876.
+\bibitem{Dvo10} Z.~Dvo\v{r}\'ak, \emph{On recognizing graphs by numbers of homomorphisms}, J.\ Graph Theory 64(4) (2010), 330--342.
+\bibitem{Fur17} M.~F\"urer, \emph{On the combinatorial power of the Weisfeiler--Lehman algorithm}, Proc.\ 10th International Conference on Algorithms and Complexity (CIAC 2017); arXiv:1704.01023.
+\bibitem{Hel96} L.~Hella, \emph{Logical hierarchies in PTIME}, Information and Computation 129(1) (1996), 1--19.
+\bibitem{KW15} B.~Kolesnik and N.~Wormald, \emph{Lower bounds for the isoperimetric numbers of random regular graphs}, arXiv:1311.6555v2.
+\bibitem{LB24} M.~Lanzinger and P.~Barcel\'o, \emph{On the power of the Weisfeiler--Leman test for graph motif parameters}, Proc.\ 12th International Conference on Learning Representations (ICLR 2024); arXiv:2309.17053.
+\bibitem{Lov12} L.~Lov\'asz, \emph{Large Networks and Graph Limits}, American Mathematical Society, 2012.
+\bibitem{Neu24} D.~Neuen, \emph{Homomorphism-distinguishing closedness for graphs of bounded tree-width}, Proc.\ 41st Symposium on Theoretical Aspects of Computer Science (STACS 2024); arXiv:2304.07011.
+\bibitem{PRSSV21} N.~Peyerimhoff, M.~Roth, J.~Schmitt, J.~Stix and A.~Vdovina, \emph{Parameterized (modular) counting and Cayley graph expanders}, arXiv:2104.14596.
+\bibitem{RW92} R.~W.~Robinson and N.~C.~Wormald, \emph{Almost all cubic graphs are Hamiltonian}, Random Structures Algorithms 3 (1992), 117--125.
+\bibitem{ST93} P.~D.~Seymour and R.~Thomas, \emph{Graph searching and a min-max theorem for tree-width}, J.\ Combin.\ Theory Ser.\ B 58(1) (1993), 22--33.
+\bibitem{Tra09} L.~Traldi, \emph{Binary nullity, Euler circuits and interlace polynomials}, arXiv:0903.4405v2.
+\bibitem{Wer26} T.~Werby, \emph{The number of independent sets modulo an odd prime is not definable in the uniform rank logic IFP+R}, Hexagon preprint hexagon:2612.00731v1, December 2026.
+\bibitem{Wor99} N.~C.~Wormald, \emph{Models of random regular graphs}, in: Surveys in Combinatorics 1999, London Math.\ Soc.\ Lecture Note Ser.\ 267, Cambridge University Press, 1999, 239--298.
+\end{thebibliography}
+}
+
+
+\end{document}

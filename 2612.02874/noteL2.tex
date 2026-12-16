@@ -1,0 +1,494 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[shortlabels]{enumitem}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Stable roommates with ties in fixed-point logic: strong stability needs counting, super-stability does not},pdfauthor={Timothy Werby}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{fact}[theorem]{Fact}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem*{examplex}{Example}
+
+\newcommand{\FP}{\mathrm{FP}}
+\newcommand{\FPC}{\mathrm{FPC}}
+\newcommand{\Acc}{\mathrm{Acc}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\vecc}{\operatorname{vec}}
+\newcommand{\Lw}{L^{\omega}_{\infty\omega}}
+\newcommand{\Lk}{L^{k}_{\infty\omega}}
+\newcommand{\dfc}{\operatorname{def}}
+
+\title{Stable roommates with ties in fixed-point logic:\\ strong stability needs counting, super-stability does not}
+\author{Timothy Werby\\ {\small Independent Researcher, San Francisco}\\ {\small ORCID 0009-0007-6424-8303}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In the stable roommates problem with ties and incomplete lists, a matching is strongly stable if no unmatched acceptable pair would leave one member strictly better off and the other no worse off, and super-stable if no such pair would leave both members no worse off. On unordered inputs, the existence of a strongly stable matching is definable in fixed-point logic with counting ($\FPC$) but not without counting ($\FP$), while that of a super-stable matching is $\FP$-definable, also with forbidden pairs. By Anderson and Dawar, the former is decided by polynomial-time uniform, polynomial-size symmetric majority circuits. The definitions avoid the arbitrary choices of published algorithms: two simultaneous steps replace the one-at-a-time removal of first-choice sets by Fleiner, Irving and Manlove, and a choice-free description of the lattice of classes of strongly stable matchings of a double cover reduces existence to perfect-matching tests on disjoint groups of agents.
+\end{abstract}
+
+\section{Introduction}
+
+An input $I$ of the \emph{stable roommates problem with ties and incomplete lists} consists of a finite set $V$ of agents, a symmetric irreflexive acceptability relation $A$ on $V$, and for every agent $v$ a weak order (a total preorder) on the set $A(v)$ of agents acceptable to $v$. We write $w\succ_v w'$ if $v$ strictly prefers $w$ to $w'$, and $w\succeq_v w'$ if not $w'\succ_v w$. A matching is a set $M\subseteq A$ of pairwise disjoint pairs; $M(v)$ is the partner of $v$, and an unmatched agent strictly prefers every acceptable agent to being unmatched. A pair $\{v,w\}\in A\setminus M$ \emph{blocks $M$ strongly} if $w\succ_v M(v)$ and $v\succeq_w M(w)$, or $w\succeq_v M(v)$ and $v\succ_w M(w)$; it \emph{blocks $M$ super} if $w\succeq_v M(v)$ and $v\succeq_w M(w)$. A matching with no strongly blocking pair is \emph{strongly stable}; one with no super blocking pair is \emph{super-stable}. With a set $F\subseteq A$ of \emph{forbidden pairs}, a super-stable matching must also avoid $F$, while forbidden pairs may still block~\cite{FIM07}.
+
+We present an input as the finite structure $(V,A,P)$ with $P(v,w,w')$ if and only if $w\succ_v w'$, and with a further binary relation for $F$. There is no order on $V$. A property of such structures is \emph{definable} in a logic if one sentence of that logic is true exactly on the inputs with the property. Definable properties are closed under isomorphism, so a definition cannot single out one of several interchangeable agents, matchings or rotations (the elementary moves between stable matchings used by the published algorithms). We use fixed-point logic $\FP$ (first-order logic with inflationary, equivalently least, fixed points) and fixed-point logic with counting $\FPC$ (which adds a number sort and counting terms), recalled in Section~\ref{sec:prelim}. On ordered structures $\FP$ captures polynomial time, but on unordered structures it cannot express that a set has even size, and $\FPC$, which adds counting, still falls short of polynomial time (see~\cite{Ott97}). Which natural polynomial-time problems are $\FPC$-definable, and which of those need counting, is a central question of descriptive complexity; by Anderson and Dawar~\cite{AD17}, $\FPC$-definability is the same as decidability by polynomial-time uniform, polynomial-size symmetric circuits with majority gates (Corollary~\ref{cor:circ}). Stable matching problems are a natural test case: their algorithms make arbitrary choices (which free man proposes, which rotation is eliminated), and a definition must avoid all of them.
+
+\begin{theorem}\label{thm:main}
+For inputs of the stable roommates problem with ties and incomplete lists, presented as above:
+\begin{enumerate}[(a)]
+\item There is an $\FPC$ sentence that is true on exactly the inputs that have a strongly stable matching.
+\item No $\FP$ sentence has this property. More precisely, for every $k\ge1$ and every $a\ge k$ the inputs on the complete bipartite graphs $K_{a,a}$ and $K_{a,a+1}$ in which every agent is indifferent between all its acceptable agents satisfy the same sentences of the infinitary logic $\Lk$ (Section~\ref{sec:prelim}), and only the first has a strongly stable matching.
+\item There is an $\FP$ sentence that is true on an input with a set of forbidden pairs if and only if it has a super-stable matching.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Scope.} The theorem holds for every finite input; the sentences define existence, not a matching. Parts (a) and (b) concern weak orders without forbidden pairs and also hold for stable marriage with the sides as unary relations (Corollary~\ref{cor:smti-fpc}, Section~\ref{sec:notFP}); with strict partial orders, deciding whether a strongly stable matching exists is NP-complete (Manlove, as reported in~\cite[Sect.~7]{IM02}). Part (c) also holds for strict partial orders on a multigraph (Theorem~\ref{thm:B}), and for classical stable roommates with incomplete lists, where super-stability is ordinary stability.
+
+A family of circuits, one for each number of agents, is \emph{symmetric} if every permutation of the agents, applied to the input gates, extends to an automorphism of the circuit, and \emph{polynomial-time uniform} if the circuit for $n$ agents is produced by an algorithm in time polynomial in $n$; see~\cite{AD17} for the precise definitions.
+
+\begin{corollary}\label{cor:circ}
+The existence of a strongly stable matching in the stable roommates problem with ties and incomplete lists is decided by a polynomial-time uniform family of polynomial-size symmetric Boolean circuits with majority gates.
+\end{corollary}
+\begin{proof}
+Anderson and Dawar~\cite[Thm.~30(2)]{AD17} show that, on relational structures, the queries decided by such families are exactly the $\FPC$-definable ones; the direction used here, from $\FPC$ formulas to circuits, is stated in~\cite[Sect.~5]{AD17} as following by standard methods.
+\end{proof}
+
+\paragraph{Idea of the proofs.} The published polynomial-time algorithms make choices that a definition cannot make: the variant of Irving's algorithm for the bipartite case reviewed in~\cite[Sect.~2.1]{KMMP07} processes the free men in an arbitrary order, Kunysz's algorithm takes ``any element'' of a queue of rotations~\cite[p.~60:12]{Kun16}, and the algorithm of Fleiner, Irving and Manlove~\cite{FIM08} eliminates one \emph{top class} at a time (a set of first choices, one for each vertex of a source component of an auxiliary digraph, that every stable matching contains entirely or not at all). Part (c) rests on the last algorithm: we apply each of its steps everywhere at once; this fails only for the elimination of top classes (Example~\ref{ex:c4}), which we replace by a step that forbids all top classes outside \emph{dual pairs} (two top classes, each consisting of second choices of the agents whose first choices form the other) and removes the dual pairs together. Part (a) rests on Kunysz's bipartite double cover~\cite{Kun16} (a stable marriage input with a man copy and a woman copy of every agent), Manlove's lattice of classes~\cite{Man02} of its strongly stable matchings (strongly stable matchings grouped by the ranks the men give their partners, ordered by the men's preferences), and three lemmas. Each join-irreducible class is defined by one choice-free run of Irving's deletion closure (repeated deletion of acceptable pairs that no strongly stable matching contained in the start set can use) with a man and a rank as parameters (Lemma~\ref{lem:lambda}). Exchanging the two sides of the cover induces an order-reversing involution of these classes (Lemma~\ref{lem:delta}), and an exchange lemma (Lemma~\ref{lem:exchange}) reduces existence to perfect-matching tests on disjoint regions of agents, each $\FPC$-definable by~\cite[Thm.~5.8]{ADH15}. Part (b) rests only on a pebble-game argument on $K_{a,a}$ and $K_{a,a+1}$, which shows that the existence of a perfect matching is not $\FP$-definable: when all agents are indifferent, strong stability asks for a matching covering every agent with an acceptable partner.
+
+\paragraph{Credit.} Polynomial-time algorithms for strong stability are due, in the bipartite case, to Irving~\cite{Irv94} for complete lists, to Manlove for incomplete lists and to Kavitha et al.~\cite{KMMP07}, and for roommates to Scott~\cite[Ch.~3]{Sco05} and Kunysz~\cite{Kun16} (as stated in~\cite[p.~60:2]{Kun16}); Kunysz reports flaws in Scott's algorithm that his results remove~\cite[pp.~60:2, 60:14]{Kun16}. For super-stability they are due to Irving and Manlove~\cite[Thm.~3.9]{IM02} (complete lists; incomplete lists and partial orders in~\cite[Sect.~5]{IM02}) and Fleiner, Irving and Manlove~\cite{FIM07,FIM08}. Ghosal, Kunysz and Paluch~\cite{GKP16} obtain the irreducible classes by one run per acceptable pair. Garg's parallel bipartite algorithms advance all forbidden men, or all men of a critical set, at once~\cite[Sects.~5, 6]{Gar23}. Kamiyama~\cite{Kam25a,Kam25b} treats both problems by linear programming. To our knowledge, Theorems~\ref{thm:main} and~\ref{thm:B} are new.
+
+\paragraph{Plan of the note.} Section~\ref{sec:prelim} recalls the two logics. Section~\ref{sec:super} proves part (c). Section~\ref{sec:smti} treats strong stability for bipartite inputs, and Section~\ref{sec:srt} applies it to Kunysz's bipartite double cover of a roommates input to prove part (a). Section~\ref{sec:notFP} proves part (b). Appendices~\ref{app:super} and~\ref{app:closure} contain the proofs of the lemmas of Section~\ref{sec:super} and of Sections~\ref{sec:smti}--\ref{sec:srt}.
+
+\section{Preliminaries}\label{sec:prelim}
+
+We use $\FP$ in the formulation with inflationary fixed points: if $\phi(R,\bar x)$ is a formula in which $R$ is a relation variable of the arity of $\bar x$, the inflationary fixed point of $\phi$ is the limit of $R_0=\emptyset$, $R_{i+1}=R_i\cup\{\bar a:\phi(R_i,\bar a)\}$, and the limit $R_\infty$ is then used as a new relation: $[\mathrm{ifp}_{R,\bar x}\phi](\bar t)$ is a formula, true when $\bar t\in R_\infty$; this is equivalent in expressive power to the formulation with least fixed points by a theorem of Gurevich and Shelah (as reported in~\cite[p.~33]{Ott97}), and simultaneous inductions on several relations can be replaced by one. Transitive closure, and hence reachability in definable digraphs, strong components and source components, are $\FP$-definable. $\FPC$ is $\FP$ over the two-sorted extension of a structure by a number sort $\{0,\dots,|V|\}$ with its order, with counting terms $\#x\,\phi$ giving the number of elements satisfying $\phi$~\cite[Ch.~4]{Ott97}; inductive definitions on the number sort, and on $\ell$-tuples of number-sort elements in lexicographic order, which code the numbers below $(|V|+1)^\ell$, are available (for example the length of a longest chain in a definable poset with fewer than $(|V|+1)^\ell$ elements). Both logics are closed under first-order interpretations~\cite[Lemma~1.49 for $\FP$, Prop.~4.8 for $\FPC$]{Ott97}; in particular a structure built on two copies of $V$ can be handled by element variables ranging over $V$ paired with a bit. A first-order \emph{interpretation} builds a new structure from a given one: its elements are the $\ell$-tuples satisfying a formula, taken modulo a definable equivalence relation, and each of its relations is given by a formula; every $\FP$ (or $\FPC$) sentence about the new structure translates into one about the old.
+
+The infinitary logic $\Lk$ is first-order logic extended by conjunctions and disjunctions over arbitrary sets of formulas, restricted to formulas that use at most $k$ distinct variables (a variable may be quantified again and reused).
+
+\begin{fact}[{\cite[Cor.~1.30, Thm.~2.1]{Ott97}}]\label{fact:games}
+Every $\FP$ sentence is equivalent on finite structures to a sentence of $\Lk$ for some $k$. Two finite structures of the same vocabulary satisfy the same $\Lk$ sentences if the second player has a winning strategy in the infinite $k$-pebble game on them, in which the pebbled map must stay a partial isomorphism (Barwise, Immerman).
+\end{fact}
+In this game there are $k$ pairs of pebbles. In each round the first player places a pebble of some pair (taking it from where it lay, if it was placed) on an element of either structure, and the second player places the other pebble of the pair on an element of the other structure. The second player wins if, after every round, the map sending each pebbled element to the element carrying the matching pebble is a partial isomorphism.
+
+\begin{fact}[{Anderson, Dawar and Holm~\cite[Thm.~5.8]{ADH15}}]\label{fact:adh}
+If a graph $H$ is $\FPC$-interpretable (with parameters) in a structure, then the size $\nu(H)$ of a maximum matching of $H$ is $\FPC$-definable (with the same parameters), as a tuple of number-sort elements coding $\nu(H)$ in base $|V|+1$, and as a single number-sort element when $\nu(H)\le|V|$. This follows from their $\FPC$ interpretation that maps a structure coding a $b$-matching polytope and a weight vector $c$ to the maximum weight of a $b$-matching, applied to the structure coding the polytope of the graph with all $b_v=1$, and to $c_e=1$, both $\FPC$-interpretable in the graph. All graphs to which we apply this have at most $2|V|$ vertices, so $\nu(H)\le|V|$.
+\end{fact}
+
+\section{Super-stability: Theorem~3.1}\label{sec:super}
+
+A \emph{preference model} in the sense of Fleiner, Irving and Manlove~\cite{FIM08} is a triple $(G,F,O)$: a finite loopless multigraph $G=(V,E)$, a set $F\subseteq E$ of forbidden edges, and for every vertex $v$ a strict partial order $<_v$ on the set $E(v)$ of edges at $v$ ($e<_v f$: $v$ prefers $e$ to $f$). A set $M\subseteq E\setminus F$ of pairwise disjoint edges is \emph{stable} if every edge $e\in E$ is \emph{dominated} by $M$: some end $v$ of $e$ has an edge $m\in M\cap E(v)$ with $m=e$ or $m<_v e$. A roommates input with ties, incomplete lists and forbidden pairs is the case where $G$ is the simple graph $(V,A)$ and $e<_v f$ means that $v$ strictly prefers the other end of $e$ to that of $f$; then stable means super-stable. We present a preference model as a two-sorted structure (vertices, edges, incidence, $F$, and the ternary relation $e<_v f$).
+
+\begin{theorem}\label{thm:B}
+There is an $\FP$ sentence $\psi$ such that for every preference model $(G,F,O)$, $(G,F,O)\models\psi$ if and only if it has a stable matching.
+\end{theorem}
+
+Theorem~\ref{thm:main}(c) follows: from a roommates input $(V,A,P,F)$ the preference model is first-order interpretable in the second power, with the vertices as the pairs $(v,v)$ and the edges as the pairs $(v,w)\in A$ modulo swapping, and $\FP$ is closed under such interpretations~\cite[Lemma~1.49]{Ott97} (the two sorts being presented by two unary relations).
+
+\subsection{The algorithm of Fleiner, Irving and Manlove}\label{sec:fim}
+We recall the definitions and steps of~\cite[Sect.~2]{FIM08}; an edge is \emph{free} if it is not forbidden. \emph{Forbidding} an edge puts it into $F$; \emph{deleting} a forbidden edge removes it from $G$; \emph{restricting} to $U\subseteq V$ deletes the vertices outside $U$. An edge $e\in E(v)$ is a \emph{first choice} of $v$ if no free edge $f\in E(v)$ satisfies $f<_v e$. Every first choice $e=vw$ of $v$ is oriented $v\to w$ and called a \emph{1-arc}; we say that $e$ \emph{points to} $w$. An edge that is a first choice of both its ends gives two 1-arcs, one in each direction. The steps, in decreasing priority (a step is taken only if no step of higher priority applies), are as follows; we apply each step \emph{to all its occurrences at once}.
+\begin{enumerate}[(R1)]
+\item (Mild rejection.) If a 1-arc $e$ points to $v$, forbid every edge $f\in E(v)$, $f\ne e$, with $f\not<_v e$.
+\item (Firm rejection.) If a free 1-arc $e$ points to $v$, delete every $f\in E(v)$ with $e<_v f$ (these are forbidden by (R1)).
+\end{enumerate}
+When neither applies, let $V_0$ be the vertices with no free edge, $V_1$ the vertices on a free edge that is a first choice of both its ends, and $V_2$ the others.
+
+\begin{fact}[{\cite[Thm.~2.1]{FIM08}}]\label{fact:fim21}
+If neither (R1) nor (R2) applies, then every $v\in V_1\cup V_2$ has a unique 1-arc entering it and a unique 1-arc leaving it, all these 1-arcs are free, no edge joins $V_0$ to $V_1\cup V_2$, and the free edges that are first choices of both ends form a matching $M_1$ covering $V_1$, with no other edge at $V_1$. A set $M$ is a stable matching if and only if every vertex of $V_0$ is isolated, $M_1\subseteq M$, and $M\setminus M_1$ is a stable matching of the model restricted to $V_2$.
+\end{fact}
+
+\begin{enumerate}[(R1)]\setcounter{enumi}{2}
+\item (Termination and restriction.) If a vertex of $V_0$ is not isolated, answer NO. Otherwise, if $V_2=\emptyset$, answer YES. Otherwise, if $V_0\cup V_1\ne\emptyset$, restrict to $V_2$.
+\end{enumerate}
+A model in which none of (R1)--(R3) applies is \emph{reduced}; by Fact~\ref{fact:fim21} it has $V_0=V_1=\emptyset$, and every vertex $v$ has a unique out-1-arc $o(v)$ and a unique in-1-arc $i(v)$, both free, with $o(v)\ne i(v)$. As every first choice of $v$ is a 1-arc leaving $v$, $o(v)$ is the only first choice of $v$. Write $\phi(v)$ for the other end of $o(v)$. Following~\cite{FIM08}, an edge $e\in E(v)$ is a \emph{second choice} of $v$ if it is not a first choice of $v$ and every free $f\in E(v)$ with $f<_v e$ is a first choice of $v$ (that is, $f=o(v)$); a second choice $e=vw$ of $v$ is oriented $w\to v$ and called a \emph{2-arc into $v$}. The \emph{auxiliary digraph} has an arc $u\to v$ whenever the edge $o(u)$ and a 2-arc from $\phi(u)$ into $v$ exist; thus $u\to v$ means that the first choice $o(u)$ of $u$ leads to $\phi(u)$, which is joined to $v$ by a second choice of $v$. A \emph{top class} is the set $C=\{o(u):u\in U\}$ for the vertex set $U=U_C$ of a source strong component of the auxiliary digraph (a strong component with no arc entering it from outside); we write $U'_C=\phi(U_C)$.
+\begin{enumerate}[(R1)]\setcounter{enumi}{3}
+\item (5th priority step of~\cite{FIM08}.) If $C$ is a top class and $e_1\ne e_2$ are 2-arcs from one vertex $v$ into vertices of $U_C$ with $e_1\not<_v e_2$, forbid $e_1$.
+\item (6th priority step of~\cite{FIM08}.) Forbid all edges of one top class.
+\end{enumerate}
+Steps (R1), (R2) and (R4) keep the set of stable matchings when they are applied to all their occurrences at once (Appendix~\ref{app:simul}), and (R3) is correct by Fact~\ref{fact:fim21}. Fleiner, Irving and Manlove justify (R5) for one top class by a swap argument~\cite{FIM08}. In a reduced model, a top class is in \emph{Case~1} if it is not a matching, and in \emph{Case~2} otherwise. For a top class $C$ in Case~2 let $C'$ be the set of free 2-arcs from $U'_C$ into $U_C$; if (R4) does not apply, $C'$ is a perfect matching of $Q_C:=U_C\cup U'_C$ and $C\cap C'=\emptyset$ (Lemma~\ref{lem:case2}). A Case-2 top class $C$ is \emph{paired} if $C'$ is itself a top class, and \emph{unpaired} otherwise. If $C$ is paired, we call $\{C,C'\}$ a \emph{dual pair}; when the model is reduced, (R4) does not apply and every top class is paired, $(C')'=C$ (Lemma~\ref{lem:6b}(i)), so the pair is the same from either side. Example~\ref{ex:c4} below works these definitions out on a 4-cycle.
+
+\subsection{The sixth step without choice}\label{sec:six}
+We replace (R5) by the following step for reduced models in which (R4) does not apply.
+\begin{enumerate}[({R5}a)]
+\item If some top class is in Case~1 or unpaired, forbid the edges of all such classes at once.
+\item Otherwise every top class $C$ is paired. The pairs $\{C,C'\}$ have regions $Q_C=U_C\cup U'_C$, which is the set $V(C)=V(C')$ of vertices covered by $C$ (or by $C'$), and regions of different pairs are disjoint (Lemma~\ref{lem:6b}(i)). Answer NO if some edge joins two different regions, or some edge inside a region is not dominated by $C$ or not dominated by $C'$. Otherwise delete all regions at once, and for every edge $e=ux$ with $u$ in a region and $x$ outside all regions add a new \emph{phantom} vertex $z_e$ and a forbidden edge $\varepsilon_e=xz_e$, placed in the order $<_x$ exactly where $e$ was.
+\end{enumerate}
+The phantom edge $\varepsilon_e$ is forbidden and $z_e$ has no other edge, so $\varepsilon_e$ can be dominated only at $x$, by an edge $m$ with $m<_x\varepsilon_e$. It records in the smaller model that $e$ must be dominated at $x$, since in one of the two choices $C$, $C'$ on the region of $u$ the edge $e$ is not dominated at $u$ (proof of Lemma~\ref{lem:6b}(ii)).
+
+Steps (R1), (R2), (R4) and (R5) are the 1st, 2nd, 5th and 6th priority steps of~\cite{FIM08}, and (R3) collects its 3rd priority step and its termination rules; its 0th and 4th priority steps only orient edges as 1-arcs and 2-arcs, which we do in the definitions. Two conditions that~\cite{FIM08} leaves implicit are written out here: $f\ne e$ in (R1), and that a first choice of $v$ is not a second choice of $v$.
+
+\begin{example}\label{ex:c4}
+Forbidding all top classes at once is not correct. Take agents $a,b,c,d$ with strict lists $a\colon b\succ d$, $b\colon c\succ a$, $c\colon d\succ b$, $d\colon a\succ c$ (a $4$-cycle). No step (R1)--(R4) applies; the 1-arcs are $a\to b$, $b\to c$, $c\to d$, $d\to a$, the 2-arcs are the edges $ad,ba,cb,dc$ into $a,b,c,d$ respectively, and the auxiliary digraph has the arcs $a\to c$, $c\to a$, $b\to d$, $d\to b$. The top classes are $C=\{ab,cd\}$ and $D=\{bc,da\}$, and $C'=D$. The stable matchings are exactly $C$ and $D$ (in any other matching some agent is unmatched, and every stable matching of a reduced model matches every agent, Lemma~\ref{lem:S}(S2)); forbidding $C$ and $D$ together leaves no stable matching, so applying (R5) to all top classes at once would answer NO on an input that has one. Step (R5b) applies to the pair $\{C,D\}$ with one region $\{a,b,c,d\}$ and deletes it; in the next round (R3) answers YES, as no vertex is left.
+\end{example}
+
+The proofs of the next three statements are in Appendix~\ref{app:super}. They rest on a swap lemma for several top classes at once (Lemma~\ref{lem:swap}) and on the fact that, in a reduced model with a stable matching in which (R4) does not apply, a top class that meets $C'$ for a Case-2 top class $C$ forms a dual pair with $C$ (Lemma~\ref{lem:pair}).
+
+\begin{lemma}\label{lem:6a}
+If a reduced model in which (R4) does not apply has a stable matching, then it still has one after (R5a).
+\end{lemma}
+
+\begin{lemma}\label{lem:6b}
+Suppose the model is reduced, (R4) does not apply and every top class is paired. Then:
+\begin{enumerate}[(i)]
+\item $(C')'=C$ for every top class $C$, regions of different pairs are disjoint, and every vertex of a region $Q_C$ has exactly two free edges, its edge of $C$ and its edge of $C'$; one of them is its in-1-arc.
+\item The model has a stable matching if and only if the tests of (R5b) pass and the model produced by (R5b) has a stable matching.
+\end{enumerate}
+\end{lemma}
+
+The \emph{simultaneous algorithm} repeats the following round until it answers: apply the step of highest priority among (R1), (R2), (R3), (R4), (R5a), (R5b) that applies, to all its occurrences at once. A step \emph{applies} if it answers or changes the model: (R1), (R4) and (R5a) apply only if they forbid at least one free edge, (R2) only if it deletes an edge, and (R3) only if it answers or removes a vertex. (Orientations, first and second choices, top classes and Cases are recomputed from the current model in every round.) By Lemma~\ref{lem:S}(S3), some step always applies.
+
+\begin{proposition}\label{prop:B}
+On every preference model, the simultaneous algorithm stops after at most $1+|V|+2|E|$ rounds and answers YES if and only if the model has a stable matching.
+\end{proposition}
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}]
+We encode the state of the simultaneous algorithm over the input structure by relations that only grow: the sets of forbidden edges, deleted edges, removed vertices, original edges that have received a phantom (a phantom vertex and its edge are named by the original edge $e=ux$, together with a tag; the end $u$ was removed with its region and $x$ was not, so the phantom edge joins the phantom vertex to the end of $e$ that is not removed, and it is gone once $x$ is removed), removed phantom vertices, deleted phantom edges, and two flags YES and NO. The current model, its free edges, first choices and 1-arcs, $V_0,V_1,V_2$, second choices and 2-arcs, the auxiliary digraph, its strong components and source components (by transitive closure), Case~1 and Case~2, the set $C'$ of a top class, whether $C'$ is a top class, the regions, and the tests of (R5b) are all first-order definable from the state together with transitive closure, and so is the priority rule (``no step of higher priority applies''). Hence one round of the simultaneous algorithm is an $\FP$-definable map from states to states that only adds tuples, and adds none once a flag is set, and the whole run is its inflationary fixed point; $\psi$ says that the fixed point contains the flag YES. No step uses counting or an order. Correctness is Proposition~\ref{prop:B}.
+\end{proof}
+
+\section{Strong stability in the bipartite case}\label{sec:smti}
+Let $I$ be a bipartite input (stable marriage with ties and incomplete lists): men, women, acceptable pairs $\Acc$ between them, and weak orders. The \emph{rank} $\rk(m,w)$ of $w$ on $m$'s list is one plus the number of tie groups of $m$'s list that $m$ strictly prefers to $w$, and similarly $\rk(w,m)$; rank $1$ is best, and rank $0$ will mean unmatched. For $R\subseteq\Acc$ (the \emph{present} pairs), the \emph{list} of an agent consists of the agents it forms a pair of $R$ with; $X_R$ is the set of men with a non-empty list; the \emph{head} $H_R(m)$ is the set of best women on $m$'s list; the \emph{tail} $t_R(w)$ is the set of worst men on $w$'s list; the \emph{head graph} is $G_R=\{(m,w)\in R:w\in H_R(m)\}$; $N_R(Z)$ is the set of $G_R$-neighbours of a set $Z$ of men; $\nu(G_R)$ is the size of a maximum matching. Define
+\begin{align*}
+\Delta_1(R)&=\{(m',w)\in R:\ \exists m\ (w\in H_R(m)\text{ and }m\succ_w m')\},\\
+Z_R&=\{m\in X_R:\nu(G_R-m)=\nu(G_R)\},\\
+\Delta_2(R)&=\{(m',w)\in R:\ w\in N_R(Z_R),\ m'\in t_R(w)\},
+\end{align*}
+and $\Theta(R)=R\setminus\Delta_1(R)$ if $\Delta_1(R)\neq\emptyset$, else $\Theta(R)=R\setminus\Delta_2(R)$. From a start set $R_0\subseteq\Acc$ the \emph{closure} iterates $\Theta$ to its first fixed point $R^*$. Write $G=G_{R^*}$, $X^*=X_{R^*}$, $W_E$ for the women with a $G$-edge, and $W_D$ for the women $w$ with some $(m',w)\in\Acc\setminus R^*$ ($E$ for edge, $D$ for deleted). Rule $\Delta_1$ is the simultaneous form of the proposals of Irving's algorithm: if $w$ is in the head of $m$ and $w$ strictly prefers $m$ to $m'$, then no strongly stable matching inside $R$ gives $w$ the man $m'$, since $\{m,w\}$ would block it. Rule $\Delta_2$ applies when the women of $N_R(Z_R)$ are too few to be matched along head edges to all men of $Z_R$; the proof of Lemma~\ref{lem:closure}(ii) shows that each of them must then get a man strictly better than her tail. $Z_R$ is the set of men missed by some maximum matching of the head graph, that is, for a fixed maximum matching, the union over the unmatched men $x$ of the sets of men reachable from $x$ by alternating paths (Lemma~\ref{lem:dm}); the variant of Irving's algorithm in~\cite[Sect.~2.1]{KMMP07} uses these sets one free man $x$ at a time. Proposition~\ref{prop:closure} and Corollary~\ref{cor:smti-fpc} are proved in Appendix~\ref{app:closure}.
+
+\begin{proposition}\label{prop:closure}
+Let $R_0\subseteq\Acc$ satisfy:
+\begin{enumerate}[(H)]
+\item for every $(m',w)\in\Acc\setminus R_0$, $w$ strictly prefers every man $m''$ with $(m'',w)\in R_0$ to $m'$.
+\end{enumerate}
+Let $\mathcal F(R_0)$ be the set of strongly stable matchings contained in $R_0$.
+\begin{enumerate}[(a)]
+\item If $W_D\subseteq W_E$ and $|W_E|=\nu(G)$, then every maximum matching of $G$ is strongly stable, covers exactly $X^*\cup W_E$, and lies in $\mathcal F(R_0)$.
+\item Every $M\in\mathcal F(R_0)$ lies in $R^*$, matches exactly $X^*\cup W_E$, and $|W_E|=|X^*|=\nu(G)$.
+\end{enumerate}
+For $R_0=\Acc$, (H) holds trivially, and $I$ has a strongly stable matching if and only if $W_D\subseteq W_E$ and $|W_E|=\nu(G)$; then all strongly stable matchings match the same agents $X^*\cup W_E$, and in every strongly stable matching every man $m\in X^*$ is matched to a woman whom he does not strictly prefer to his head at $R^*$ (her rank is at least his head rank).
+\end{proposition}
+
+\begin{examplex}
+Two men $m_1,m_2$ find only the woman $w$ acceptable, and $w$ is indifferent between them. From $R_0=\Acc$ the head graph has the edges $m_1w$ and $m_2w$; $\Delta_1=\emptyset$, $\nu(G_R)=1$, $Z_R=\{m_1,m_2\}$, and $\Delta_2$ deletes both pairs, so $R^*=\emptyset$, $W_E=\emptyset$ and $W_D=\{w\}$. The test $W_D\subseteq W_E$ fails; indeed every matching leaves a man unmatched, and he blocks strongly with $w$.
+\end{examplex}
+
+\begin{corollary}\label{cor:smti-fpc}
+For start sets $R_0$ given by an $\FPC$ formula with parameters, the set $R^*$, the test of Proposition~\ref{prop:closure}(a), and the head ranks of the men at $R^*$ and tail ranks of the women at $R^*$ are $\FPC$-definable with the same parameters. In particular the existence of a strongly stable matching in the bipartite case is $\FPC$-definable.
+\end{corollary}
+
+\section{Strong stability for roommates: proof of Theorem~1.1(a)}\label{sec:srt}
+
+\paragraph{Plan of the proof.} By Fact~\ref{fact:kunysz}, a roommates input $I$ has a strongly stable matching if and only if its bipartite double cover $I'$ has a symmetric class and every symmetric class contains a symmetric strongly stable matching, and by Lemma~\ref{lem:symtest} the latter is a perfect-matching test. There can be exponentially many symmetric classes and no definable way to pick one. Section~\ref{sec:lattice} defines, without choices, the join-irreducible elements $J$ of the lattice $L$ of classes of a bipartite input, which determine $L$ (Birkhoff). Section~\ref{sec:dual} shows that exchanging the two sides of $I'$ induces an order-reversing involution $\delta$ of $J$, and that one obtains symmetric classes $x_Y$ from the down-set $Z$ of elements of $J$ nearer the bottom than the top, together with one element of each pair $\pi=\{\tau,\delta(\tau)\}$ of the middle antichain $T$. Section~\ref{sec:regions} shows that two such classes that differ at one pair $\pi$ differ only on a set $Q_\pi$ of agents, the region of $\pi$, that regions of different pairs are disjoint, and that a strongly stable matching with the ranks of $x_Y$ matches every region inside itself (the exchange lemma). So the perfect-matching tests for all classes $x_Y$ together reduce to one test outside all regions and one test for each pair $\pi$ and each element of $\pi$, which Section~\ref{sec:proc} expresses in $\FPC$.
+
+\subsection{Join-irreducible classes of the bipartite lattice}\label{sec:lattice}
+The proofs of the lemmas and corollaries of this section are in Appendix~\ref{app:closure}.
+A finite lattice $L$ with least element $\bot$ is a \emph{sublattice of a product of chains} if $L\subseteq\mathbb Z^n$ is closed under componentwise minimum $\wedge$ and maximum $\vee$, ordered componentwise; such an $L$ is distributive. An element $j\neq\bot$ is \emph{join-irreducible} if $j=a\vee b$ implies $j\in\{a,b\}$; $J(L)$ is the set of these. A \emph{down-set} of $J(L)$ is a set $D$ with $j'\le j\in D\Rightarrow j'\in D$; we write ${\downarrow}j=\{j'\in J(L):j'\le j\}$ and ${\uparrow}j=\{j'\in J(L):j'\ge j\}$. For a down-set $D$ put $\vecc(D):=\bot\vee\bigvee D$. Birkhoff's representation theorem~\cite{Bir33} (as stated in~\cite[Sect.~16.2]{CP23}) says that every finite distributive lattice is isomorphic to the lattice of down-sets of a finite poset. We use it in the form that $\vecc$ is a bijection from the down-sets of $J(L)$ onto $L$, which Lemma~\ref{lem:birkhoff} states and proves.
+
+
+In this subsection $I$ is a bipartite input with a strongly stable matching. Give every agent the \emph{rank} of its partner (rank~$1$ for its best tie), and rank $0$ if it is unmatched; by Proposition~\ref{prop:closure} the unmatched agents, and so the zero coordinates, are the same in every strongly stable matching. Following~\cite[Def.~3]{Kun16}, two strongly stable matchings are in the same \emph{class} if every man is indifferent between his two partners. (This use of `class' is unrelated to the top classes of Section~\ref{sec:super}.)
+
+\begin{fact}[{Manlove~\cite{Man02}, as stated in~\cite[Lemma~5, Def.~6, Thm.~7]{Kun16}}]\label{fact:manlove}
+(i) If $M,N$ are strongly stable, every cycle of $M\oplus N$ is of one of three types: every agent on it is indifferent between its two partners; or every man strictly prefers his $N$-partner and every woman her $M$-partner; or the reverse. (ii) The matching $M\wedge N$ that gives every man his $M$-partner if he weakly prefers it to his $N$-partner, else his $N$-partner, and the matching $M\vee N$ that gives every man his $M$-partner if he weakly prefers his $N$-partner to it, else his $N$-partner, are strongly stable.
+\end{fact}
+($M\oplus N$ consists of cycles because both matchings match the same agents.)
+
+\begin{lemma}\label{lem:class}
+(i) A class is determined by the men's rank vector, and also by the women's rank vector; it consists of all matchings with the class's matched set and full rank vector. (ii) The set $L$ of men's rank vectors of classes is a sublattice of a product of chains, with $x\wedge y$, $x\vee y$ the componentwise minimum and maximum. (iii) For classes $x,y$: $x\le y$ in the men's ranks if and only if $x\ge y$ in the women's ranks.
+\end{lemma}
+
+We order classes by men's ranks: $x\le y$ means that every man weakly prefers his partner in $x$; so the least class $\bot$ is the man-optimal one, whose men's ranks are the head ranks at $R^*$ for $R_0=\Acc$ (Proposition~\ref{prop:closure}). For a man $m$ and an integer $k$ let $\mathcal F_{m,k}=\{x\in L:x_m>k\}$. It is closed upward and under $\wedge$ (the minimum of two numbers above $k$ is above $k$), so if it is non-empty it has a least element $\lambda_{m,k}$.
+
+To find the least class in which a man $m$ is worse off than rank $k$, the next lemma deletes $m$'s pairs of rank at most $k$, and at each such woman $w$ every man she does not strictly prefer to $m$ (otherwise $\{m,w\}$ would block), and then runs the closure of Section~\ref{sec:smti}.
+
+\begin{lemma}\label{lem:lambda}
+Let $m$ be a man who is matched in every strongly stable matching (that is, $m\in X^*$ for $R_0=\Acc$, by Proposition~\ref{prop:closure}), let $w_0$ be acceptable to $m$, and $k=\rk(m,w_0)$. Let $W_0$ be the set of women acceptable to $m$ that $m$ weakly prefers to $w_0$, and
+\[
+E_0=\{(m,w):w\in W_0\}\cup\{(m',w)\in\Acc:w\in W_0,\ \text{not } m'\succ_w m\}.
+\]
+Run the closure from $R_0=\Acc\setminus E_0$, and let $R^*$, $G$, $X^*$, $W_E$, $W_D$ now refer to this run. Then $\mathcal F_{m,k}\neq\emptyset$ if and only if $W_D\subseteq W_E$ and $|W_E|=\nu(G)$, and in that case $\lambda_{m,k}$ is the vector of head ranks of the men at $R^*$ (rank $0$ for men with an empty list).
+\end{lemma}
+
+\begin{lemma}\label{lem:ji}
+(a) Every $\lambda_{m,k}\ne\bot$ is join-irreducible. (b) Every join-irreducible $j$ equals $\lambda_{m,k}$ for some $m\in X^*$ and $k=\rk(m,w_0)$ with $w_0$ acceptable to $m$.
+\end{lemma}
+
+\begin{corollary}\label{cor:rot}
+The set $J(L)$ of join-irreducible classes is $\FPC$-definable in $I$, as follows: its elements are represented by the pairs $(m,w_0)$ with $m\in X^*$ (for $R_0=\Acc$) and $w_0$ acceptable to $m$ for which the test of Lemma~\ref{lem:lambda} passes and the output is not $\bot$, two pairs representing the same element when their output vectors agree; the order is componentwise, and for every definable down-set $D$ of $J(L)$ the vector $\vecc(D)$ is the componentwise maximum of $\bot$ and the output vectors of the representatives of $D$. The women's rank vector of each element is definable in the same way: a woman of $W_E$ has the rank of her tail at $R^*$, the others rank~$0$.
+\end{corollary}
+
+\subsection{The double cover and its duality}\label{sec:dual}
+Let $I$ be a roommates input with ties and incomplete lists on $V$. Kunysz's \emph{double cover} $I'$~\cite[Sect.~3]{Kun16} is the bipartite input with men $v^p$ and women $v^r$ ($v\in V$; the man copy and the woman copy of $v$), acceptable pairs $(v^p,w^r)$ and $(w^p,v^r)$ for every $\{v,w\}\in A$, and ranks inherited: $\rk(v^p,w^r)=\rk(v^r,w^p)=\rk(v,w)$. A matching of $I'$ is \emph{symmetric} if $(v^p,w^r)\in M\Leftrightarrow(w^p,v^r)\in M$, and a class is \emph{symmetric} if for every $v\in V$ the copies $v^p$ and $v^r$ have the same rank in it~\cite[Defs.~19, 21]{Kun16}.
+
+\begin{fact}[{\cite[Lemma~20, Thm.~22]{Kun16}}]\label{fact:kunysz}
+(i) The strongly stable matchings of $I$ correspond one-to-one to the symmetric strongly stable matchings of $I'$, by $\{v,w\}\mapsto\{(v^p,w^r),(w^p,v^r)\}$. (ii) $I$ has a strongly stable matching if and only if $I'$ has a symmetric class and every symmetric class contains a symmetric strongly stable matching.
+\end{fact}
+
+For a class $x$ and a woman $w$ we write $x_w$ for the rank of $w$ in $x$, which is well defined by Lemma~\ref{lem:class}(i).
+
+\begin{lemma}[{the test of~\cite[Thm.~33]{Kun16}}]\label{lem:symtest}
+Let $x$ be a symmetric class of $I'$ with symmetric ranks $r_v:=x_{v^p}=x_{v^r}$, and let $S=\{v:r_v>0\}$. Then $x$ contains a symmetric matching if and only if the graph $G_r=\{\{v,w\}\in A:v,w\in S,\ \rk(v,w)=r_v,\ \rk(w,v)=r_w\}$ has a perfect matching. In that case every symmetric matching in $x$ corresponds, by Fact~\ref{fact:kunysz}(i), to a strongly stable matching of $I$ in which every $v\in S$ has a partner of rank $r_v$ and the agents outside $S$ are unmatched.
+\end{lemma}
+
+Assume $I'$ has a strongly stable matching, let $L$ be its lattice of classes and $J=J(L)$. The map $\sigma$ with $\sigma(v^p)=v^r$, $\sigma(v^r)=v^p$ is an isomorphism of $I'$ onto itself with the sides exchanged, and strong stability does not distinguish the sides; so $\sigma$ maps classes to classes, the men's ranks of $\sigma(x)$ being the women's ranks of $x$. By Lemma~\ref{lem:class}(iii), $\sigma$ is an order-reversing involution of $L$, and the symmetric classes are its fixed points.
+
+\begin{lemma}\label{lem:delta}
+There is an order-reversing involution $\delta$ of $J$ such that for every down-set $D$ of $J$, $\sigma(\vecc(D))=\vecc(J\setminus\delta(D))$. For every $j\in J$, $\delta(j)$ is the least element of $\{j'\in J:j'\not\le\sigma(j)\}$. The symmetric classes are the $\vecc(D)$ with $j\in D\Leftrightarrow\delta(j)\notin D$ for all $j\in J$; in particular, if $\delta$ has a fixed point there is no symmetric class.
+\end{lemma}
+
+For $j\in J$ let $d(j)$ and $h(j)$ be the largest numbers of elements of a chain of $J$ strictly below and strictly above $j$. As $\delta$ is an order-reversing involution, $d(\delta(j))=h(j)$. Put $Z=\{j:d(j)<h(j)\}$ and $T=\{j:d(j)=h(j)\}$.
+
+\begin{examplex}
+As posets with an order-reversing involution: if $J$ is a chain $a<b$, then $\delta(a)=b$, $Z=\{a\}$, $T=\emptyset$, and $\vecc(\{a\})$ is the symmetric class. If $J$ is an antichain $\{j,k\}$ with $\delta(j)=k$, then $Z=\emptyset$, $T=\{j,k\}$, and $\vecc(\{j\})$ and $\vecc(\{k\})$ are symmetric. If $J$ is a chain $a<b<c$, then $\delta(b)=b$ and there is no symmetric class.
+\end{examplex}
+
+\begin{lemma}\label{lem:cube}
+$Z$ is a down-set, $T$ is an antichain with $\delta(T)=T$, and $\delta(Z)=\{j:d(j)>h(j)\}$. If $\delta$ has no fixed point, $T$ is the disjoint union of pairs $\pi=\{\tau,\delta(\tau)\}$, and for every set $Y$ containing exactly one element of each pair, $Z\cup Y$ is a down-set with $j\in Z\cup Y\Leftrightarrow\delta(j)\notin Z\cup Y$; so $x_Y:=\vecc(Z\cup Y)$ is a symmetric class. Hence a symmetric class exists if and only if $\delta$ has no fixed point.
+\end{lemma}
+
+
+\subsection{Regions and the exchange lemma}\label{sec:regions}
+For $j\in J$ let $X_j$ be the set of men $m$ with $j_m>(j^*)_m$, where $j^*$ is the lower cover of $j$ (the unique element of $L$ that $j$ covers, Lemma~\ref{lem:birkhoff}(i)).
+
+\begin{lemma}\label{lem:move}
+(i) For every down-set $D$ with ${\downarrow}j\setminus\{j\}\subseteq D\not\ni j$, the vectors $\vecc(D\cup\{j\})$ and $\vecc(D)$ differ exactly in the coordinates of $X_j$. (ii) If $j_1,j_2\in J$ are incomparable, $X_{j_1}\cap X_{j_2}=\emptyset$.
+\end{lemma}
+
+Assume from now on that $\delta$ has no fixed point. For a pair $\pi=\{\tau,\delta(\tau)\}\subseteq T$ define its \emph{region} $Q_\pi=\{v\in V:v^p\in X_\tau\cup X_{\delta(\tau)}\}$. Since $T$ is an antichain, the sets $X_c$, $c\in T$, are pairwise disjoint (Lemma~\ref{lem:move}(ii)), so regions of different pairs are disjoint. By Lemma~\ref{lem:ranks} below, $Q_\pi$ is the set of agents whose ranks change when the choice of $Y$ at the pair $\pi$ is exchanged. For $c\in T$, $Z\cup\{c\}$ is a down-set, and we put $r^Z_v=\vecc(Z)_{v^p}$ and $r^c_v=\vecc(Z\cup\{c\})_{v^p}$.
+
+\begin{lemma}\label{lem:ranks}
+Let $Y$ contain one element of each pair, and let $r^Y_v=(x_Y)_{v^p}$ be the symmetric ranks of $x_Y$. Then $r^Y_v=r^Z_v$ for $v$ outside all regions, and $r^Y_v=r^c_v$ for $v\in Q_\pi$ and $\{c\}=Y\cap \pi$. If $Y_1,Y_2$ differ only in the pair $\pi$, then $r^{Y_1}_v\ne r^{Y_2}_v$ exactly for $v\in Q_\pi$.
+\end{lemma}
+
+The next lemma says that a strongly stable matching with the ranks $r^Y$ never pairs an agent of a region with an agent outside it.
+
+\begin{lemma}[Exchange]\label{lem:exchange}
+Suppose $I$ has a strongly stable matching. Let $N$ be a strongly stable matching of $I$ whose ranks are $r^Y$ for some $Y$, and let $\pi$ be a pair. Then every agent of $Q_\pi$ is matched by $N$ to an agent of $Q_\pi$.
+\end{lemma}
+
+\subsection{The procedure}\label{sec:proc}
+Consider the following procedure on $I$; every step is $\FPC$-definable and no step chooses.
+\begin{enumerate}[(1)]
+\item Interpret $I'$ in $I$. If the test $W_D\subseteq W_E$ and $|W_E|=\nu(G)$ of Proposition~\ref{prop:closure}, for the closure of $I'$ from $R_0=\Acc$, fails, answer NO.
+\item Define $J$, its order, $\vecc$, $\sigma$ and $\delta$ (Cor.~\ref{cor:rot}, Lemma~\ref{lem:delta}); if $\delta$ has a fixed point, answer NO.
+\item Define $d$, $h$ (inductions on pairs of number-sort elements), $Z$, $T$, the pairs, the sets $X_c$, the regions $Q_\pi$, the ranks $r^Z$ and $r^c$, and $S=\{v:v^p\in X^*\}$.
+\item Answer YES if and only if (a) the graph $G_{r^Z}$ restricted to the agents of $S$ outside all regions has a perfect matching, and (b) for every $\tau\in T$ and every $c\in\{\tau,\delta(\tau)\}$, the graph $G_{r^c}$ restricted to $Q_{\{\tau,\delta(\tau)\}}$ has a perfect matching. Here $G_{r^Z}$ and $G_{r^c}$ are defined by the formula for $G_r$ in Lemma~\ref{lem:symtest} with $r^Z$, $r^c$ in place of $r$, and a graph on a set $W$ has a perfect matching if and only if $2\nu=|W|$ (Fact~\ref{fact:adh}).
+\end{enumerate}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(a)]
+\emph{Definability.} Step (1) is Corollary~\ref{cor:smti-fpc}. In step (2), elements of $J$ are handled through representatives (Corollary~\ref{cor:rot}), $\sigma(j)$ is given by the women's rank vector of $j$, and $j'\le\sigma(j)$, the least element of $\{j':j'\not\le\sigma(j)\}$ and the fixed-point test are first-order over these. In step (3), every element of $J$ has a representative $(v^p,w^r)$ with $\{v,w\}\in A$ (Corollary~\ref{cor:rot}), so $J$, and hence every chain of $J$, has at most $|V|(|V|-1)<(|V|+1)^2$ elements; hence $d$ and $h$ are defined by induction on pairs of number-sort elements in lexicographic order, which code the numbers below $(|V|+1)^2$, extending a chain by a strictly lower element for $d$ and a strictly higher one for $h$. Every $\vecc$ needed is a componentwise maximum over a definable set. Step (4) quantifies universally over $\tau$ and $c$ and uses counting terms; no pair, bit or class is singled out.
+
+\emph{Correctness.} If $I$ has a strongly stable matching, so does $I'$ (Fact~\ref{fact:kunysz}(i)), and $I'$ has a symmetric class (Fact~\ref{fact:kunysz}(ii)), so $\delta$ has no fixed point (Lemma~\ref{lem:delta}) and steps (1), (2) pass. Let $Y$ contain one element of each pair ($Y=\emptyset$ if $T=\emptyset$). The class $x_Y$ is symmetric (Lemma~\ref{lem:cube}), so it contains a symmetric matching (Fact~\ref{fact:kunysz}(ii)), which gives a strongly stable matching $N$ of $I$ with ranks $r^Y$ and matched set $S$ (Lemma~\ref{lem:symtest} and its proof). By Lemma~\ref{lem:exchange}, $N$ matches every region inside itself, so it also matches the agents of $S$ outside all regions among themselves. By Lemma~\ref{lem:ranks}, the edges of $N$ outside the regions lie in $G_{r^Z}$, and for every pair $\pi$ those inside $Q_\pi$ lie in $G_{r^c}$ with $\{c\}=Y\cap \pi$. So (4a) holds, and (4b) holds for every pair $\pi$ and the element $c\in Y\cap \pi$; as $Y$ can be chosen with $Y\cap \pi=\{c\}$ for any given pair $\pi$ and any $c\in \pi$, (4b) holds for all $\pi$ and $c$.
+Conversely, suppose all tests pass. Choose any $Y$ and take the union of a perfect matching for (4a) and, for each pair $\pi$, one for (4b) with $c\in Y\cap \pi$. As the regions are disjoint, $Q_\pi\subseteq S$ for every pair $\pi$ (a man $m$ with $m\in X_c$ has $c_m>(c^*)_m\ge0$, so he is matched in the class $c$ and lies in $X^*$ by Proposition~\ref{prop:closure}), and $S$ is the matched set of every class, this is a perfect matching of $G_{r^Y}$ on $S$ (Lemma~\ref{lem:ranks}). The class $x_Y$ is symmetric, so by Lemma~\ref{lem:symtest} it contains a symmetric strongly stable matching of $I'$, which gives a strongly stable matching of $I$ (Fact~\ref{fact:kunysz}(i)).
+\end{proof}
+
+\section{Proof of Theorem~1.1(b)}\label{sec:notFP}
+If every agent is indifferent between all its acceptable agents, a matching is strongly stable if and only if it covers every agent that has an acceptable agent: an unmatched agent $v$ with an acceptable $w$ forms a blocking pair with $w$ ($v$ strictly prefers $w$, and $w$ weakly prefers $v$), and if all such agents are matched nobody strictly prefers anything. So on $K_{a,a}$ (with $P=\emptyset$) a strongly stable matching exists and on $K_{a,a+1}$ it does not. Let $k\le a$. In the $k$-pebble game on these two graphs the second player keeps the following invariant: she has fixed a bijection between the two sides of $K_{a,a}$ and the sides of $K_{a,a+1}$, and pebbled elements correspond side to side, equal pebbled elements to equal ones. When a pebble is placed on an element already carrying a pebble she answers with the corresponding element; otherwise she answers with an element of the corresponding side that carries no other pebble, which exists as each side has at least $a\ge k$ elements and at most $k-1$ other pebbles are on the board. Adjacency is ``different sides'' in both graphs, so the pebbled map is always a partial isomorphism, and it respects the sides, also when they are given as unary relations. By Fact~\ref{fact:games}, every $\FP$ sentence is equivalent to an $\Lk$ sentence for some $k$, which has the same truth value on $K_{a,a}$ and on $K_{a,a+1}$ for every $a\ge k$; so no $\FP$ sentence defines the existence of a strongly stable matching.
+
+\appendix
+
+\section{Proofs for Section 3}\label{app:super}
+
+\subsection{Simultaneous steps}\label{app:simul}
+Forbidding an edge that lies in no stable matching does not change the set of stable matchings, since domination does not depend on $F$; deleting an edge $f$ does not change it if every matching that is blocked by $f$ is blocked by another edge as well. Steps (R1), (R2), (R4) are correct when applied to all their occurrences at once. For (R1) and (R4) this is because each edge they forbid lies in no stable matching, by the per-edge arguments of~\cite{FIM08}: if $f\in M$ in (R1), then $e\notin M$ is undominated at $v$ (as $f\ne e$ and $f\not<_v e$) and at its other end (where it is a first choice and $M$ has a free edge other than $e$, or none); if $e_1\in M$ in (R4), where $e_1,e_2$ end at $u_i,u_j\in U_C$, then $e_2$ is not dominated at $v$, so it is dominated at its end $u_j$ by a free edge better than a second choice, that is by $o(u_j)\in C$, and then Lemma~\ref{lem:smclass} below puts $C\subseteq M$, so $o(u_i)\in M$, which is impossible as $e_1$ is a second choice of $u_i$ and hence not $o(u_i)$. For (R2): if a matching $M\subseteq E\setminus F$ leaves an edge $f$ deleted by (R2) undominated, with witness $e<_v f$, then $e\notin M$ (else it dominates $f$ at $v$), $M(v)\not\le_v e$ (else $M(v)<_v f$), and $e$ is a first choice at its other end, so $e$ is undominated in $M$; $e$ is free and is not deleted. So the deletions of one round, taken together, keep the set of stable matchings.
+
+\subsection{Reduced models}\label{app:reduced}
+In this subsection the model is reduced.
+
+\begin{lemma}\label{lem:S}
+\begin{enumerate}[(S1)]
+\item For every vertex $v$: no edge of $E(v)$ is strictly worse at $v$ than $i(v)$, and every free edge of $E(v)$ other than $i(v)$ is strictly better than $i(v)$ at $v$.
+\item Every stable matching matches every vertex.
+\item Every vertex has a free second choice; hence every vertex has an arc of the auxiliary digraph entering it, and a top class exists.
+\item If $C$ is a top class, every 2-arc into a vertex of $U_C$ starts in $U'_C$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(S1) An edge strictly worse than the free 1-arc $i(v)$ would be deleted by (R2), and a free edge other than $i(v)$ that is not strictly better would be forbidden by (R1). (S2) If $v$ is unmatched in a stable $M$, the edge $i(v)$ from $u$ to $v$ is undominated at $v$, and at $u$ it is a first choice, so the free edge $M(u)$ (if any) is not strictly better; $M(u)\ne i(v)$ as $v$ is unmatched. (S3) $v$ has the two free edges $o(v)\ne i(v)$; a $<_v$-minimal free edge other than $o(v)$ is a second choice. If it is the 2-arc from $w$ into $v$ and $u$ is the start of $i(w)$, then $o(u)=i(w)$ and $u\to v$ is an auxiliary arc. A finite digraph in which every vertex has an entering arc has a source strong component, and it contains an arc. (S4) If $w\to v$ is a 2-arc with $v\in U_C$ and $u$ is the start of $i(w)$, then $u\to v$ is an auxiliary arc, so $u\in U_C$ as $U_C$ is a source component, and $w=\phi(u)\in U'_C$.
+\end{proof}
+
+\begin{lemma}[{\cite{FIM08}}]\label{lem:smclass}
+Let $C$ be a top class. Every stable matching $M$ contains all of $C$ or none of it. If $C$ is not a matching (equivalently $U_C\cap U'_C\ne\emptyset$), no stable matching meets $C$.
+\end{lemma}
+\begin{proof}
+Let $u\to v$ be an auxiliary arc, via $o(u)$ and the 2-arc $g$ from $u'=\phi(u)$ into $v$, and suppose $o(u)\in M$. The edge $g$ differs from $o(u)$ (it is a second choice of $v$, while if $v=u$ then $o(u)$ is a first choice of $v$), so $M(u')=o(u)=i(u')\ne g$, and by (S1) $g$ is not dominated at $u'$. So $g$ is dominated at $v$ by $M(v)\ne g$, a free edge strictly better than the second choice $g$, so $M(v)=o(v)$. Applying this along a directed path from $u$ to each vertex of $U_C$ (which is strongly connected) gives $C\subseteq M$ as soon as one edge $o(u)$ of $C$ is in $M$. The edges of $C$ are pairwise distinct ($\phi$ is injective since $i(\cdot)$ is unique, and $o(u)$ and $o(\phi(u))$ are not one edge, since such an edge would be a first choice of both its ends while $V_1=\emptyset$), and two of them share a vertex only if $u=\phi(u'')$ for some $u,u''\in U_C$.
+\end{proof}
+
+The following is the analysis of Case~2 in~\cite{FIM08}.
+
+\begin{lemma}[{\cite{FIM08}}]\label{lem:case2}
+Let $C$ be a Case-2 top class and suppose (R4) does not apply. Then $C'$ is a perfect matching of $Q_C=U_C\cup U'_C$, each $u\in U_C$ receives exactly one free 2-arc (its edge of $C'$), and every other 2-arc from a vertex $h\in U'_C$ into $U_C$ is strictly worse at $h$ than the $C'$-edge of $h$. Moreover $C\cap C'=\emptyset$.
+\end{lemma}
+\begin{proof}
+Each $u\in U_C$ receives a free 2-arc by (S3), from $U'_C$ by (S4). If $h\in U'_C$ sends two distinct 2-arcs $e_1,e_2$ into $U_C$ and $e_1$ is free, then $e_1<_h e_2$, since otherwise (R4) would forbid $e_1$; so $h$ sends at most one free 2-arc into $U_C$, and it is strictly better than all others. Hence $|C'|=|U_C|=|U'_C|$ and $C'$ is a perfect matching of $Q_C$ (the sets $U_C,U'_C$ are disjoint). An edge of $C$ has its end in $U_C$ as a first choice there, an edge of $C'$ has its end in $U_C$ as a second choice there, so $C\cap C'=\emptyset$.
+\end{proof}
+
+\begin{lemma}[Swap]\label{lem:swap}
+Let $M$ be a stable matching of a reduced model in which (R4) does not apply, and let $\mathcal C$ be a set of Case-2 top classes contained in $M$. Then $M'=(M\setminus\bigcup\mathcal C)\cup\bigcup_{C\in\mathcal C}C'$ is a stable matching.
+\end{lemma}
+\begin{proof}
+Distinct top classes are disjoint and lie in the matching $M$, so the regions $Q_C$, $C\in\mathcal C$, are pairwise disjoint; $C'$ is a perfect matching of free edges of $Q_C$. So $M'$ is a matching of free edges, and $M'(x)=M(x)$ for $x$ outside the regions. Let $e$ be an edge.
+(a) $e$ has an end $u\in U_C$, $C\in\mathcal C$. If $e=o(u)$: at $\phi(u)$, $M'$ holds the $C'$-edge of $\phi(u)$, a free edge different from $o(u)=i(\phi(u))$ (it is a second choice of its end in $U_C$, while $o(u)$ is a first choice of $u$), hence strictly better than $e$ by (S1). If $e$ is a 2-arc into $u$, it starts at some $h\in U'_C$ (S4); either it is the $C'$-edge of $u$, which is in $M'$, or it is strictly worse at $h$ than the $C'$-edge of $h$, which is in $M'$ (Lemma~\ref{lem:case2}). Otherwise $e$ is neither a first nor a second choice of $u$: some free $f<_u e$ is not a first choice of $u$; replacing $f$ by a strictly better free non-first edge as long as possible ends, by finiteness and transitivity, at a free second choice of $u$, which is the $C'$-edge of $u$ (Lemma~\ref{lem:case2}); it is in $M'$ and strictly better than $e$.
+(b) $e$ has no end in any $U_C$ but an end $w\in U'_C$, $C\in\mathcal C$. In $M$, $M(w)=i(w)\ne e$, and $e$ is not strictly worse than $i(w)$ (S1), so $e$ is dominated in $M$ at its other end $x$. If $x$ were in some $U'_{C_2}$, $C_2\in\mathcal C$, the same argument would show that $e$ is not dominated at $x$ either. So $x$ is in no region, and $M'(x)=M(x)$ dominates $e$.
+(c) $e$ meets no region: $M'=M$ at both ends.
+\end{proof}
+
+\begin{lemma}[Two free edges]\label{lem:twofree}
+Let $C$ be a Case-2 top class, (R4) not applicable, $t\in U_C$, and suppose the $C'$-edge of $t$ is $i(t)$. Then the free edges at $t$ are exactly $o(t)$ and $i(t)$.
+\end{lemma}
+\begin{proof}
+By (S1) every free edge at $t$ other than $i(t)$ is strictly better than $i(t)$; since $i(t)$ is a second choice of $t$, every such edge is a first choice, that is $o(t)$.
+\end{proof}
+
+\begin{lemma}[Dual pairs]\label{lem:pair}
+In a reduced model with a stable matching in which (R4) does not apply, let $C$ be a Case-2 top class and $D$ a top class with $D\cap C'\ne\emptyset$. Then $D$ is in Case~2, $D=C'$ and $C=D'$.
+\end{lemma}
+\begin{proof}
+Let $e\in D\cap C'$ join $h\in U'_C$ and $t\in U_C$. As an edge of $C'$, $e$ is a second choice of $t$, so it is not $o(t)$; as an edge of $D$ it is a 1-arc, so $e=o(h)=i(t)$, and by Lemma~\ref{lem:twofree} the free edges at $t$ are $o(t)\in C$ and $e\in D$. Every stable matching matches $t$ (S2), so it contains exactly one of $o(t),e$ and hence, by Lemma~\ref{lem:smclass}, exactly one of $C$ and $D$. If a stable $M$ contains $C$, then the matching given by Lemma~\ref{lem:swap} for $\{C\}$ is stable and contains $C'\ni e$, hence $D$; so $D$ lies in some stable matching (if a stable matching contains $D$, this holds directly), is a matching, and is in Case~2. Now $t=\phi(h)\in U'_D$ and $h\in U_D$. The $D'$-edge of $t$ is a free 2-arc from $t$ into $U_D$; the free edges at $t$ are $o(t)$ and $e$, and $e=o(h)$ is a first choice of $h$, not a second choice; so the $D'$-edge of $t$ is $o(t)\in C$. So $D'\cap C\ne\emptyset$ too.
+Take a stable $M$. If $C\subseteq M$: swapping $C$ gives a stable $M_1\supseteq C'\ni e$, so $D\subseteq M_1$; as $D\cap M=\emptyset$, $D\subseteq M_1\setminus M\subseteq C'$. Swapping $D$ in $M_1$ gives a stable $M_2\supseteq D'\ni o(t)$, so $C\subseteq M_2$; as $C\cap M_1=\emptyset$ (Lemma~\ref{lem:case2}), $C\subseteq M_2\setminus M_1\subseteq D'$. If $D\subseteq M$, the same two swaps in the other order give $C\subseteq D'$ and $D\subseteq C'$. In either case $D\subseteq C'$ and $C\subseteq D'$, so $Q_D\subseteq Q_C\subseteq Q_D$; $D$ and $C'$ are perfect matchings of the same set with $D\subseteq C'$, so $D=C'$; likewise $C=D'$.
+\end{proof}
+
+\subsection{Proofs of Lemmas~3.4, 3.5 and Proposition~3.6}
+
+\begin{proof}[Proof of Lemma~\ref{lem:6a}]
+Let $M$ be stable and $\mathcal C$ the set of unpaired top classes contained in $M$ (they are in Case~2, as Case-1 classes lie in no stable matching). By Lemma~\ref{lem:swap}, $M'=(M\setminus\bigcup\mathcal C)\cup\bigcup_{C\in\mathcal C}C'$ is stable. Suppose $M'$ meets a top class $D$ forbidden by (R5a); then $D$ is in Case~2 and unpaired, and $D\subseteq M'$ by Lemma~\ref{lem:smclass}. If $D\cap M\neq\emptyset$ then $D\subseteq M$, so $D\in\mathcal C$ and its edges were removed; they do not come back, because each $C'$ with $C\in\mathcal C$ lies in $Q_C$, where $M$ consists of the edges of $C$, so $C'\cap M=\emptyset$. Hence $D\cap M=\emptyset$, $D\subseteq\bigcup_{C\in\mathcal C}C'$, and some $C'$ meets $D$; by Lemma~\ref{lem:pair}, $D=C'$, so $C$ is paired, a contradiction. So $M'$ avoids every edge forbidden by (R5a) and stays stable.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:6b}]
+(i) Let $C$ be a top class and $D=C'$. For $t\in U_C$, the $C'$-edge of $t$ lies in the top class $D$, so it is a 1-arc; it is a second choice of $t$, hence not $o(t)$, hence it is $i(t)$, and by Lemma~\ref{lem:twofree} the free edges at $t$ are $o(t)$ and $i(t)$. Moreover $t=\phi(h)\in U'_D$ for its $C'$-partner $h\in U_D$, and the $D'$-edge of $t$ is a free 2-arc from $t$ into $U_D$, which is not $i(t)=o(h)$ (a first choice of $h$); so it is $o(t)\in C$. Thus $C\subseteq D'$, and $|C|=|D'|$ gives $D'=C$. Applying the first part to $D$ (whose vertex set $U_D$ is $U'_C$, the rest of the region: every $h\in U'_C$ is the $C'$-partner of some $t\in U_C$ and lies in $U_D$, as just shown, and $|U_D|=|D|=|C'|=|U'_C|$) gives the claim on free edges for all region vertices. Regions of different pairs are unions of the vertex sets of distinct source components, which are disjoint.
+(ii) Let $u$ be a vertex of a region and $x u$ an edge at $u$ that is not one of its two free edges. By (i) it is forbidden and by (S1) it is not strictly worse at $u$ than $i(u)$; so it is not dominated at $u$ whenever $u$ is matched along $i(u)$.
+($\Rightarrow$) Let $M$ be stable. Every region vertex is matched (S2) along a free edge, so by (i) and Lemma~\ref{lem:smclass} $M$ contains, on each region, exactly one of $C,C'$. By Lemma~\ref{lem:swap}, applied to any subset of the classes of $M$ that lie in regions (each is a Case-2 top class, and the swap of $C'$ is $C$), each of the $2^q$ choices of one class per region, where $q$ is the number of regions, gives a stable matching that agrees with $M$ outside the regions. An edge joining two regions would be undominated in the choice that matches both its ends along their in-1-arcs. An edge inside a region is dominated by $C$ and by $C'$, since both choices are stable. For an edge $e=ux$ with $u$ in a region and $x$ outside, the choice that matches $u$ along $i(u)$ does not dominate $e$ at $u$, so $M(x)<_x e$. Hence $M$ minus the edges inside regions is stable in the new model: original edges outside the regions are dominated as before (at ends outside the regions, where nothing changed), and $\varepsilon_e$ is dominated at $x$ by $M(x)<_x e$.
+($\Leftarrow$) Suppose the tests pass and let $M_{\mathrm{out}}$ be a stable matching of the model produced by (R5b); add one class per region ($C$ or $C'$, arbitrarily). Edges inside a region are dominated by the test; no edge joins two regions; for $e=ux$ as above, the phantom edge $\varepsilon_e$ cannot be dominated at $z_e$ (its only edge is forbidden) and is not in $M_{\mathrm{out}}$, so $M_{\mathrm{out}}(x)<_x\varepsilon_e$, that is, $e$ is dominated at $x$; other edges as in the new model.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:B}]
+Every step keeps the existence of a stable matching in both directions: (R1), (R2), (R4) by Appendix~\ref{app:simul}, (R3) and the two answers of (R3) by Fact~\ref{fact:fim21}, (R5a) by Lemma~\ref{lem:6a} (forbidding never creates stable matchings), (R5b) and its NO answer by Lemma~\ref{lem:6b}. The model produced by (R5b) is again a preference model, so the facts apply to it. A phantom vertex has a single edge, which is forbidden; so at the next point where (R1) and (R2) do not apply it lies in $V_0$, and (R3) either answers NO or (if its edge was deleted) removes it. Hence reduced models contain no phantom vertices, every region vertex is an original vertex, and every edge $e$ that receives a phantom joins two original vertices and is an original edge; it is deleted in that round, so each original edge receives at most one phantom. A phantom edge is forbidden when it is created. We count the rounds that do not answer; each is of one of three kinds. A round of (R1), (R4) or (R5a) forbids a free edge, which is never freed again and is an original edge; there are at most $|E|$ such rounds. A round of (R2) deletes an edge. An edge deleted by (R2) is either an original edge $e$, which then receives no phantom (an edge that receives one is deleted by (R5b)), or the phantom edge $\varepsilon_e$ of an original edge $e$ deleted by (R5b); so distinct edges deleted by (R2) come from distinct original edges, and there are at most $|E|$ such rounds. A round of (R3) that does not answer removes at least one vertex, and a round of (R5b) that does not answer removes at least two original vertices (a region contains the disjoint non-empty sets $U_C$ and $U'_C$). If an (R5b) round creates phantom vertices, they all lie in $V_0$ at the first later round in which (R1) and (R2) do not apply; so (R3) applies in that round and answers or removes all of them at once, and no phantom vertex is left when the model is next reduced, in particular before the next (R5b) round. So a non-answering (R3) round that removes no original vertex removes phantom vertices, is the first (R3) round after the (R5b) round that created them, and distinct such (R3) rounds follow distinct (R5b) rounds. Let $a$ be the number of non-answering (R5b) rounds, $a'$ the number of non-answering (R3) rounds that remove no original vertex, and $a''$ the number of non-answering (R3) rounds that remove an original vertex. Then $a'\le a$ and $2a+a''\le|V|$, as original vertices are removed only once, so $a+a'+a''\le|V|$. This gives at most $|E|+|E|+|V|$ rounds that change the model, followed by one round that answers: at most $1+|V|+2|E|$ rounds in all.
+\end{proof}
+
+\section{Proofs for Sections 4 and 5}\label{app:closure}
+
+\subsection{The bipartite closure}
+
+\begin{lemma}\label{lem:dm}
+Let $B$ be a bipartite graph with men $X$, put $\dfc(Z)=|Z|-|N_B(Z)|$ for $Z\subseteq X$ and $\dfc^*=\max_Z\dfc(Z)=|X|-\nu(B)$, and call $Z$ \emph{critical} if $\dfc(Z)=\dfc^*$. Then $Z_{\min}=\{m:\nu(B-m)=\nu(B)\}$ is critical and contained in every critical set.
+\end{lemma}
+\begin{proof}
+Let $M$ be a maximum matching and $Z$ critical. At most $|N_B(Z)|$ men of $Z$ are matched by $M$, so at least $\dfc^*$ are unmatched; $M$ leaves exactly $\dfc^*$ men unmatched, so all of them lie in $Z$. As every man of $Z_{\min}$ is missed by some maximum matching, $Z_{\min}\subseteq Z$. For criticality fix $M$; $Z_{\min}$ is the set of men reachable from $M$-unmatched men by $M$-alternating paths (along such a path $P$ of even length, $M\triangle P$ is maximum and misses its end; conversely, if a maximum $M'$ misses $m$, the component of $M\triangle M'$ at $m$ is an alternating path of even length from $m$ to an $M$-unmatched man). Every neighbour of a man of $Z_{\min}$ is $M$-matched (else there is an augmenting path) to a man of $Z_{\min}$, so $M$ maps $N_B(Z_{\min})$ injectively into $Z_{\min}$, which also contains the $\dfc^*$ unmatched men; so $\dfc(Z_{\min})\ge\dfc^*$.
+\end{proof}
+
+\begin{lemma}\label{lem:closure}
+Let $R_0\subseteq\Acc$ and run the closure.
+\begin{enumerate}[(i)]
+\item (Tails.) If $\Delta_1(R)=\emptyset$, then for every woman $w$, every $m$ with $w\in H_R(m)$ lies in $t_R(w)$.
+\item (Safety.) No pair of a strongly stable matching contained in $R_0$ is ever deleted.
+\item (Progress.) If $\Delta_1(R)=\emptyset$ and $Z_R\ne\emptyset$ then $\Delta_2(R)\ne\emptyset$. Hence $R^*$ is reached after at most $|\Acc|$ deleting steps, and $\nu(G)=|X^*|$.
+\item (Losers are matched.) If $M^*\subseteq R_0$ is strongly stable, every woman who loses a pair during the closure is matched in $M^*$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) Every man present at $w$ is weakly better for $w$ than $m$, else $\Delta_1$ would delete him.
+(ii) Induction on the steps; let $M^*$ be strongly stable with $M^*\subseteq R$. Rule $\Delta_1$: let $(m',w)\in M^*$, $w\in H_R(m)$ and $m\succ_w m'$. Then $M^*(m)\ne w$; $m$ is unmatched or $M^*(m)$ is on his list, so $w\succeq_m M^*(m)$, and $m\succ_w M^*(w)$: $(m,w)$ blocks. Rule $\Delta_2$ (so $\Delta_1(R)=\emptyset$): write $Z=Z_R$, $N=N_R$, $Z_1=\{m\in Z:M^*(m)\in H_R(m)\}$, $Z_2=Z\setminus Z_1$. For $m\in Z_2$ and $w\in H_R(m)$, $m$ strictly prefers $w$ to $M^*(m)$, so as $(m,w)$ does not block, $w$ is matched and $M^*(w)\succ_w m$; by (i) $m\in t_R(w)$, so $M^*(w)$ is present and strictly better than the tail of $w$, hence not a $G_R$-neighbour of $w$, hence not in $Z_1$ (a man of $Z_1$ is matched along a head-graph edge). So $M^*$ maps $Z_1$ injectively into $N(Z)\setminus N(Z_2)$, and $\dfc(Z_2)\ge|Z_2|-|N(Z)|+|Z_1|=\dfc(Z)$. By Lemma~\ref{lem:dm}, $Z_2$ is critical and $Z=Z_{\min}\subseteq Z_2$, so $Z_2=Z$, and every $w\in N(Z)$ is matched in $M^*$ to a man strictly better than her tail: no pair deleted by $\Delta_2$ is in $M^*$.
+(iii) A man $m\in Z_R$ has a head $w$, which lies in $N(Z_R)$, and $(m,w)\in\Delta_2(R)$ by (i). At $R^*$, $\Delta_1=\Delta_2=\emptyset$, so $Z_{R^*}=\emptyset$, that is, every maximum matching of $G$ covers $X^*$.
+(iv) Consider the first step that deletes a pair at $w$; $M^*\subseteq R$ there by (ii). If it is a $\Delta_1$-step, some $m$ has $w\in H_R(m)$, and if $w$ were unmatched, $(m,w)$ would block ($w\succeq_m M^*(m)$, and $w$ strictly prefers $m$ to being single). If it is a $\Delta_2$-step, the proof of (ii) shows that $w$ is matched.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:closure}]
+(a) A maximum matching $M$ of $G$ covers $X^*$ by Lemma~\ref{lem:closure}(iii), so $|M|=|X^*|=|W_E|$ and it covers $W_E$. Take $(m,w)\in\Acc\setminus M$. If $(m,w)\in R^*$ and $w\in H_{R^*}(m)$: $w\in W_E$ is matched to a $G$-neighbour, which lies in her tail together with $m$ (Lemma~\ref{lem:closure}(i)), and $m$ is matched within his head; both are indifferent, no block. If $(m,w)\in R^*$ and $w\notin H_{R^*}(m)$: $m$ is matched to a strictly better woman. If $(m,w)\notin R^*$: $w\in W_D\subseteq W_E$ is matched to a man present at $R^*$. If $(m,w)\notin R_0$, $w$ strictly prefers him to $m$ by (H). Otherwise $(m,w)$ was deleted by the closure: a $\Delta_1$-deletion caused by a proposer $m_0\succ_w m$ leaves at $w$ only men weakly better than $m_0$, a $\Delta_2$-deletion of the tail leaves only men strictly better than the tail, and later steps only delete; so again $w$ strictly prefers her partner to $m$. In no case is $(m,w)$ blocking, and $M\subseteq R^*\subseteq R_0$.
+(b) Let $M\in\mathcal F(R_0)$; $M\subseteq R^*$ by Lemma~\ref{lem:closure}(ii). Let $Z_2=\{m\in X^*:M(m)\notin H_{R^*}(m)\}$. As in the proof of Lemma~\ref{lem:closure}(ii) (with $\Delta_1(R^*)=\emptyset$), every $w\in N_{R^*}(Z_2)$ is matched by $M$ to a present man who is not her $G$-neighbour, and that man is in $Z_2$. So $|N_{R^*}(Z_2)|\le|Z_2|$, while $\dfc^*=|X^*|-\nu(G)=0$ gives $|Z_2|\le|N_{R^*}(Z_2)|$; hence $M$ is a bijection between $Z_2$ and $N_{R^*}(Z_2)$, and the men of $X^*\setminus Z_2$ are matched within their heads. So $M$ covers $X^*$, matches no other man ($M\subseteq R^*$), and matches only women of $W_E$. Each $w\in W_E$ is matched: a $G$-neighbour $m$ has $w\succeq_m M(m)$, and $(m,w)$ would block if $w$ were single. So $M$ matches exactly $X^*\cup W_E$ and $|X^*|=|W_E|$.
+For $R_0=\Acc$, every woman of $W_D$ lost a pair during the closure, so if a strongly stable $M$ exists then $W_D\subseteq W_E$ by Lemma~\ref{lem:closure}(iv) and (b); the converse is (a). The last statement holds because every strongly stable matching lies in $R^*$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:smti-fpc}]
+Keep the set $D$ of pairs deleted after the start, so that $R=R_0\setminus D$; like every inflationary fixed point (Section~\ref{sec:prelim}), $D$ starts empty. $\Delta_1(R)$ is first-order in $(I,R_0,D)$, hence $\FPC$-definable with the parameters of $R_0$. $G_R$ and $G_R-m$ are first-order interpretable in $(I,R_0,D)$ with parameter $m$, so $\nu(G_R)$ and $\nu(G_R-m)$ are $\FPC$ terms by Fact~\ref{fact:adh}, and $Z_R$ and $\Delta_2(R)$ are $\FPC$-definable. One step $D\mapsto D\cup\Delta_1(R)$, or $D\cup\Delta_2(R)$ if $\Delta_1(R)=\emptyset$, is an $\FPC$ formula, and its inflationary fixed point $D^*$ gives $R^*=R_0\setminus D^*$. The test compares two counting terms and checks an inclusion. The rank of a woman on a man's list (one plus the number of ties he strictly prefers) is defined by induction on the number sort: it is $1$ for a woman in his first tie, and otherwise one more than the largest rank of a woman he strictly prefers.
+\end{proof}
+
+\subsection{Lattices, classes and join-irreducibles}
+
+\begin{lemma}\label{lem:birkhoff}
+Let $L$ be a finite distributive lattice.
+\begin{enumerate}[(i)]
+\item Every $j\in J(L)$ has a unique lower cover $j^*$, and every $x<j$ satisfies $x\le j^*$.
+\item If $j\in J(L)$ and $j\le x\vee y$ then $j\le x$ or $j\le y$.
+\item The map $D\mapsto \vecc(D):=\bot\vee\bigvee D$ is a bijection from the down-sets of $J(L)$ onto $L$, with inverse $x\mapsto\{j\in J(L):j\le x\}$; it maps unions to joins.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) The set of elements below $j$ is non-empty and closed under $\vee$ (if $a,b<j$ then $a\vee b\le j$, and $a\vee b\neq j$ as $j$ is join-irreducible), so its join $j^*$ is its maximum. (ii) $j=j\wedge(x\vee y)=(j\wedge x)\vee(j\wedge y)$, so $j=j\wedge x$ or $j=j\wedge y$. (iii) Every $x$ is the join of $\bot$ and the join-irreducibles below it, by induction on the number of elements below $x$: if $x\neq\bot$ is not join-irreducible, $x=a\vee b$ with $a,b<x$. So the map is onto. If $j\in J(L)$ and $j\le\bot\vee\bigvee D$, then by (ii) $j\le\bot$ (impossible, $j\ne\bot$) or $j\le i$ for some $i\in D$, so $j\in D$; hence $D$ is recovered from $\vecc(D)$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:class}]
+(i) A matching with the matched set and full rank vector of a strongly stable matching is strongly stable, as blocking depends only on ranks and on being matched. If $M,N$ are strongly stable and every man is indifferent, every cycle of $M\oplus N$ is of the first type of Fact~\ref{fact:manlove}(i), so the women are indifferent too; the same argument with the sexes exchanged gives the second claim. (ii) By Fact~\ref{fact:manlove}(ii), the men's rank vectors of $M\wedge N$ and $M\vee N$ are the componentwise minimum and maximum. (iii) If $x\le y$, no cycle of $M_x\oplus M_y$ has men strictly preferring $M_y$, so on every cycle either all are indifferent or the women strictly prefer $M_y$; conversely in the same way.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:lambda}]
+$R_0$ satisfies (H): at $w\in W_0$ the remaining men are exactly those $w$ strictly prefers to $m$, and every deleted $m'$ is $m$ or a man not strictly better than $m$; no other pair is removed. Let $\mathcal F$ be the set of strongly stable $M$ with $\rk(m,M(m))>k$. Every $M\in\mathcal F$ lies in $R_0$ and matches every $w\in W_0$: $m$ is matched in $M$ (by the choice of $m$) and strictly prefers $w$ to $M(m)$, so $(m,w)$ does not block only if $w$ is matched and $M(w)\succ_w m$; this excludes all pairs of $E_0$. Conversely every $M\in\mathcal F(R_0)$ gives $m$ a partner of rank $>k$, since $M$ is strongly stable, so $m$ is matched in $M$ (by the choice of $m$), and $m$'s pairs of rank $\le k$ are not in $R_0$. So $\mathcal F=\mathcal F(R_0)$.
+If the test passes, Proposition~\ref{prop:closure}(a) gives a matching in $\mathcal F(R_0)$ whose men's ranks are the head ranks at $R^*$. If $\mathcal F\neq\emptyset$, take $M\in\mathcal F$: by Proposition~\ref{prop:closure}(b), $|W_E|=\nu(G)$ and the matched women of $M$ are $W_E$; the women who lose pairs during the closure are matched in $M$ (Lemma~\ref{lem:closure}(iv)), and so are those of $W_0$; these are all of $W_D$. So $W_D\subseteq W_E$. Finally every $M\in\mathcal F$ lies in $R^*$ (Lemma~\ref{lem:closure}(ii)), so every man's rank in $M$ is at least his head rank at $R^*$: the head-rank vector is the least element of $\mathcal F_{m,k}$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:ji}]
+(a) If $\lambda=a\vee b$ with $a,b<\lambda$, then $a,b\notin\mathcal F_{m,k}$, so $a_m,b_m\le k$ and $\lambda_m=\max(a_m,b_m)\le k$, a contradiction. (b) Let $j^*$ be the lower cover of $j$ (Lemma~\ref{lem:birkhoff}(i)); some man $m$ has $j_m>j^*_m=:k$, so $m$ is matched, $k\ge1$, and $k=\rk(m,w_0)$ for his partner $w_0$ in $j^*$. Then $\lambda_{m,k}\le j$ and $\lambda_{m,k}\not\le j^*$; every element below $j$ other than $j$ is $\le j^*$, so $\lambda_{m,k}=j$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:rot}]
+Lemmas~\ref{lem:lambda} and~\ref{lem:ji}, Corollary~\ref{cor:smti-fpc} with the first-order start set $\Acc\setminus E_0$ (parameters $m,w_0$), and Lemma~\ref{lem:class}(i) for the women's ranks (in the matching of Proposition~\ref{prop:closure}(a) every woman of $W_E$ is matched to a $G$-neighbour, which lies in her tail by Lemma~\ref{lem:closure}(i), and the other women are unmatched).
+\end{proof}
+
+\subsection{The double cover, duality and regions}
+
+\begin{proof}[Proof of Lemma~\ref{lem:symtest}]
+If $M$ is a symmetric matching in $x$, then $\{\{v,w\}:(v^p,w^r)\in M\}$ is a perfect matching of $G_r$.
+Conversely, a perfect matching $P$ of $G_r$ gives the symmetric matching
+\[\{(v^p,w^r),(w^p,v^r):\{v,w\}\in P\}\]
+of $I'$, which has the matched set and full rank vector of $x$, so it lies in $x$ by Lemma~\ref{lem:class}(i). Every matching in $x$ is strongly stable, and a symmetric one corresponds by Fact~\ref{fact:kunysz}(i) to a matching of $I$ in which $v$ has a partner of rank $x_{v^p}=r_v$, so exactly the agents of $S$ are matched.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:delta}]
+By Lemma~\ref{lem:birkhoff}(iii), $\sigma$ induces an inclusion-reversing involution $\Phi$ of the down-sets of $J$, $\vecc(\Phi(D))=\sigma(\vecc(D))$, with $\Phi(\emptyset)=J$. As $\vecc$ maps unions to joins (by the same lemma), $\sigma$ maps joins to meets, and $x\mapsto\{j:j\le x\}$ maps meets to intersections, we have $\Phi(D\cup D')=\Phi(D)\cap\Phi(D')$. So $\Psi(D)=J\setminus\Phi(D)$ is a bijection from down-sets onto up-sets with $\Psi(\emptyset)=\emptyset$ and $\Psi(D\cup D')=\Psi(D)\cup\Psi(D')$, and $D\subseteq D'$ if and only if $\Psi(D)\subseteq\Psi(D')$. A non-empty down-set is a principal ${\downarrow}j$ exactly when it is not the union of two smaller down-sets, and the same holds for up-sets; so $\Psi({\downarrow}j)={\uparrow}\delta(j)$ for a unique $\delta(j)\in J$, $\delta$ is a bijection, and $j\le j'$ if and only if $\delta(j')\le\delta(j)$; in particular $\delta(D)$ is an up-set. Since every down-set is the union of the ${\downarrow}j$ it contains, $\Psi(D)=\bigcup_{j\in D}{\uparrow}\delta(j)=\delta(D)$, so $\Phi(D)=J\setminus\delta(D)$. Next, ${\uparrow}\delta(j)=J\setminus\Phi({\downarrow}j)=\{j':j'\not\le\sigma(j)\}$ (Lemma~\ref{lem:birkhoff}(iii)), which gives the description of $\delta(j)$. Involution: let $k=\delta(j)$. Every down-set $D$ either contains $k$ or is contained in $J\setminus{\uparrow}k$; applying $\Phi$, every down-set either is contained in $\Phi({\downarrow}k)$ or contains $\Phi(J\setminus{\uparrow}k)=\Phi(\Phi({\downarrow}j))={\downarrow}j$, and not both. So $\Phi({\downarrow}k)$ is the largest down-set not containing $j$, namely $J\setminus{\uparrow}j$; that is, $\delta(k)=j$. Finally $\sigma(\vecc(D))=\vecc(D)$ if and only if $D=J\setminus\delta(D)$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:cube}]
+If $j'<j$ then $d(j')<d(j)$ and $h(j')>h(j)$. So $j\in Z$ gives $d(j')<d(j)<h(j)<h(j')$, and two comparable elements of $T$ would give $d(j')<d(j)=h(j)<h(j')=d(j')$. The statements on $\delta$ follow from $d(\delta j)=h(j)$. Everything strictly below an element of $T$ is in $Z$ by the first inequality, so $Z\cup Y$ is a down-set; $j\in Z$ iff $\delta(j)\in\delta(Z)$, which is disjoint from $Z\cup Y$; and for $j\in T$, $j\in Y$ iff $\delta(j)\notin Y$. The last sentence combines this with Lemma~\ref{lem:delta}.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:move}]
+(i) $\vecc(D\cup\{j\})=\vecc(D)\vee j$ and $\vecc(D)\ge j^*$. For $m\notin X_j$, $j_m=j^*_m\le\vecc(D)_m$. For $m\in X_j$ put $k=j^*_m$ and suppose $\vecc(D)_m>k$. Then $\lambda_{m,k}\le\vecc(D)$, and $\lambda_{m,k}\neq\bot$ because $\bot_m\le j^*_m=k$; by Lemmas~\ref{lem:ji}(a) and~\ref{lem:birkhoff}(ii),(iii), $\lambda_{m,k}\in D$. Also $\lambda_{m,k}\le j$ (as $j_m>k$) and $\lambda_{m,k}\neq j\notin D$, so $\lambda_{m,k}\le j^*$, giving $j^*_m>k$, a contradiction. So $\vecc(D)_m=k<j_m$ and the coordinate increases. (ii) If $m\in X_j$ with $k=j^*_m$, the proof of Lemma~\ref{lem:ji}(b) shows $j=\lambda_{m,k}$. So $m\in X_{j_1}\cap X_{j_2}$ gives $j_i=\lambda_{m,k_i}$, and $k_1\le k_2$ gives $\mathcal F_{m,k_2}\subseteq\mathcal F_{m,k_1}$, so $j_1\le j_2$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:ranks}]
+Adding the elements of $Y$ to $Z$ one at a time, each addition satisfies the hypothesis of Lemma~\ref{lem:move}(i) (everything below $c\in T$ is in $Z$, and $T$ is an antichain), so it changes exactly the coordinates of $X_c$, and these sets are disjoint. Hence a coordinate $v^p$ outside $\bigcup_{c\in Y}X_c$ keeps its value $\vecc(Z)_{v^p}$, and one in $X_c$ gets the value $\vecc(Z\cup\{c\})_{v^p}$. For $v\in Q_\pi$ with $v^p\in X_{c'}$, where $c'\in \pi\setminus Y$, the value is $\vecc(Z)_{v^p}=\vecc(Z\cup\{c\})_{v^p}$ as $v^p\notin X_c$. The last sentence follows, since each coordinate in $X_\tau\cup X_{\delta(\tau)}$ is raised by exactly one of the two choices.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:exchange}]
+Let $Y_2$ be $Y$ with the choice at $\pi$ changed. By Fact~\ref{fact:kunysz}(ii), Lemma~\ref{lem:cube} and Fact~\ref{fact:kunysz}(i), $I$ has a strongly stable matching $N_2$ with ranks $r^{Y_2}$. Region agents have non-zero ranks (their ranks change between classes), so they are matched in $N$ and $N_2$. Let $B=\{v\in Q_\pi:r^Y_v<r^{Y_2}_v\}$ and $A_\pi=\{v\in Q_\pi:r^Y_v>r^{Y_2}_v\}$; by Lemma~\ref{lem:ranks}, $Q_\pi=A_\pi\cup B$. For $w\in B$ let $u=N(w)$. Then $w$ strictly prefers $u$ to $N_2(w)$ (in particular $\{u,w\}\notin N_2$), so, as $N_2$ is strongly stable, $u$ strictly prefers $N_2(u)$ to $w$: $r^{Y_2}_u<\rk(u,w)=r^Y_u$. So $u\in A_\pi$ (Lemma~\ref{lem:ranks}). Thus $N$ maps $B$ injectively into $A_\pi$, and symmetrically $N_2$ maps $A_\pi$ injectively into $B$. Hence $|A_\pi|=|B|$ and $N$ restricted to $B$ is a bijection onto $A_\pi$: every agent of $Q_\pi$ is matched inside $Q_\pi$.
+\end{proof}
+
+\section*{AI use statement}
+AI systems are not authors. The author directed the work and is responsible for this note. The results, proofs and text were produced by Anthropic's Claude models working through Claude Code. Claude Opus 5.5 found and proved Theorems~\ref{thm:main} and~\ref{thm:B}, tested the algorithms of Sections~\ref{sec:super}--\ref{sec:srt} against brute-force enumeration on small inputs, and drafted the text. A separate Claude Opus 5.5 agent re-derived every proof from the statements and the cited sources; its repairs are built in. A further agent read the note as a referee; its corrections were applied. An OpenAI model, run through the Codex command-line tool, read a pre-publication draft; every item it raised was confirmed and repaired. A Google Gemini model, reading two near-final versions as a referee, found a gap in the proof of Theorem~\ref{thm:main}(a) and five smaller points; Claude Opus 5.5 checked and repaired them. These agent checks are not peer review.
+
+\begin{thebibliography}{99}
+\bibitem{AD17} M.~Anderson and A.~Dawar, \emph{On symmetric circuits and fixed-point logics}, Theory Comput.\ Syst.\ 60(3) (2017), 521--551; numbering as in arXiv:1401.1125v1.
+\bibitem{ADH15} M.~Anderson, A.~Dawar and B.~Holm, \emph{Solving linear programs without breaking abstractions}, J.\ ACM 62(6) (2015), Article~48.
+\bibitem{Bir33} G.~Birkhoff, \emph{On the combination of subalgebras}, Proc.\ Cambridge Philos.\ Soc.\ 29 (1933), 441--464.
+\bibitem{CP23} S.~H.~Chan and I.~Pak, \emph{Linear extensions of finite posets}, arXiv:2311.02743v2 (2025).
+\bibitem{FIM07} T.~Fleiner, R.~W.~Irving and D.~F.~Manlove, \emph{Efficient algorithms for generalized stable marriage and roommates problems}, Theoret.\ Comput.\ Sci.\ 381 (2007), 162--176.
+\bibitem{FIM08} T.~Fleiner, R.~W.~Irving and D.~F.~Manlove, \emph{An algorithm for a super-stable roommates problem}, EGRES Technical Report TR-2008-06, Egerv\'ary Research Group, Budapest, 2008; journal version Theoret.\ Comput.\ Sci.\ 412 (2011), 7059--7065. We cite the report.
+\bibitem{Gar23} V.~K.~Garg, \emph{Lattice linear predicate algorithms for the constrained stable marriage problem with ties}, Proc.\ ICDCN 2023; arXiv:2208.01370v1.
+\bibitem{GKP16} P.~Ghosal, A.~Kunysz and K.~Paluch, \emph{Characterisation of strongly stable matchings}, arXiv:1506.00677v1 (2015); conference version (A.~Kunysz, K.~Paluch and P.~Ghosal) Proc.\ SODA 2016, 107--119.
+\bibitem{Irv94} R.~W.~Irving, \emph{Stable marriage and indifference}, Discrete Appl.\ Math.\ 48 (1994), 261--272.
+\bibitem{IM02} R.~W.~Irving and D.~F.~Manlove, \emph{The stable roommates problem with ties}, J.\ Algorithms 43 (2002), 85--105.
+\bibitem{Kam25a} N.~Kamiyama, \emph{A linear programming approach to the super-stable roommates problem}, arXiv:2503.16052v2 (2025).
+\bibitem{Kam25b} N.~Kamiyama, \emph{The strongly stable roommates problem and linear programming}, arXiv:2510.16385v1 (2025).
+\bibitem{KMMP07} T.~Kavitha, K.~Mehlhorn, D.~Michail and K.~E.~Paluch, \emph{Strongly stable matchings in time $O(nm)$ and extension to the hospitals-residents problem}, ACM Trans.\ Algorithms 3(2) (2007).
+\bibitem{Kun16} A.~Kunysz, \emph{The strongly stable roommates problem}, Proc.\ ESA 2016, LIPIcs 57, 60:1--60:15.
+\bibitem{Man02} D.~F.~Manlove, \emph{The structure of stable marriage with indifference}, Discrete Appl.\ Math.\ 122 (2002), 167--181.
+\bibitem{Ott97} M.~Otto, \emph{Bounded Variable Logics and Counting: A Study in Finite Models}, Lecture Notes in Logic~9, Springer, 1997 (numbering as in Otto's 1996 manuscript).
+\bibitem{Sco05} S.~Scott, \emph{A study of stable marriage problems with ties}, PhD thesis, University of Glasgow, 2005.
+\end{thebibliography}
+
+\end{document}

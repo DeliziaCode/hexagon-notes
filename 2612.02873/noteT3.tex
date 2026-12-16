@@ -1,0 +1,267 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[shortlabels]{enumitem}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Sum-of-squares proofs that no two-layer threshold network with s hidden units fits data in convex position need degree at least 2s+2},pdfauthor={Timothy Werby}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{question}[theorem]{Question}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\TR}{\mathrm{TR}}
+\newcommand{\RTR}{\mathrm{RTR}}
+\newcommand{\TOP}{\mathrm{TOP}}
+\newcommand{\BOT}{\mathrm{BOT}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\sg}{\varepsilon}
+\newcommand{\cR}{\mathcal{R}}
+
+\title{Sum-of-squares proofs that no two-layer threshold network\\ with $s$ hidden units fits data in convex position need degree at least $2s+2$}
+\author{Timothy Werby\\ {\small Independent Researcher, San Francisco}\\ {\small ORCID 0009-0007-6424-8303}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $S\subset\R^n$ be a nonempty finite set of points in convex position (every point of $S$ is a vertex of its convex hull; for example any nonempty $S\subseteq\{0,1\}^n$), let $f:S\to\{0,1\}$ be any labelling and $s\ge1$. The statement that some depth-two threshold circuit with $s$ hidden units and real weights computes $f$ on $S$ can be written as a system of polynomial inequalities with Boolean hidden outputs, real weights and a margin of one at every unit. Every static sum-of-squares refutation (linear in the axioms) of this system has degree at least $2s+2$. With the output-weight bound $\|v\|^2+\theta^2\le(s+1)^{s+2}$, which keeps the system feasible whenever it was, the degree is at least $2\lfloor\delta(s+1)/2\rfloor+2$ whenever $|S|^\delta\le s$ with $0<\delta<1$ (for $S=\{0,1\}^n$ this needs $s\ge2^{\delta n}$). The same bound $2s+2$ holds for two-layer ReLU networks with a margin. The proof uses a distribution over exact solutions of all axioms except the output margins, in which each hidden unit is the indicator of a random point of $S$.
+\end{abstract}
+
+\section{Introduction}
+
+A depth-two threshold circuit with $s$ hidden units computes $x\mapsto[\sum_{i=1}^s v_i h_i(x)\ge\theta]$, where each $h_i(x)=[w_i\cdot x\ge t_i]$ is a halfspace and $[P]$ is $1$ if $P$ holds and $0$ otherwise. Deciding whether such a circuit fits given labelled examples is the training (or loading) problem; Blum and Rivest proved that it is NP-complete already for two hidden units~\cite[Theorem, p.~497]{BR88}. So, unless $\mathrm{NP}=\mathrm{coNP}$, there is no proof system in which every infeasible system, even with two hidden units, has a refutation of polynomial size checkable in polynomial time. We bound the degree that sum-of-squares (SOS) refutations need, for every labelling of every nonempty finite point set in convex position. Degree is the usual measure of these refutations: a lower bound $r$ on the degree means that no refutation of degree less than $r$ exists, in particular none found by the levels of the sum-of-squares hierarchy of degree less than $r$.
+
+\paragraph{The system.} Let $S\subset\R^n$ be finite, $N=|S|$, $f:S\to\{0,1\}$ and $\sg(x)=2f(x)-1\in\{\pm1\}$. The system $\TR(f,S,s)$ has Boolean variables $y_{i,x}$ ($i\in[s]$, $x\in S$; the output of hidden unit $i$ on $x$), real variables $w_i\in\R^n$, $\theta_i$ (hidden weights), $v=(v_1,\dots,v_s)$ and $\theta$ (output weights), the equations $y_{i,x}^2-y_{i,x}=0$, and the inequalities
+\begin{align*}
+\BOT_{i,x}&:\ (2y_{i,x}-1)(w_i\cdot x-\theta_i)-1\ \ge 0 && (i\in[s],\ x\in S),\\
+\TOP_x&:\ \sg(x)\Big(\sum_{i=1}^s v_iy_{i,x}-\theta\Big)-1\ \ge0 && (x\in S).
+\end{align*}
+$\BOT_{i,x}$ says that hidden unit $i$ outputs $y_{i,x}$ on $x$ with margin one ($y_{i,x}=1$ forces $w_i\cdot x-\theta_i\ge1$, and $y_{i,x}=0$ forces $w_i\cdot x-\theta_i\le-1$), and $\TOP_x$ says that the output unit gives $x$ its label with margin one. Since $S$ is finite, the threshold of each unit of a circuit that computes $f$ on $S$ can be lowered slightly, without changing any output on $S$, so that no point of $S$ lies on it; then each unit, first the hidden ones and then the output unit, can be rescaled to margin one. So $\TR(f,S,s)$ is feasible if and only if some depth-two threshold circuit with $s$ hidden units computes $f$ on $S$. All axioms have degree~$2$. The set $S$ is in \emph{convex position} if every point of $S$ is a vertex of $\conv S$.
+
+\paragraph{The proof system.} A \emph{sum-of-squares refutation} of a system with inequalities $A_1\ge0$, \dots, $A_m\ge0$ and equations $E_1=0$, \dots, $E_\ell=0$ is an identity of polynomials
+\[
+-1=\sigma_0+\sum_{j=1}^m\sigma_jA_j+\sum_{l=1}^{\ell}q_lE_l,
+\]
+where each $\sigma_j=\sum_t p_{j,t}^2$ is a sum of squares and the $q_l$ are arbitrary polynomials. Its \emph{degree} is the largest of $2\deg p_{0,t}$ and $2\deg p_{j,t}+\deg A_j$ over all $j,t$. This is the static sum-of-squares proof system, linear in the axioms, of Fleming, Kothari and Pitassi~\cite[Def.~3.54, 3.55, p.~86]{FKP19}, extended to real variables. There every variable is Boolean and the axioms $\pm(x_i^2-x_i)\ge0$ are added for all variables; here they are added only for the $y_{i,x}$. An equation $E=0$ enters there as the two inequalities $\pm E\ge0$ with sum-of-squares multipliers $Q^+,Q^-$, which is the case $q=Q^+-Q^-$ here. We put no bound on the degrees of the $q_l$, so our degree is at most the degree in that form, and lower bounds on our degree apply to it.
+
+\begin{theorem}\label{thm:main}
+Let $S\subset\R^n$ be a nonempty finite set in convex position, $N=|S|$, $f:S\to\{0,1\}$ any labelling and $s\ge1$. Every sum-of-squares refutation of $\TR(f,S,s)$ has degree at least $2s+2$. More precisely, let $0\le k\le s-1$ and
+\[
+\lambda_k:=1+\sum_{j=1}^{k+1}\frac{\binom{k+1}{j}^2}{\binom{s}{j}}\cdot\frac{(N-1)^j}{j}\ \le\ N^{k+1}.
+\]
+Every sum-of-squares refutation of $\TR(f,S,s)$ together with any combination of the following added axioms has degree at least $2k+4$:
+\begin{enumerate}[(a)]
+\item a bound on the output weights, $B-\|v\|^2-\theta^2\ge0$, for any $B\ge s\lambda_k^2$;
+\item bounds $B_w-\|w_i\|^2-\theta_i^2\ge0$ ($i\in[s]$) on the hidden weights, for any $B_w$ at least the largest $\|w^u\|^2+(\theta^u)^2$ over $u\in S$, where $(w^u,\theta^u)$ are margin-one weights of the indicator of $u$ fixed in advance (Lemma~\ref{lem:ind}); for $S\subseteq\{0,1\}^n$ any $B_w\ge4n+(2n-1)^2$ will do;
+\item for any set of pairs $x,x'\in S$ with $f(x)=1$ and $f(x')=0$, the inequalities $B'\sum_i(y_{i,x}-y_{i,x'})^2-4\ge0$, for any $B'\ge4\lambda_k$.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Scope.} Theorem~\ref{thm:main} holds for every $n\ge1$, every nonempty finite $S\subset\R^n$ in convex position, every labelling $f$ and every $s\ge1$. It bounds the degree of static refutations, not their size, and it does not cover the Positivstellensatz system with products of axioms~\cite[Thm.~3.74, p.~104]{FKP19}. It has content only when the system with the chosen added axioms is infeasible, hence only for $s<N$ (Remark~\ref{rem:vacuous}); without added axioms this means that $f$ is not computed on $S$ by $s$ hidden units. The bound~(b) can make the system infeasible although $f$ is computed: for $s=1$, the points $(\pm1,0,\frac14)$ with label $1$ and $(0,\pm1,-\frac14)$ with label $0$ are in convex position and are fitted by one hidden unit, but the hidden unit of every solution of $\TR(f,S,1)$ has $|w_3|\ge4$ for the third coordinate $w_3$ of its weight vector (it must output the label or its complement, and averaging its margin inequalities over each class gives $|w_3|/2\ge2$), while the indicator weights $w^u=(\pm2,0,0)$ or $(0,\pm2,0)$, $\theta^u=1$ allow $B_w=5$; so (b) with $B_w=5$ makes the system infeasible. The added axioms show that the lower bound does not come from unbounded weights: bounds on the output and hidden weights, and the separation~(c), do not help a low-degree refutation. If $\TR(f,S,s)$ itself is infeasible, it has refutations of degree at most $2sN+2$ (Proposition~\ref{prop:upper}); whether degree $O(s)$ always suffices is open (Question~\ref{q:open}(1)).
+
+The inequalities~(c) follow from $\TR$ and $\|v\|^2\le B'$: adding $\TOP_x$ and $\TOP_{x'}$ gives $v\cdot(y_{\cdot,x}-y_{\cdot,x'})\ge2$, and Cauchy--Schwarz gives $4\le\|v\|^2\sum_i(y_{i,x}-y_{i,x'})^2$. The squared radius $s\lambda_{s-1}^2$ in~(a) can be far larger than the squared radius $(s+1)^{s+2}$ that suffices for feasibility (Lemma~\ref{lem:had}): for $s=5$ and $N=32$ they are $175619452850644009/720\approx2.4\cdot10^{14}$ and $6^7=279936$. The squared radius $(s+1)^{s+2}$, which by Lemma~\ref{lem:had} keeps every feasible system feasible, still leaves a degree linear in $s$ once $s\ge N^\delta$:
+
+\begin{theorem}\label{thm:valid}
+Let $S\subset\R^n$ be a finite set in convex position with $N=|S|\ge2$, $f:S\to\{0,1\}$ and $s\ge1$, and put $B_H:=(s+1)^{s+2}$ and $K:=\min\{s,\lfloor (s+1)\ln(s+1)/(2\ln N)\rfloor\}$. Adding the axiom $B_H-\|v\|^2-\theta^2\ge0$ to $\TR(f,S,s)$ does not change its feasibility, and every sum-of-squares refutation of the resulting system has degree at least $2K+2$. For $S\subseteq\{0,1\}^n$ the same holds when also the axioms $(n+1)^{n+2}-\|w_i\|^2-\theta_i^2\ge0$ ($i\in[s]$) are added, which do not change feasibility either. If $s\ge N^{\delta}$ for some $0<\delta<1$, then $2K+2\ge2\lfloor\delta(s+1)/2\rfloor+2$.
+\end{theorem}
+
+On the cube $S=\{0,1\}^n$ ($N=2^n$), Theorem~\ref{thm:valid} gives only the trivial bound $2$ whenever $(s+1)\ln(s+1)<2n\ln 2$.
+
+The same argument applies to ReLU units $z\mapsto\max\{0,z\}$. Let $\RTR(f,S,s)$ be the system with real variables $w_i\in\R^n$, $b_i$, $a_i$, $\sigma_{i,x}$ ($i\in[s]$, $x\in S$) and $\theta$, and axioms
+\[
+\sigma_{i,x}\ge0,\quad \sigma_{i,x}-w_i\cdot x-b_i\ge0,\quad \sigma_{i,x}(\sigma_{i,x}-w_i\cdot x-b_i)=0,\quad \sg(x)\Big(\sum_i a_i\sigma_{i,x}-\theta\Big)-1\ge0.
+\]
+The first three force $\sigma_{i,x}=\max\{0,w_i\cdot x+b_i\}$, so $\RTR(f,S,s)$ is feasible if and only if some network $x\mapsto\sum_ia_i\max\{0,w_i\cdot x+b_i\}-\theta$ with $s$ hidden ReLU units has sign $\sg(x)$ at every $x\in S$.
+
+\begin{theorem}\label{thm:relu}
+For every finite $S\subset\R^n$ in convex position, every $f:S\to\{0,1\}$ and every $s\ge1$, every sum-of-squares refutation of $\RTR(f,S,s)$ has degree at least $2s+2$.
+\end{theorem}
+
+\paragraph{The idea.} (Made precise in Section~\ref{sec:honest}.) A probability distribution over exact assignments that violates no axiom except the margins, and satisfies every margin axiom in expectation against low-degree squares, rules out low-degree refutations. In ours, each hidden unit independently picks a uniformly random point $u\in S$, outputs $1$ exactly at $u$, and gets output weight $+\lambda$ if $f(u)=1$ and $-\lambda$ if $f(u)=0$; the output threshold is $0$. A point picked by $h$ units then has margin $\lambda h-1$, and a point picked by no unit has its score exactly at the threshold (it is tied); no point has its score strictly on the wrong side. Each monomial of degree at most $s-1$ involves at most $s-1$ hidden units, and an inequality for low-degree functions on the Boolean cube (Lemma~\ref{lem:bool}) shows that the expectation of a square of degree at most $2s-2$ over the assignments where a given point is tied is at most a constant $\Gamma$ times its expectation weighted by the number of units that pick the point; with $\lambda\ge1+\Gamma$ the margin axiom of that point then has nonnegative expectation against every such square. The argument works for any system whose units are interchangeable and can each add margin at one point and nothing elsewhere (Theorem~\ref{thm:honest}); for a single threshold unit and a labelling that is not a halfspace dichotomy the hypothesis fails, as it must (Remark~\ref{rem:perceptron}). The proof of Theorem~\ref{thm:main} runs: Lemma~\ref{lem:bool}, then Lemma~\ref{lem:hide}, then Theorem~\ref{thm:honest}, applied to the tie distribution of Section~\ref{sec:honest}.
+
+\paragraph{Related work.} Austrin and Risse proved that for every $\epsilon>0$ there is $d(\epsilon)$ such that for all $s\ge n^{d(\epsilon)}$ and every $f:\{0,1\}^n\to\{0,1\}$, sum-of-squares needs degree $\Omega_\epsilon(s^{1-\epsilon})$ to refute, in Boolean variables, that $f$ has a fan-in-two circuit with $s$ gates over $\vee,\wedge,\neg$~\cite[Thm.~1.1, Sect.~2]{AR23}, and that degree $O(s)$ suffices when no such circuit exists~\cite[Prop.~1.2]{AR23}. Theorem~\ref{thm:main} holds for every $s\ge1$ with the explicit bound $2s+2$, but our upper bound is $2sN+2$, not $O(s)$. Grigoriev proved that for Boolean $X_1,\dots,X_n$ and $X_1+\dots+X_n=r$, with an integer $k\ge0$ such that $k<r<n-k$ and $k\le(n-3)/2$, every Positivstellensatz refutation has degree at least $2k+4$~\cite[Theorem, p.~5]{Gri01a}; for systems of equations these are sum-of-squares refutations~\cite[p.~4]{Gri01a}. His proof reduces to the nonnegativity of a quadratic form~\cite[p.~5]{Gri01a}; Lemma~\ref{lem:bool} plays that part here. For ReLU networks, Goel, Klivans, Manurangsi and Reichman proved that, for every constant $m\ge2$, least-squares training of a weighted sum of $m$ ReLUs (without biases, with real labels) is NP-hard even when an exact fit exists~\cite[Thm.~8, p.~22:5]{GKMR21}.
+
+To our knowledge, Theorems~\ref{thm:main}--\ref{thm:relu} are new.
+
+\section{Preliminaries}\label{sec:prelim}
+
+\begin{lemma}\label{lem:ind}
+Let $S\subset\R^n$ be finite and $u$ a vertex of $\conv S$. There are $w^u\in\R^n$ and $\theta^u\in\R$ with $w^u\cdot u-\theta^u=1$ and $w^u\cdot x-\theta^u\le-1$ for every $x\in S\setminus\{u\}$. For $S\subseteq\{0,1\}^n$ one may take $w^u=2(2u-\mathbf 1)$ and $\theta^u=2|u|-1$, where $|u|$ is the number of ones of $u$; then $\|w^u\|^2+(\theta^u)^2\le4n+(2n-1)^2$.
+\end{lemma}
+
+\begin{proof}
+A vertex of the polytope $\conv S$ is an extreme point, so $u\notin\conv(S\setminus\{u\})$, and a compact convex set can be strictly separated from a point outside it: there is an affine $\ell$ with $\ell(u)>m:=\max_{x\in S\setminus\{u\}}\ell(x)$ (if $S=\{u\}$ take $w^u=0$, $\theta^u=-1$). Then $(2\ell-\ell(u)-m)/(\ell(u)-m)$ is affine, equals $1$ at $u$ and is at most $-1$ on $S\setminus\{u\}$. On the cube, $w^u\cdot x=2(\#\{j:u_j=x_j=1\}-\#\{j:u_j=0,x_j=1\})$ equals $2|u|$ at $x=u$ and is at most $2|u|-2$ at every $x\ne u$. Finally $\|w^u\|^2=4n$ and $(2|u|-1)^2\le(2n-1)^2$.
+\end{proof}
+
+\begin{remark}\label{rem:vacuous}
+Let $S$ be in convex position. If $N\le1$ or $s\ge N$, then $\TR(f,S,s)$ and $\RTR(f,S,s)$ are feasible. For $N=0$ they have no axioms. For $s\ge N\ge1$ let unit $i\le N$ be the indicator of the $i$-th point $u_i$ (Lemma~\ref{lem:ind}), with $v_i=\sg(u_i)$, the other units equal to unit $1$ with $v_i=0$, and $\theta=0$; then $\TOP_x=\sg(x)^2-1=0$. For $N=1$ let every unit be the indicator of the point $x$ (Lemma~\ref{lem:ind}), $v=0$ and $\theta=-\sg(x)$. For $N\ge1$ these assignments, with the indicator weights fixed in Theorem~\ref{thm:main}(b), also satisfy the added axioms (a)--(c) of Theorem~\ref{thm:main}: $\|v\|^2+\theta^2$ is $N\le s$ or $1\le s$, and $s\le s\lambda_k^2$; and for $x\ne x'$ at least two units separate $x$ from $x'$, so $B'\sum_i(y_{i,x}-y_{i,x'})^2-4\ge8\lambda_k-4\ge0$. For $\RTR$ with $s\ge N$, let unit $i\le N$ have $(w_i,b_i)=(w^{u_i},1-\theta^{u_i})/2$, so that $\ell'_{u_i}(x):=w_i\cdot x+b_i=(w^{u_i}\cdot x-\theta^{u_i}+1)/2$ equals $1$ at $u_i$ and is at most $0$ on $S\setminus\{u_i\}$, with $\sigma_{i,x}=\max\{0,\ell'_{u_i}(x)\}=[x=u_i]$ and $a_i=\sg(u_i)$; let the other units equal unit $1$ with $a_i=0$, and $\theta=0$. For $\RTR$ with $N=1$ take $w_i=0$, $b_i=0$, $\sigma_{i,x}=0$, $a=0$ and $\theta=-\sg(x)$. Also, $\TR(f,S,s)$ infeasible implies $\TR(f,S,s')$ infeasible for $s'<s$, since a unit with $v_i=0$ can always be added.
+\end{remark}
+
+\begin{lemma}[Distributions give pseudo-expectations]\label{lem:pe}
+Consider a system with inequalities $A_j\ge0$ and equations $E_l=0$, and let $\mathcal M$ be a set of some of its inequalities (the margin axioms). Let $\mu$ be a probability distribution with finite support on assignments to its variables such that every equation holds and every inequality not in $\mathcal M$ is $\ge0$ at every point of the support. If $\E_\mu[p^2M]\ge0$ for every $M\in\mathcal M$ and every polynomial $p$ with $2\deg p+\deg M\le r$, then the system has no sum-of-squares refutation of degree at most $r$.
+\end{lemma}
+
+\begin{proof}
+Apply $\E_\mu$ to a refutation of degree at most $r$: $\E_\mu[\sigma_0]\ge0$, $\E_\mu[q_lE_l]=0$, $\E_\mu[\sigma_jA_j]\ge0$ for $A_j\notin\mathcal M$ since $\sigma_jA_j\ge0$ pointwise on the support, and $\E_\mu[p_{j,t}^2A_j]\ge0$ for $A_j\in\mathcal M$ by hypothesis. This gives $-1\ge0$.
+\end{proof}
+
+Only the degrees of the multipliers of the margin axioms enter Lemma~\ref{lem:pe}, so all lower bounds below hold even if $\sigma_0$ and the multipliers of all other axioms have unbounded degree.
+
+\begin{proposition}[Refutations exist]\label{prop:upper}
+If $\TR(f,S,s)$ is infeasible, it has a sum-of-squares refutation of degree at most $2sN+2$; the same refutation serves when further axioms are added.
+\end{proposition}
+
+\begin{proof}
+The plan: fix the Boolean values, refute the remaining linear system by Farkas' lemma, and glue the $2^{sN}$ refutations with indicator polynomials. For $a\in\{0,1\}^{[s]\times S}$ let $\delta_a(y):=\prod_{(i,x):a_{i,x}=1}y_{i,x}\prod_{(i,x):a_{i,x}=0}(1-y_{i,x})$, of degree $sN$. Setting $y=a$ turns each inequality axiom $A_j$ of $\TR$ into an affine function $A_j(a,z)$ of the weights $z=(w_i,\theta_i,v,\theta)$, and these affine inequalities have no common solution, since a solution would solve $\TR$ with $y=a$. By the affine form of Farkas' lemma there are $c_{a,j}\ge0$ with $\sum_jc_{a,j}A_j(a,z)=-1$ identically in $z$. Every $A_j$ has degree at most one in $y$, so $A_j(y,z)-A_j(a,z)=\sum_{(i,x)}(y_{i,x}-a_{i,x})L_{j,i,x}(z)$ for some polynomials $L_{j,i,x}$. Modulo the ideal generated by the $y_{i,x}^2-y_{i,x}$, each $\delta_a(y)(y_{i,x}-a_{i,x})$ and each $\delta_a^2-\delta_a$ is $0$, and $\sum_a\delta_a=\prod_{(i,x)}(y_{i,x}+1-y_{i,x})=1$. Hence
+\[
+\sum_{a,j}c_{a,j}\,\delta_a(y)^2A_j(y,z)\equiv\sum_a\delta_a(y)\sum_jc_{a,j}A_j(a,z)=-\sum_a\delta_a(y)=-1,
+\]
+which is a refutation with $\sigma_0=0$, $\sigma_j=\sum_a\big(\sqrt{c_{a,j}}\,\delta_a\big)^2$ and degree at most $2sN+2$.
+\end{proof}
+
+\section{An inequality for low-degree functions on the cube}\label{sec:bool}
+
+For $t\in\{0,1\}^s$ write $|t|=\sum_it_i$ and $1_T\in\{0,1\}^s$ for the indicator vector of $T\subseteq[s]$. The degree of $\varphi:\{0,1\}^s\to\R$ is the degree of its multilinear representation. $\mathrm{Ber}(q)^s$ is the product distribution with $\Pr[t_i=1]=q$.
+
+\begin{lemma}\label{lem:bool}
+Let $s\ge1$, $0\le k\le s-1$, $0<q<1$ and $r=(1-q)/q$. For every $\varphi:\{0,1\}^s\to\R$ of degree at most $k$,
+\[
+(1-q)^s\varphi(0)^2\ \le\ \Gamma_{s,k}(q)\cdot\E_{t\sim\mathrm{Ber}(q)^s}\big[\varphi(t)^2|t|\big],\qquad \Gamma_{s,k}(q):=\sum_{j=1}^{k+1}\frac{\binom{k+1}{j}^2}{\binom sj}\cdot\frac{r^j}{j}.
+\]
+For $k=s-1$ the constant $\Gamma_{s,s-1}(q)=\sum_{j=1}^s\binom sj r^j/j$ is the least possible. For all $k$, $\Gamma_{s,k}(q)\le(1+(k+1)r/s)^{k+1}-1$.
+\end{lemma}
+
+\begin{proof}
+Let $R\subseteq[s]$ with $|R|=k+1$. The function $T\mapsto\varphi(1_T)$ on subsets $T\subseteq R$ is the restriction of $\varphi$ to a face of the cube (coordinates outside $R$ set to $0$), so it has degree at most $k<|R|$ in the $k+1$ variables indexed by $R$, and its coefficient on $\prod_{i\in R}t_i$, which is $\sum_{T\subseteq R}(-1)^{|R\setminus T|}\varphi(1_T)$, vanishes. Hence $\varphi(0)=\sum_{\emptyset\ne T\subseteq R}(-1)^{|T|+1}\varphi(1_T)$. Averaging over the $\binom s{k+1}$ choices of $R$, and using that $T$ with $|T|=j$ lies in $\binom{s-j}{k+1-j}$ of them,
+\begin{gather*}
+\varphi(0)=\sum_{1\le|T|\le k+1}a_T\varphi(1_T),\\
+a_T=(-1)^{|T|+1}\binom{s-|T|}{k+1-|T|}\Big/\binom{s}{k+1}=(-1)^{|T|+1}\binom{k+1}{|T|}\Big/\binom{s}{|T|},
+\end{gather*}
+where the last step is $\binom sj\binom{s-j}{k+1-j}=\binom s{k+1}\binom{k+1}j$. Put $\pi_T:=q^{|T|}(1-q)^{s-|T|}|T|>0$ for $T\ne\emptyset$. By Cauchy--Schwarz,
+\[
+\varphi(0)^2\le\Big(\sum_{1\le|T|\le k+1}\frac{a_T^2}{\pi_T}\Big)\sum_{1\le|T|\le k+1}\pi_T\varphi(1_T)^2\le\Big(\sum_{1\le|T|\le k+1}\frac{a_T^2}{\pi_T}\Big)\E\big[\varphi(t)^2|t|\big],
+\]
+because $\pi_T\varphi(1_T)^2$ is the contribution of $t=1_T$ to $\E[\varphi(t)^2|t|]$ and all contributions are nonnegative. Finally
+\[
+(1-q)^s\sum_{1\le|T|\le k+1}\frac{a_T^2}{\pi_T}=\sum_{j=1}^{k+1}\binom sj\frac{\binom{k+1}j^2}{\binom sj^2}\cdot\frac{(1-q)^j}{q^jj}=\Gamma_{s,k}(q).
+\]
+\emph{Optimality at $k=s-1$.} Then $R=[s]$, $a_T=(-1)^{|T|+1}$ for every $T\ne\emptyset$, and the second inequality above is an equality since every $t\ne0$ is some $1_T$. Define $\varphi(1_T):=a_T/\pi_T$ for $T\ne\emptyset$ and $\varphi(0):=\sum_{T\ne\emptyset}a_T\varphi(1_T)=\sum_{T\ne\emptyset}a_T^2/\pi_T>0$. Then $\sum_t(-1)^{|t|}\varphi(t)=\varphi(0)-\sum_{T\ne\emptyset}(-1)^{|T|+1}\varphi(1_T)=0$, so the coefficient of $t_1\cdots t_s$ vanishes and $\deg\varphi\le s-1$; and Cauchy--Schwarz is an equality because $\varphi(1_T)$ is proportional to $a_T/\pi_T$. So $(1-q)^s\varphi(0)^2=\Gamma_{s,s-1}(q)\,\E[\varphi^2|t|]$ with $\varphi(0)\ne0$.
+
+\emph{The bound.} Since $s\ge k+1$, $\binom{k+1}j/\binom sj=\prod_{i<j}\frac{k+1-i}{s-i}\le\big(\frac{k+1}s\big)^j$, so
+\[
+\Gamma_{s,k}(q)\le\sum_{j=1}^{k+1}\binom{k+1}j\Big(\frac{(k+1)r}s\Big)^j=\Big(1+\frac{(k+1)r}s\Big)^{k+1}-1.
+\]
+\end{proof}
+
+The least constant that can replace $\Gamma_{s,k}(q)$ in Lemma~\ref{lem:bool} is, by definition, $(1-q)^s$ divided by the value at $0$ of the degree-$k$ Christoffel function of the measure $|t|\cdot\mathrm{Ber}(q)^s$ on $\{0,1\}^s$.
+
+For $N\ge2$, at $q=1/N$ we have $r=N-1$ and $\lambda_k=1+\Gamma_{s,k}(1/N)$, which gives the bound $\lambda_k\le(1+(k+1)(N-1)/s)^{k+1}\le N^{k+1}$ stated in Theorem~\ref{thm:main}, since $(k+1)/s\le1$. For $N=1$ the definition gives $\lambda_k=1=N^{k+1}$.
+
+\section{Interchangeable units, and the proofs of the main theorems}\label{sec:honest}
+
+\paragraph{Setting.} Let $\mathcal P$ be a system of polynomial equations and inequalities over $\R$ whose variables are split into $s$ blocks $\beta_1,\dots,\beta_s$, which are copies of one list of variables, and a set $g$ of global variables. Let $\cR$ be a finite set of assignments to one block (\emph{records}), $\nu$ a probability distribution on $\cR$ and $g^0$ an assignment of the globals. For $\bar\rho=(\rho_1,\dots,\rho_s)\in\cR^s$ let $z(\bar\rho)$ give block $i$ the record $\rho_i$ and the globals $g^0$, and let $\mu$ be the law of $z(\bar\rho)$ for $\bar\rho\sim\nu^{\otimes s}$. For $\mathcal B\subseteq\cR$ put $h_{\mathcal B}(\bar\rho):=\#\{i:\rho_i\in\mathcal B\}$.
+
+\begin{lemma}\label{lem:hide}
+Let $0\le k\le s-1$ and $\mathcal B\subseteq\cR$ with $q:=\nu(\mathcal B)\in(0,1)$. For every polynomial $p$ of degree at most $k$ in the variables of $\mathcal P$,
+\[
+\E_\mu[p^2]\le\big(1+\Gamma_{s,k}(q)\big)\,\E_\mu[p^2h_{\mathcal B}].
+\]
+\end{lemma}
+
+\begin{proof}
+At $z(\bar\rho)$ every variable of block $i$ is a function of $\rho_i$ and every global is constant, so each monomial of $p$ is a function of at most $k$ of the $\rho_i$. Sample $\bar\rho$ in two steps: $t\sim\mathrm{Ber}(q)^s$, and independently $\rho_i^1\sim\nu(\cdot\mid\mathcal B)$ and $\rho_i^0\sim\nu(\cdot\mid\cR\setminus\mathcal B)$ for $i\in[s]$, all independent; then $\rho_i:=\rho_i^{t_i}$. Each $\rho_i$ has law $q\,\nu(\cdot\mid\mathcal B)+(1-q)\,\nu(\cdot\mid\cR\setminus\mathcal B)=\nu$, independently, and $h_{\mathcal B}=|t|$. For fixed $\rho^0,\rho^1$, a function of $\rho_i$ is a function of $t_i$, so $\varphi(t):=p(z(\bar\rho))$ has degree at most $k$ in $t$. By Lemma~\ref{lem:bool}, $\E_t[\varphi^2\,1\{t=0\}]=(1-q)^s\varphi(0)^2\le\Gamma_{s,k}(q)\E_t[\varphi^2|t|]$, and $\E_t[\varphi^2\,1\{t\ne0\}]\le\E_t[\varphi^2|t|]$ since $|t|\ge1$ when $t\ne0$. Adding and averaging over $\rho^0,\rho^1$ gives the claim.
+\end{proof}
+
+\begin{theorem}\label{thm:honest}
+In this setting let some inequalities of $\mathcal P$ be designated as margin axioms, of degree at least $d_M$. Let $\lambda>0$ and $0\le k\le s-1$. Suppose that at every point of the support of $\mu$ every equation of $\mathcal P$ holds and every inequality that is not a margin axiom is $\ge0$, and that for every margin axiom $M$ there are $\mathcal B_M\subseteq\cR$ with $q_M:=\nu(\mathcal B_M)\in(0,1)$ and $c_M>0$ with
+\[
+M\ \ge\ c_M\big(\lambda\,h_{\mathcal B_M}-1\big)\quad\text{on the support, and}\quad \lambda\ge1+\Gamma_{s,k}(q_M).
+\]
+Then every sum-of-squares refutation of $\mathcal P$ has degree at least $2k+2+d_M$. In particular, if $\lambda\ge1+\Gamma_{s,s-1}(q_M)$ for every $M$, the degree is at least $2s+d_M$.
+\end{theorem}
+
+\begin{proof}
+Degrees are integers, so replacing $d_M$ by $\lceil d_M\rceil$ we may assume that $d_M$ is an integer. Apply Lemma~\ref{lem:pe} with $r=2k+1+d_M$. If $2\deg p+\deg M\le r$ then $\deg p\le k$, and Lemma~\ref{lem:hide} gives $\E[p^2M]\ge c_M\big(\lambda\E[p^2h_{\mathcal B_M}]-\E[p^2]\big)\ge c_M\big(\lambda-1-\Gamma_{s,k}(q_M)\big)\E[p^2h_{\mathcal B_M}]\ge0$.
+\end{proof}
+
+In words: the units are interchangeable and independent; each unit can add margin at the points $x$ with $\rho\in\mathcal B_x$ and costs nothing elsewhere; and on the support every margin axiom $M$ is at least $-c_M$, the lower bound where no unit adds margin.
+
+\paragraph{The tie distribution.} Fix $S$ in convex position with $N\ge2$, $f$, $s\ge1$ and $\lambda>0$, and fix margin-one weights $(w^u,\theta^u)$ of the indicator of each $u\in S$ (Lemma~\ref{lem:ind}). For $\TR(f,S,s)$ the block of unit $i$ is $(y_{i,x})_{x\in S},w_i,\theta_i,v_i$ and the only global is $\theta$. The record $\rho_u$ ($u\in S$) is $y_{i,x}=[x=u]$ ($x\in S$), $w_i=w^u$, $\theta_i=\theta^u$, $v_i=\lambda\sg(u)$; $\nu$ is uniform on the $N$ distinct records $\rho_u$, and $g^0$ is $\theta=0$. Write $H(x):=h_{\{\rho_x\}}$, the number of units with record $\rho_x$.
+
+\begin{lemma}\label{lem:vote}
+At every point of the support of $\mu$, every $\BOT_{i,x}$ holds, and $\TOP_x=\lambda H(x)-1$ for every $x\in S$.
+\end{lemma}
+
+\begin{proof}
+$\BOT_{i,x}=(2[x=u_i]-1)(w^{u_i}\cdot x-\theta^{u_i})-1\ge0$ by Lemma~\ref{lem:ind}, where $\rho_{u_i}$ is the record of unit $i$. And $\sg(x)\sum_iv_iy_{i,x}=\sg(x)\sum_{i:u_i=x}\lambda\sg(x)=\lambda H(x)$.
+\end{proof}
+
+So no point ever has its score strictly on the wrong side of the threshold ($\TOP_x\ge-1$ means $\sg(x)(\sum_iv_iy_{i,x}-\theta)\ge0$), and $x$ is tied exactly when $H(x)=0$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+If $N=1$ the system is feasible, also with the added axioms (Remark~\ref{rem:vacuous}); let $N\ge2$, $0\le k\le s-1$ and $\lambda=\lambda_k=1+\Gamma_{s,k}(1/N)$. The equations $y^2=y$ and all $\BOT_{i,x}$ hold on the support (Lemma~\ref{lem:vote}). On the support $\|v\|^2+\theta^2=s\lambda_k^2$ and $\|w_i\|^2+\theta_i^2=\|w^{u}\|^2+(\theta^{u})^2$ for the record $\rho_u$ of unit $i$, so the added axioms (a) and (b) hold there. The margin axioms are the $\TOP_x$ and the added inequalities (c), all of degree $2$. By Lemma~\ref{lem:vote}, $\TOP_x=\lambda H(x)-1$ (take $\mathcal B=\{\rho_x\}$, $q=1/N$, $c=1$). For an inequality (c), on the support $(y_{i,x}-y_{i,x'})^2=[u_i\in\{x,x'\}]$, since $x\ne x'$ and $y_{i,\cdot}$ is the indicator of $u_i$, so
+\[
+B'\textstyle\sum_i(y_{i,x}-y_{i,x'})^2-4=B'(H(x)+H(x'))-4\ \ge\ 4\big((B'/4)H(x)-1\big)\ \ge\ 4\big(\lambda H(x)-1\big),
+\]
+since $B'/4\ge\lambda_k$ (take $\mathcal B=\{\rho_x\}$, $c=4$). Theorem~\ref{thm:honest} with $d_M=2$ gives degree at least $2k+4$; with $k=s-1$ and no added axiom this is $2s+2$. The bound on $\lambda_k$ is the last line of Section~\ref{sec:bool}.
+\end{proof}
+
+The same proof allows any further added axiom that holds at every point of the support of $\mu$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:relu}]
+If $N\le1$ the system is feasible (Remark~\ref{rem:vacuous}); let $N\ge2$. For $u\in S$, Lemma~\ref{lem:ind} gives an affine $\ell_u(x)=w\cdot x+b$ with $\ell_u(u)=1$ and $\ell_u\le-1$ on $S\setminus\{u\}$; then $\ell'_u:=(\ell_u+1)/2$ has $\ell'_u(u)=1$ and $\ell'_u\le0$ on $S\setminus\{u\}$. The block of unit $i$ is $(w_i,b_i,a_i,(\sigma_{i,x})_x)$ and the global is $\theta$. The record $\rho_u$ sets $(w_i,b_i)$ to the coefficients of $\ell'_u$, $\sigma_{i,x}=[x=u]=\max\{0,\ell'_u(x)\}$ and $a_i=\lambda\sg(u)$; the global $\theta$ is $0$. The three ReLU axioms hold exactly ($\sigma_{i,x}=0\ge\ell'_u(x)$ for $x\ne u$, and $\sigma_{i,u}=\ell'_u(u)=1$), and the margin axiom at $x$ equals $\sg(x)\sum_{i:\rho_i=\rho_x}\lambda\sg(x)-1=\lambda h_{\{\rho_x\}}-1$. Theorem~\ref{thm:honest} with $\nu$ uniform on the $N$ records, $\mathcal B_x=\{\rho_x\}$, $q_x=1/N$, $c=1$, $d_M=2$, $k=s-1$ and $\lambda=1+\Gamma_{s,s-1}(1/N)$ gives degree at least $2s+2$.
+\end{proof}
+
+\begin{remark}[The limit of this distribution]\label{rem:cap}
+For no $\lambda$ does the tie distribution exclude refutations of degree $2s+2$ through Lemma~\ref{lem:pe}: the polynomial $p=\prod_{i=1}^s(1-y_{i,x})$ has degree $s$ and equals $1\{H(x)=0\}$ on the support, so $\E[p^2\TOP_x]=-\Pr[H(x)=0]=-(1-1/N)^s<0$, and $p^2\TOP_x$ has degree $2s+2$. In terms of multipliers, the proof shows that every refutation has a multiplier $p$ of some margin axiom with $\deg p\ge s$.
+\end{remark}
+
+\begin{remark}[One threshold unit]\label{rem:perceptron}
+For the perceptron system $\sg(x)(w\cdot x-\theta)-1\ge0$ ($x\in S$), if $f$ is not a halfspace dichotomy of $S$, the convex hulls of $f^{-1}(1)$ and $f^{-1}(0)$ meet, so there are probability vectors $\alpha$ on $f^{-1}(1)$ and $\beta$ on $f^{-1}(0)$ with $\sum_x\alpha_xx=\sum_x\beta_xx$; then $\frac12\sum_x\alpha_x(w\cdot x-\theta-1)+\frac12\sum_x\beta_x(-w\cdot x+\theta-1)=-1$, a refutation of degree one. So the hypothesis of Theorem~\ref{thm:honest} (with one block, $k=0$ and $d_M=1$, which would give degree at least $3$) cannot hold for this system. What its application to networks uses is a nonlinear unit (zero off one point) multiplied by a free output weight, which is what a hidden layer supplies.
+\end{remark}
+
+\section{A bound on the weights that keeps feasibility}\label{sec:valid}
+
+\begin{lemma}\label{lem:had}
+Let $m\ge1$, let $M$ be a matrix with $m$ columns and all entries in $\{0,1,-1\}$, and suppose $P=\{u\in\R^m:Mu\ge\mathbf 1\}$ is nonempty. Then $P$ contains a point $u$ with $\|u\|^2\le m^{m+1}$.
+\end{lemma}
+
+This is the standard bound on a basic solution by Cramer's rule and Hadamard's inequality; we include the short proof.
+
+\begin{proof}
+If $M$ has no rows take $u=0$; a zero row would make $P$ empty. Choose $u^0\in P$ with the largest number of tight rows ($a_\ell\cdot u^0=1$), and let $M'$ consist of the tight rows. Every row $a$ of $M$ lies in the row space of $M'$: otherwise there is $d$ with $M'd=0$ and $a\cdot d<0$, and moving from $u^0$ along $d$ keeps the tight rows tight until a non-tight row becomes tight, giving a point of $P$ with more tight rows (if $M'$ were empty, any nonzero row gives such a $d$). Let $\kappa\ge1$ be the rank of $M'$, choose $\kappa$ rows of $M'$ and $\kappa$ columns $J$ forming a nonsingular submatrix $Q$, and let $u_J=Q^{-1}\mathbf 1$ and $u_j=0$ for $j\notin J$. Each row $a$ of $M$ is a combination $\sum_lc_la'_l$ of the chosen rows, so $a\cdot u=\sum_lc_l=a\cdot u^0\ge1$ and $u\in P$. By Cramer's rule $u_j=\det Q_j/\det Q$, where $Q_j$ is $Q$ with one column replaced by $\mathbf 1$; $\det Q$ is a nonzero integer and Hadamard's inequality gives $|\det Q_j|\le\kappa^{\kappa/2}$. Hence $|u_j|\le m^{m/2}$ and $\|u\|^2\le\kappa\, m^m\le m^{m+1}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:valid}]
+\emph{Validity.} If $\TR(f,S,s)$ has a solution, keep its hidden units and let $\psi(x)=(y_{i,x})_i\in\{0,1\}^s$. The pairs $(v,\theta)$ satisfying all $\TOP_x$ form $\{u\in\R^{s+1}:Mu\ge\mathbf 1\}$, where the row of $x$ is $\sg(x)(\psi(x),-1)\in\{0,\pm1\}^{s+1}$; it is nonempty, so by Lemma~\ref{lem:had} with $m=s+1$ it contains $(v,\theta)$ with $\|v\|^2+\theta^2\le(s+1)^{s+2}=B_H$. For $S\subseteq\{0,1\}^n$, the weights $(w_i,\theta_i)$ of a hidden unit with outputs $y_{i,\cdot}$ satisfying all $\BOT_{i,x}$ form $\{u\in\R^{n+1}:Mu\ge\mathbf 1\}$ with rows $(2y_{i,x}-1)(x,-1)\in\{0,\pm1\}^{n+1}$, so they can be chosen with $\|w_i\|^2+\theta_i^2\le(n+1)^{n+2}$, independently for each unit.
+\emph{Degree.} If $K=0$: a refutation has some term $\sigma_jA_j$ with $\sigma_j\ne0$, since $\sigma_0+\sum_lq_lE_l$ is nonnegative at any point with Boolean $y$; every inequality axiom has degree $2$, so the degree is at least $2=2K+2$. If $K\ge1$, put $k=K-1\le s-1$. Then $\lambda_k\le N^K$, and $2K\ln N\le(s+1)\ln(s+1)$ gives $s\lambda_k^2\le sN^{2K}\le s(s+1)^{s+1}\le B_H$, so Theorem~\ref{thm:main}(a) applies with $B=B_H$ and gives degree at least $2k+4=2K+2$. On the cube, Lemma~\ref{lem:ind} gives $\|w^u\|^2+(\theta^u)^2\le4n+(2n-1)^2\le(n+1)^{n+2}$ for every $n\ge1$, since $4n+(2n-1)^2=4n^2+1\le n^3+3n^2+3n+1=(n+1)^3\le(n+1)^{n+2}$, so Theorem~\ref{thm:main}(b) applies as well.
+\emph{The case $s\ge N^\delta$.} Then $\ln(s+1)\ge\delta\ln N$, so $(s+1)\ln(s+1)/(2\ln N)\ge\delta(s+1)/2$, and $\lfloor\delta(s+1)/2\rfloor\le s$ because $\delta<1$; hence $K\ge\lfloor\delta(s+1)/2\rfloor$.
+\end{proof}
+
+\section{Questions}\label{sec:open}
+
+\begin{question}\label{q:open}
+(1) Does every infeasible $\TR(f,S,s)$ have a sum-of-squares refutation of degree $O(s)$, instead of $2sN+2$ (Proposition~\ref{prop:upper}), as the Boolean circuit encoding does~\cite[Prop.~1.2]{AR23}? (2) Is there a lower bound on the size of sum-of-squares refutations of $\TR$? (3) Does a degree lower bound growing with $s$ hold for the Positivstellensatz system, which allows products of axioms? On the support of the tie distribution with $\lambda>1$, as in the proofs above, a product of two margin axioms is negative wherever exactly one of the two points is tied, so the proof above does not extend as it stands.
+\end{question}
+
+\section*{AI use statement}
+
+AI systems are not authors. The author asked which proof systems can certify that labelled data are not fit by a small depth-two threshold circuit, directed the work and is responsible for this note. The results, proofs and text were produced by Anthropic's Claude models through Claude Code: Claude Opus 5.5 found and proved the results and drafted the text, and separate Claude Opus 5.5 instances checked the proofs. A separate Claude Opus 5.5 instance made a blind referee read; its repairs were applied. An OpenAI model, run through the Codex command-line tool, read pre-publication drafts; every item it raised was checked, and every error it found was repaired. These agent checks are not peer review.
+
+\begin{thebibliography}{9}
+\bibitem{AR23} P.~Austrin and K.~Risse, \emph{Sum-of-squares lower bounds for the minimum circuit size problem}, arXiv:2311.12994v1, 2023.
+\bibitem{BR88} A.~Blum and R.~L.~Rivest, \emph{Training a 3-node neural network is NP-complete}, Advances in Neural Information Processing Systems~1 (NIPS 1988), 1989, pp.~494--501.
+\bibitem{FKP19} N.~Fleming, P.~Kothari and T.~Pitassi, \emph{Semialgebraic proofs and efficient algorithm design}, Electronic Colloquium on Computational Complexity, Report TR19-106, 2019; also Foundations and Trends in Theoretical Computer Science 14(1--2), 2019.
+\bibitem{GKMR21} S.~Goel, A.~Klivans, P.~Manurangsi and D.~Reichman, \emph{Tight hardness results for training depth-2 ReLU networks}, 12th Innovations in Theoretical Computer Science Conference (ITCS 2021), LIPIcs, Article~22, pp.~22:1--22:14.
+\bibitem{Gri01a} D.~Grigoriev, \emph{Complexity of Positivstellensatz proofs for the knapsack}, preprint HAL hal-03047197; Computational Complexity 10(2) (2001), 139--154.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,382 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[shortlabels]{enumitem}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={One-round graph neural networks on random graphs are hard to learn under LWE: weak pseudorandom functions in symmetric depth-3 threshold circuits},pdfauthor={Timothy Werby}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{assumption}[theorem]{Assumption}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\rnd}[1]{\lfloor #1\rceil_{2}}
+\newcommand{\Sim}{\mathrm{Sim}}
+\newcommand{\TV}{d_{\mathrm{TV}}}
+\newcommand{\K}{\mathcal{K}}
+
+\title{One-round graph neural networks on random graphs are hard to learn under LWE:\\ weak pseudorandom functions in symmetric depth-3 threshold circuits}
+\author{Timothy Werby\\ {\small Independent Researcher, San Francisco}\\ {\small ORCID 0009-0007-6424-8303}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Under the learning-with-errors (LWE) assumption, no polynomial-time algorithm learns the one-round graph neural networks of Kiani, Le, Lawrence, Jegelka and Weber from independent random examples on random directed graphs, even to accuracy $1/2+1/\mathrm{poly}(n)$; this answers a question of Kiani et al. Under this assumption we construct a weak pseudorandom function (indistinguishable from a random function given its values at random inputs) that depends only on the degree histogram. On the Erd\H{o}s--R\'enyi graph $G(n,1/2)$ it is computed by $S_n$-symmetric depth-$3$ threshold circuits with $O(n^{3/2})$ gates and weights $2^{O(\log^2 n)}$, or with polynomial weights and $O(n^6\log^{12}n)$ gates; on random directed graphs, by the networks of Kiani et al.\ with weights $2^{O(\log^2 n)}$, or with a two-hidden-layer readout and polynomial weights. The LWE modulus-to-noise ratio is $2^{\Theta(\log^2 n)}$. Under learning with rounding at polynomial modulus, their class with polynomial weights contains such a function. Goldmann and Karpinski's weight reduction, with shared approximator gates, keeps every symmetry of a threshold circuit of depth at least $2$ whose weights have polynomially many bits.
+\end{abstract}
+
+\section{Introduction}
+
+A graph neural network whose node updates commute with relabeling and whose readout pools over all vertices computes a function of the graph that does not change when the vertices are relabeled. Kiani, Le, Lawrence, Jegelka and Weber~\cite{KLLJW24} prove statistical-query (SQ) lower bounds, that is, lower bounds for learners that see the data only through approximate averages over labeled examples, for learning such networks on Erd\H{o}s--R\'enyi inputs: one round of message passing (each vertex computes features of its degree, and the features are summed over the vertices) followed by a readout network with the ReLU activation $\sigma(z)=\max(z,0)$, with trivial node features~\cite[eq.~(5)]{KLLJW24}. Their hard functions are parities of degree counts, and statistical-query bounds do not cover all algorithms: ``the classic example of an efficient non-SQ algorithm is Gaussian elimination for learning parities''~\cite[App.~B]{KLLJW24}; cryptographic hardness, in contrast, rules out every polynomial-time learner. They ask ``whether symmetric functions are cryptographically hard to learn, as shown in Chen et al.\ [2022a] for two hidden layer ReLU networks''~\cite[Sect.~8]{KLLJW24}. Chen, Gollakota, Klivans and Meka~\cite{CGKM22} prove that learning two-hidden-layer ReLU networks with polynomially bounded weights on Gaussian inputs is hard if learning with rounding (LWR, defined in Section~\ref{sec:prelim}) is hard for quasi-polynomial-time algorithms, and that learning one-hidden-layer networks on uniform bits is as hard as LWR at polynomial modulus~\cite[Cor.~5.3]{CGKM22}. We answer the question for Kiani et al.'s class, and we state the answer also for symmetric threshold circuits. The tool is a \emph{weak pseudorandom function}: a keyed family of functions that no polynomial-time algorithm can tell from a uniformly random function when it sees the values only at independent random inputs (Section~\ref{sec:prelim}); such a family inside a class makes the class hard to learn (Corollary~\ref{cor:learn}).
+
+Throughout, $\log$ is to base $2$ and $[P]\in\{0,1\}$ is the truth value of $P$. A network of the class below computes $k_1$ \emph{channels} $h_1(A),\dots,h_{k_1}(A)$, each a sum over the vertices $v$ of a ReLU of an affine function of the out-degree of $v$, and then applies a ReLU network with one hidden layer of $k_2$ units to the vector $h(A)=(h_1(A),\dots,h_{k_1}(A))$. The class $\K_n(k_1,k_2)$ of Kiani et al.~\cite[eq.~(5)]{KLLJW24} consists of the functions of $A\in\{0,1\}^{n\times n}$ of the form
+\begin{equation}\label{eq:kiani}
+f(A)=\sum_{j=1}^{k_2}u_j\,\sigma\bigl(\langle w_j,h(A)\rangle+v_j\bigr),\qquad h_i(A)=\sum_{v=1}^n\sigma\bigl(a_i+b_i\,d_A(v)\bigr)\quad(i\le k_1),
+\end{equation}
+where $d_A(v)=\sum_uA_{vu}$ is the out-degree, $(A\mathbf 1)_v$ in their notation. A \emph{two-hidden-layer readout} replaces the outer sum by $\sum_ju_j\sigma(\langle w_j,\sigma(Wh(A)+v')\rangle+v_j)$ with a matrix $W$ and a vector $v'$. Their input law is $A$ uniform on $\{0,1\}^{n\times n}$, the adjacency matrix of a random directed graph; we call this the \emph{directed regime}. We also use the \emph{undirected regime}, with input $G\sim G(n,1/2)$; Section~\ref{sec:sec} fixes the parameters of both. A \emph{keyed family} is a set of functions $f_s$ indexed by a key $s$.
+
+\begin{theorem}\label{thm:main}
+Assume LWE in dimension $r'=n^{1/2-o(1)}$ with modulus $Q=2^{\log^2n+O(\log n)}$ and polynomially bounded noise (Assumption~\ref{ass:lwe}, in the undirected regime for (a), (b) and in the directed regime for (c), (d)). For all sufficiently large $n$ there are keyed families $\mathcal F^{\mathrm u}_n$ of functions of graphs on $[n]$ and $\mathcal F^{\mathrm d}_n$ of functions on $\{0,1\}^{n\times n}$ that are weak pseudorandom functions on $G(n,1/2)$ and on the uniform law respectively, and:
+\begin{enumerate}[(a)]
+\item every member of $\mathcal F^{\mathrm u}_n$ is computed by an $S_n$-symmetric depth-$3$ threshold circuit with at most $n^{3/2}$ gates and integer weights and thresholds of absolute value less than $nQ\le 2^{\log^2n+2\log n}$;
+\item every member of $\mathcal F^{\mathrm u}_n$ is computed by an $S_n$-symmetric depth-$3$ threshold circuit with at most $n^7$ gates (the construction has $O(n^6\log^{12}n)$) and integer weights and thresholds of absolute value at most $n^6$;
+\item every member of $\mathcal F^{\mathrm d}_n$ lies in $\K_n(k_1,4n)$ with $k_1\le\sqrt n$, with integer weights and biases of absolute value less than $nQ$, output weights $u_j\in\{-1,1\}$ and values in $\{0,1\}$;
+\item every member of $\mathcal F^{\mathrm d}_n$ is computed exactly by channels $h(A)$ as in~\eqref{eq:kiani} followed by a two-hidden-layer ReLU readout with at most $n^{7/2}$ hidden units (the construction has $O(n^3\log^5n)$) and integer weights and biases of absolute value at most $n^3$.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Scope.} The statements hold for all sufficiently large $n$, against algorithms that run in time polynomial in $n$ and see polynomially many independent random labeled examples, not inputs of their choice. The sizes and weights are upper bounds, and the assumption is LWE with a composite modulus and modulus-to-noise ratio $2^{\Theta(\log^2n)}$. This does not give a weak pseudorandom function in Kiani et al.'s class with a one-hidden-layer readout and polynomially bounded weights from LWE; Theorem~\ref{thm:lwr} gives one from LWR at polynomial modulus, which it assumes directly. Polynomially bounded weights are the setting of Chen et al.'s results~\cite{CGKM22}; the modulus-to-noise ratio $2^{\Theta(\log^2n)}$ is superpolynomial in the dimension, as the reduction from LWE to LWR that we use requires (Lemma~\ref{lem:bpr}).
+
+\begin{theorem}\label{thm:lwr}
+Fix an integer $k_0\ge2$ and assume that LWR in dimension $\Theta(\sqrt n)$ with binary output is hard for polynomial-time distinguishers with any polynomial number of samples, in the form of Assumption~\ref{ass:lwr} for the regime named in each part. Then for all sufficiently large $n$:
+\begin{enumerate}[(a)]
+\item (directed regime, modulus at most $n^{k_0/4}$) there is a weak pseudorandom function on the uniform law on $\{0,1\}^{n\times n}$ whose members lie in $\K_n(k_1,4n)$ with $k_1\le\sqrt n$, have values in $\{0,1\}$, and have integer weights and biases of absolute value at most $n^{1+k_0/4}$;
+\item (undirected regime, modulus at most $n^{k_0/5}$) on $G(n,1/2)$ there is a weak pseudorandom function computed by $S_n$-symmetric threshold circuits of depth~$3$ with at most $n^{3/2}/2+2n+1$ gates and integer weights and thresholds of absolute value at most $n^{1+k_0/5}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}\label{cor:learn}
+Let $\mathcal C_n$ be any of the classes of Theorem~\ref{thm:main}\,(a)--(d), with its input law. Under Assumption~\ref{ass:lwe}, there are no polynomial $p$ and probabilistic algorithm $L$ running in time $p(n)$ such that for infinitely many $n$ and every $f\in\mathcal C_n$, given $p(n)$ examples $(X_i,f(X_i))$ with independent $X_i$ from the input law, $L$ outputs with probability at least $1/p(n)$ a circuit $h$ with $\Pr[h(X)=f(X)]\ge1/2+1/p(n)$. Under Assumption~\ref{ass:lwr} the same holds for $\K_n(\lfloor\sqrt n\rfloor,4n)$ with integer weights and biases of absolute value at most $n^{1+k_0/4}$.
+\end{corollary}
+
+In words: no polynomial-time learner learns any of these classes from random examples, even one that succeeds only with probability $1/p(n)$, only to accuracy $1/2+1/p(n)$, and only for infinitely many $n$.
+
+\paragraph{Idea.} Fix a set $R$ of degrees near $n/2$. A key $s$ assigns to each degree $\theta\in R$ a number $\kappa_s(\theta)$ modulo $Q$, and $f_s(G)$ tests whether $S_s=\sum_v\kappa_s(\deg v)$, taken modulo $Q$, lies in $[Q/4,3Q/4)$. The numbers $\kappa_s(\theta)$ are key coordinates times powers $b^i$, so $S_s\equiv\langle s,a\rangle\pmod Q$ for a vector $a$ built from the numbers $c_\theta$ of vertices of degree $\theta$, and $f_s(G)$ is the label of an LWR sample $(a,\lfloor\langle s,a\rangle\rceil_2)$ (Section~\ref{sec:prelim}). On $G(n,1/2)$, outside an event of negligible probability, the counts can be steered to a uniformly random prescribed vector $a$ by re-drawing one edge at each of many vertices whose degree it decides, so that the graph and $a$ have almost the joint law of a random graph and its own vector; so labeled random graphs are LWR samples in disguise (Lemma~\ref{lem:sim}). The circuit sums over the vertices and compares the sum with thresholds (Proposition~\ref{prop:circ}). Polynomial weights come from the weight reduction of Goldmann and Karpinski~\cite{GK98}, applied to the vertex counts rather than to the gates: the counts sum to at most $n$, which keeps the approximator small (Lemma~\ref{lem:gk}).
+
+\paragraph{Credit.} The reduction from LWE to LWR is Banerjee, Peikert and Rosen's~\cite[Thm.~3.2]{BPR12}. The class, the input law and the question are Kiani et al.'s~\cite{KLLJW24}. Chen, Gollakota, Klivans and Meka's hardness of one-hidden-layer ReLU networks on uniform bits under LWR at polynomial modulus~\cite[Cor.~5.3]{CGKM22} is the non-symmetric counterpart of Theorem~\ref{thm:lwr}. Depth-$d$ circuits whose output gate has polynomial weights equal depth-$d$ circuits with polynomial weights by Goldmann, H{\aa}stad and Razborov~\cite[Thm.~26]{GHR92}, made explicit by Goldmann and Karpinski~\cite[Thm.~11]{GK98}; Lemma~\ref{lem:gk} re-counts their approximator, and Lemma~\ref{lem:am} is Amano and Maruoka's simulation~\cite{AM04} on integer inputs. Hardness of learning threshold circuits from cryptographic assumptions goes back to Kearns and Valiant and to Kharitonov, as surveyed by Klivans and Sherstov~\cite[Sect.~1.2]{KS06}; Corollary~\ref{cor:learn} uses the standard step from a weak pseudorandom function to a learning lower bound. To our knowledge, Theorems~\ref{thm:main} and~\ref{thm:lwr} are new.
+
+Theorem~\ref{thm:main}\,(a), (c) follows from Proposition~\ref{prop:circ} (the circuits), Lemma~\ref{lem:sim} (the sampler) and Theorem~\ref{thm:sec} (security); parts (b) and (d) use the circuits of Theorem~\ref{thm:maj3} and Proposition~\ref{prop:am} instead. Section~\ref{sec:cond} gives a depth-$5$ variant under an assumption at polynomial modulus that rests on an unverified theorem of Qian~\cite{Qia26}. Long proofs are in the appendices.
+
+\section{Definitions}\label{sec:prelim}
+
+\paragraph{Circuits.} A threshold gate computes $[\sum_aw_ay_a\ge\tau]$ with integer weights $w_a$ and integer threshold $\tau$. The depth of a circuit is the largest number of gates on a path from an input to the output, and its size is its number of gates. Let a group $\Gamma$ act on the input set $U$. An \emph{automorphism} of a circuit $C$ on $U$ is a permutation $\pi$ of $U\cup\mathrm{gates}(C)$ that maps $U$ onto $U$, fixes the output gate, and satisfies $w(\pi a,\pi g)=w(a,g)$ for all $a$ and gates $g$ (a missing wire has weight $0$) and $\tau(\pi g)=\tau(g)$. The circuit is \emph{$\Gamma$-symmetric} if every element of $\Gamma$ extends to an automorphism. For graphs on $[n]$, $U$ is the edge set of the complete graph and $S_n$ acts through the vertices; an $S_n$-symmetric circuit computes a function invariant under relabeling. For $\Gamma=S_n$ this is Anderson and Dawar's notion of a symmetric circuit~\cite[Defs.~6--7]{AD14}, with weights and thresholds that the automorphisms must preserve. Equivalently, relabeling the inputs by $\gamma\in\Gamma$ and the gates by a suitable permutation leaves the circuit unchanged. For example, for $n=3$ the circuit with one gate $g_v=[\sum_{u\ne v}x_{uv}\ge1]$ per vertex $v$ and output gate $[g_1+g_2+g_3\ge2]$ is $S_3$-symmetric: exchanging the vertices $1$ and $2$ exchanges the inputs $x_{13}$ and $x_{23}$, and extends to the circuit by exchanging $g_1$ and $g_2$.
+
+\paragraph{Weak pseudorandom functions.} Let $\mathcal D_n$ be a distribution on a finite set $X_n$. A family $\{f_s\}$ of functions $X_n\to\{0,1\}$ with a uniformly random key $s$ is a \emph{weak pseudorandom function} on $\mathcal D_n$ if for every probabilistic algorithm $\mathcal A$ running in time polynomial in $n$ and every polynomial $m$,
+\[
+\bigl|\Pr[\mathcal A((X_i,f_s(X_i))_{i\le m(n)})=1]-\Pr[\mathcal A((X_i,\psi(X_i))_{i\le m(n)})=1]\bigr|=n^{-\omega(1)},
+\]
+where the $X_i$ are independent with law $\mathcal D_n$ and $\psi$ is a uniformly random function $X_n\to\{0,1\}$. Here $n^{-\omega(1)}$ denotes a function that is at most $n^{-c}$ for every constant $c$ and all sufficiently large $n$ (a \emph{negligible} function). The algorithm does not know $s$ and sees the values only at independent random points, not at points of its choice; hence `weak'.
+
+\paragraph{LWE and LWR~\cite{BPR12}.} In words, LWE asks to tell noisy inner products $(a,\langle a,s\rangle+e)$ from uniform pairs, and LWR asks the same with the noise replaced by deterministic rounding from $\Z_q$ to $\Z_p$; we need $p=2$, since a label is one bit. For integers $q\ge p\ge2$ and $x\in\Z_q$ with representative $\bar x\in\{0,\dots,q-1\}$, let $\lfloor x\rceil_p=\lfloor(p/q)\bar x+1/2\rfloor\bmod p$. If $4\mid q$ then $\rnd{x}=[\bar x\in[q/4,3q/4)]$. A distribution $\chi$ on $\Z$ is \emph{$B$-bounded} if $\Pr_{e\leftarrow\chi}[|e|>B]$ is negligible. With a uniform secret $s\in\Z_q^r$, decision-LWE$_{r,q,\chi}$ asks to distinguish samples $(a,\langle a,s\rangle+e)$, $a$ uniform in $\Z_q^r$ and $e\leftarrow\chi$, from uniform samples, and decision-LWR$_{r,q,p}$ asks to distinguish samples $(a,\lfloor\langle a,s\rangle\rceil_p)$ from $(a,z)$ with $z$ uniform in $\Z_p$; in both, the distinguisher may ask for any number of samples.
+
+\begin{lemma}[{\cite[Thm.~3.2]{BPR12}}]\label{lem:bpr}
+Let $\chi$ be an efficiently sampleable $B$-bounded distribution on $\Z$ and $q\ge p\cdot B\cdot r^{\omega(1)}$ (that is, $q/(pB)\ge r^c$ for every constant $c$ and all sufficiently large $r$). Then for any distribution of the secret, decision-LWR$_{r,q,p}$ is at least as hard as decision-LWE$_{r,q,\chi}$ for the same distribution of the secret.
+\end{lemma}
+
+\section{The function and its circuits}\label{sec:fn}
+
+Informally, the key is $s\in\Z_Q^{r'}$; a vertex whose degree $\theta$ lies in a fixed set $R$ contributes the number $\kappa_s(\theta)$, other vertices contribute $0$, and $f_s$ tests whether the total lies in the middle half of $\Z_Q$. The gaps of at least $3$ in $R$ make the sets $\{\theta-1,\theta,\theta+1\}$, $\theta\in R$, pairwise disjoint; Proposition~\ref{prop:circ} and the sampler use this. The group $S_n$ and the sum $S_s$ (subscript a key) are different objects.
+
+\begin{definition}\label{def:fn}
+Let $b\ge2$ and $k\ge1$ be integers, $Q=b^k$, $r'\ge1$, and let $R$ be a set of $r'k$ integers with pairwise differences at least $3$, indexed as $\theta(j,i)$ for $j\in[r']$ and $0\le i<k$. For $s\in\Z_Q^{r'}$ put $\kappa_s(\theta(j,i))=s_jb^i\bmod Q\in\{0,\dots,Q-1\}$ and $\kappa_s(\theta)=0$ for $\theta\notin R$. For a map $d:[n]\to\Z$ (the degrees of a graph, or the out-degrees of a matrix) put $c_\theta=|\{v:d(v)=\theta\}|$, $S_s=\sum_v\kappa_s(d(v))$, and $a_j=\sum_{i<k}b^ic_{\theta(j,i)}\bmod Q$. If $4\mid Q$, let $f_s=[S_s\bmod Q\in[Q/4,3Q/4)]$.
+\end{definition}
+
+Since $S_s=\sum_\theta\kappa_s(\theta)c_\theta\equiv\sum_js_j\sum_ib^ic_{\theta(j,i)}\pmod Q$, we have $S_s\equiv\langle s,a\rangle\pmod Q$ and
+\begin{equation}\label{eq:rounded}
+f_s=\rnd{\langle s,a\rangle},\qquad f_s=\sum_{\rho=0}^{n-1}\bigl([S_s\ge\rho Q+Q/4]-[S_s\ge\rho Q+3Q/4]\bigr),
+\end{equation}
+the second because $0\le S_s\le n(Q-1)$, so at most one $\rho<n$ has $\rho Q+Q/4\le S_s<\rho Q+3Q/4$. Also $c_\theta=\sum_v([d(v)\ge\theta]-[d(v)\ge\theta+1])$, and $R\cap(R+1)=\emptyset$. For example, let $b=2$, $k=2$, $Q=4$, $r'=1$ and $R=\{\theta(1,0),\theta(1,1)\}=\{5,9\}$, so $\kappa_s(5)=s$ and $\kappa_s(9)=2s\bmod4$. A graph with $c_5=3$ and $c_9=2$ has $a_1=(3+2\cdot2)\bmod4=3$. For $s=3$, $S_s=3\cdot3+2\cdot2=13\equiv1\equiv sa_1\pmod4$, so $f_s=1$; for $s=1$, $S_s=3+2\cdot2=7\equiv3$, so $f_s=0$.
+
+\begin{proposition}\label{prop:circ}
+Let $4\mid Q$, $s\in\Z_Q^{r'}$ and $R\subseteq\{0,\dots,n-1\}$.
+\begin{enumerate}[(a)]
+\item On graphs, $f_s$ is computed by an $S_n$-symmetric depth-$3$ threshold circuit with $2n|R|+2n+1$ gates, weights of absolute value less than $Q$ and thresholds of absolute value less than $nQ$.
+\item On matrices, $f_s\in\K_n(4|R|,4n)$, with $a_i\in\{1-\theta,-\theta:\theta\in R\cup(R+1)\}$, $b_i=1$, weights $\pm\kappa_s(\theta)$, biases of absolute value less than $nQ$, $u_j\in\{-1,1\}$, and values in $\{0,1\}$.
+\end{enumerate}
+\end{proposition}
+
+In (a), layer~$1$ tests the degrees, layer~$2$ tests whether $S_s\ge c$ for $2n$ values of $c$, and the output tests whether $S_s$ lies in one of the $n$ windows $[\rho Q+Q/4,\rho Q+3Q/4)$. In (b), channels with $b_i=1$ and $a_i=1-\theta$ or $-\theta$ give the number of vertices of out-degree at least $\theta$, and the readout does the work of layers~$2$ and~$3$.
+
+\begin{proof}
+(a) Layer~$1$: the $2n|R|$ gates $g_{v,\theta}=[\sum_{u\ne v}x_{uv}\ge\theta]$ for $v\in[n]$ and $\theta\in R\cup(R+1)$. Layer~$2$: for each of the $2n$ values $c\in\{\rho Q+Q/4,\rho Q+3Q/4:0\le\rho<n\}$, the gate $[\sum_v\sum_{\theta\in R}\kappa_s(\theta)(g_{v,\theta}-g_{v,\theta+1})\ge c]=[S_s\ge c]$, since $g_{v,\theta}-g_{v,\theta+1}=[d(v)=\theta]$. Output: $[\sum_\rho([S_s\ge\rho Q+Q/4]-[S_s\ge\rho Q+3Q/4])\ge1]$, which is $f_s$ by~\eqref{eq:rounded}. A permutation $\pi$ of $[n]$ extends by $g_{v,\theta}\mapsto g_{\pi v,\theta}$, fixing layer~$2$ and the output: the wire from $x_{uv}$ to $g_{v,\theta}$ goes to the wire from $x_{\pi u\,\pi v}$ to $g_{\pi v,\theta}$, both of weight $1$, and the weight from $g_{v,\theta}$ to a layer-$2$ gate depends on $\theta$ only.
+
+(b) For integers $z,\theta$, $[z\ge\theta]=\sigma(z-\theta+1)-\sigma(z-\theta)$. So the $4|R|$ channels $h$ with $(a_i,b_i)=(1-\theta,1)$ and $(-\theta,1)$, $\theta\in R\cup(R+1)$, give $H_\theta=\sum_v[d_A(v)\ge\theta]$ as differences, and $S_s=\sum_{\theta\in R}\kappa_s(\theta)(H_\theta-H_{\theta+1})$ is an integer linear form in $h$. Each $[S_s\ge c]$ is $\sigma(S_s-c+1)-\sigma(S_s-c)$, two hidden units; the $2n$ values of $c$ and~\eqref{eq:rounded} give $4n$ units with output weights $\pm1$ and no output bias.
+\end{proof}
+
+\section{The sampler and security}\label{sec:sec}
+
+Two parameter regimes are used. In the \emph{undirected} regime the input is $G\sim G(n,1/2)$, $d=\deg_G$, and $n_1:=2\lceil n^{0.9}/2\rceil$, $M':=n-n_1$, $\mu:=(n-2)/2$, $\beta:=n^{0.2}/\log n$. In the \emph{directed} regime the input is $A$ uniform on $\{0,1\}^{n\times n}$, $d=d_A$, and $M':=n-1$, $\mu:=(n-1)/2$, $\beta:=n^{1/4}/\log n$. In both, $R$ lies in the window $[\mu-\sqrt{M'}/2,\,\mu+\sqrt{M'}/2]$, which is contained in $[0,n-1]$ for all sufficiently large $n$, has pairwise differences at least $3$ and $|R|\le\sqrt{M'}/4$. Given $r'$ and $k$ with $r'k\le\sqrt{M'}/4$, we take $R$ explicitly: $\theta(j,i)=\lceil\mu-\sqrt{M'}/2\rceil+3((j-1)k+i)$ for $j\in[r']$ and $0\le i<k$. These numbers lie in the window, since $3(r'k-1)+1\le\sqrt{M'}$, and the sampler and the reductions compute them in time polynomial in $n$. Each degree has standard deviation of order $\sqrt n$, and the window places $R$ where each degree value is taken by a fraction of order $1/\sqrt n$ of the vertices in expectation. In the undirected regime the vertices $1,\dots,n_1$ are reserved for resampling and $M'$ is the number of the other vertices; $\beta$ bounds the base $b$ so that sums of private bits are nearly uniform modulo $b$ (Appendix~\ref{app:sim}). Write $a(X)\in\Z_Q^{r'}$ for the vector $a$ of Definition~\ref{def:fn} computed from the input $X$.
+
+\begin{lemma}\label{lem:sim}
+There is a function $\delta(n)=n^{-\omega(1)}$ such that the following holds in both regimes for all sufficiently large $n$. Let $b,k$ be integers with $2\le b\le\beta$ and $k\ge1$, $Q=b^k$, and $R$ as above with $|R|=r'k$. There is a probabilistic algorithm $\Sim$, running in time polynomial in $n$ and not using any key, such that for $a$ uniform in $\Z_Q^{r'}$ and $X$ from the input law,
+\[
+\TV\bigl((\Sim(a),a),\,(X,a(X))\bigr)\le\delta(n).
+\]
+\end{lemma}
+
+In words: from a uniformly random vector $a$, without the key, $\Sim$ produces an input whose vector is $a$ except with negligible probability, and the pair is distributed almost like a random input together with its own vector. The proof is in Appendix~\ref{app:sim}. The construction is the following. In the undirected regime, fix a perfect matching $\mathcal M$ of $\{1,\dots,n_1\}$ and draw every edge outside $\mathcal M$. A matching edge $e=\{u,v\}$ is a \emph{private bit} for $\theta\in R$ if the degree of $u$ without $e$ is $\theta-1$ or $\theta$ while that of $v$ is far from $R$: then $e$ alone decides whether $u$ ends with degree $\theta$. For example, if $u$ has degree $\theta-1$ without $e$, it ends with degree $\theta$ exactly when $e$ is present, a fair coin. So $c_\theta$ is a fixed number plus a signed sum of fair coins, nearly uniform modulo $b$, and the digits of each $a_j$ are imposed one at a time by drawing the private bits for $\theta(j,0),\theta(j,1),\dots$ conditioned on residues modulo $b$. In the directed regime the private bit of $v$ is $A_{v1}$.
+
+\begin{theorem}\label{thm:sec}
+In either regime, let $b,k,R$ be as in Lemma~\ref{lem:sim} with $4\mid Q$. If decision-LWR$_{r',Q,2}$ with uniform secret has advantage $n^{-\omega(1)}$ against every algorithm running in time polynomial in $n$, then $\{f_s\}_{s\in\Z_Q^{r'}}$ is a weak pseudorandom function on the input law.
+\end{theorem}
+
+\begin{proof}
+Let $\mathcal A$ run in polynomial time with $m=m(n)$ examples, and let the key $s$, uniform in $\Z_Q^{r'}$, play the part of the LWR secret. Compare the example lists
+\[
+\begin{array}{lll}
+H_0=(X_i,f_s(X_i))_i, & H_1=(\Sim(a_i),\rnd{\langle s,a_i\rangle})_i, & H_2=(\Sim(a_i),z_i)_i,\\
+H_3=(X_i,z_i)_i, & H_4=(X_i,\psi(X_i))_i, &
+\end{array}
+\]
+with $a_i$ uniform in $\Z_Q^{r'}$ and $z_i$ uniform bits; $H_0$ is the real world and $H_4$ the ideal one.
+\emph{$H_0$ to $H_1$:} by~\eqref{eq:rounded}, $(X,f_s(X))$ and $(\Sim(a),\rnd{\langle s,a\rangle})$ are the images of $(X,a(X))$ and $(\Sim(a),a)$ under the one map $(x,a)\mapsto(x,\rnd{\langle s,a\rangle})$, so the lists are within $m\delta(n)$ in total variation by Lemma~\ref{lem:sim}.
+\emph{$H_1$ to $H_2$:} an algorithm separating them separates LWR samples $(a_i,y_i)$ from uniform ones by running $\Sim$ on the $a_i$, since $\Sim$ uses no key.
+\emph{$H_2$ to $H_3$:} within $m\delta(n)$, because the first component of $(\Sim(a),a)$ is within $\delta(n)$ of the input law.
+\emph{$H_3$ to $H_4$:} the lists agree unless two $X_i$ coincide, which has probability at most $m^2\,2^{-\binom n2}$. The total advantage is at most $2m\delta(n)+m^22^{-\binom n2}+n^{-\omega(1)}$.
+\end{proof}
+
+In words, Assumption~\ref{ass:lwe} is decision-LWE in dimension $r'$ of order $\sqrt n/\log n$, modulus $Q$ between $2^{\log^2n}$ and $b\,2^{\log^2n}$ and noise at most $n^c$, with the following exact parameters.
+
+\begin{assumption}\label{ass:lwe}
+Let $b=2\lfloor\beta/2\rfloor$ with $\beta$ of the regime, $k=\lceil\log^2n/\log b\rceil$, $Q=b^k$, $r'=\lfloor\sqrt{M'}/(4k)\rfloor$, and let $\chi=\chi_n$ be an efficiently sampleable $B$-bounded distribution with $B\le n^{c}$ for a constant $c$. Then decision-LWE$_{r',Q,\chi}$ with uniform secret has advantage $n^{-\omega(1)}$ against every algorithm running in time polynomial in $n$.
+\end{assumption}
+
+The modulus $Q=b^k$ is composite; Brakerski, Langlois, Peikert, Regev and Stehl\'e extend the known hardness of decision-LWE to any modulus by modulus switching~\cite[Sect.~3]{BLPRS13}. Here $2^{\log^2n}\le Q<b\,2^{\log^2n}$, $k\le 5.1\log n$, and $r'\ge n^{0.49}$ for large $n$; so polynomial in $n$ is polynomial in $r'$, and Assumption~\ref{ass:lwe} is decision-LWE in dimension $r'=n^{1/2-o(1)}$ with modulus-to-noise ratio $Q/B=r'^{\Theta(\log r')}$ when $1\le B\le n^c$. We take it as an assumption; its parameters are those for which Lemma~\ref{lem:bpr} applies.
+
+\begin{assumption}\label{ass:lwr}
+Fix an integer $k_0\ge2$. Let $b=2\lfloor\beta/2\rfloor$ with $\beta$ of the regime, $Q=b^{k_0}$ and $r'=\lfloor\sqrt{M'}/(4k_0)\rfloor$. Then decision-LWR$_{r',Q,2}$ with uniform secret has advantage $n^{-\omega(1)}$ against every algorithm running in time polynomial in $n$ that uses any polynomial number of samples.
+\end{assumption}
+
+In Assumption~\ref{ass:lwr}, $r'=\Theta(\sqrt n)$ and $Q\le n^{k_0/4}$ (directed) or $Q\le n^{k_0/5}$ (undirected), so the modulus is polynomial in the dimension.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}\,(a), (c) and Theorem~\ref{thm:lwr}]
+\emph{Theorem~\ref{thm:main}\,(a), (c).} (i) Hardness: under Assumption~\ref{ass:lwe}, $Q/(2\max(1,B))\ge2^{\log^2n}/(2n^c)=r'^{\omega(1)}$, so $Q\ge2Br'^{\omega(1)}$ and Lemma~\ref{lem:bpr} with $p=2$ makes decision-LWR$_{r',Q,2}$ as hard as decision-LWE$_{r',Q,\chi}$. (ii) $4\mid Q$, since $b$ is even and $k\ge2$. (iii) Theorem~\ref{thm:sec} applies with $|R|=r'k\le\sqrt{M'}/4$. (iv) Proposition~\ref{prop:circ} gives the circuits: $2n|R|+2n+1\le n^{3/2}/2+2n+1\le n^{3/2}$ gates, weights and thresholds below $nQ<n\,b\,2^{\log^2n}\le2^{\log^2n+2\log n}$, and $4|R|\le\sqrt{M'}\le\sqrt n$ channels.
+
+\emph{Theorem~\ref{thm:lwr}.} Under Assumption~\ref{ass:lwr} the same argument runs with $k=k_0$ and without Lemma~\ref{lem:bpr}. Since $b\le\beta$, $Q=b^{k_0}\le\beta^{k_0}$, which is at most $n^{k_0/4}$ in the directed regime ($\beta=n^{1/4}/\log n$) and at most $n^{k_0/5}$ in the undirected regime ($\beta=n^{0.2}/\log n$). So in (a) the weights and biases are below $nQ\le n^{1+k_0/4}$, and in (b) the weights are below $Q\le n^{k_0/5}$ and the thresholds below $nQ\le n^{1+k_0/5}$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:learn}]
+Suppose $L$ and $p$ exist. Each class contains the corresponding family $\{f_s\}$ of Theorems~\ref{thm:main} and~\ref{thm:lwr} (a member with $4|R|\le\lfloor\sqrt n\rfloor$ channels lies in $\K_n(\lfloor\sqrt n\rfloor,4n)$ after adding channels of weight $0$). Given $m=p(n)+m'$ examples with $m'=8p(n)^2n$, a distinguisher runs $L$ on the first $p(n)$, obtains $h$, and outputs $1$ if $h$ agrees with at least $(1/2+1/(2p(n)))m'$ of the last $m'$ labels. With labels $f_s(X_i)$, $L$ outputs with probability at least $1/p(n)$ an $h$ of accuracy at least $1/2+1/p(n)$, and then, by Hoeffding's inequality, the agreement on the last $m'$ examples falls below $(1/2+1/(2p(n)))m'$ with probability at most $\exp(-2m'/(4p(n)^2))=e^{-4n}$; so the distinguisher outputs $1$ with probability at least $p(n)^{-1}(1-e^{-n})$. With labels $\psi(X_i)$, the last $m'$ labels are independent uniform bits, independent of $h$, unless some $X_i$ coincide; so, by the same inequality, it outputs $1$ with probability at most $e^{-n}+m^22^{-\binom n2}$. Since $p$ is a polynomial, the advantage exceeds $1/(2p(n))$ for all sufficiently large $n$ in the infinite set, against the weak pseudorandomness.
+\end{proof}
+
+\section{Polynomial weights}\label{sec:poly}
+
+\subsection{Depth 3: Goldmann and Karpinski's approximator on counts}
+
+For integers $m\ge1$ and $y$ let $M_m(y)=\mathrm{sign}(y)$ if $m\le|y|<2m$ and $M_m(y)=0$ otherwise; then $M_m(y)=[y\ge m]-[y\ge2m]+[y\ge1-m]-[y\ge1-2m]$, a combination of four threshold functions with coefficients $\pm1$ (compare~\cite[Lemma~2]{GK98}); for example, $M_2(3)=1$, $M_2(1)=0$ and $M_2(-3)=-1$.
+
+Lemma~\ref{lem:gk} is the tool for polynomial weights. Its target is the sign of an integer affine form $F$ whose weights may be as large as $2^{O(\log^2n)}$, evaluated on nonnegative integer vectors $x$ with small sum (the counts $c_\theta$). Following Goldmann and Karpinski, for a multiplier $\alpha$, a prime $p$ and each level $l$, every weight is scaled by $\alpha m/2^l$, rounded down and reduced modulo $p$; the resulting forms have weights below $p$, and $\varphi^{\alpha,p}(x)$ adds up, over the levels, the signs of those shifts by multiples of $p$ that land in $\pm[m,2m)$. For most pairs $(\alpha,p)$ this happens only at the level where $\alpha mF(x)/2^l$ itself lands there, and then $\varphi^{\alpha,p}(x)=\mathrm{sign}\,F(x)$. In (ii), the first two terms bound the multipliers $\alpha$ for which $\alpha|F(x)|$ is close to a power of $2$, and the third bounds the primes that create a false hit at a lower level. Theorem~\ref{thm:maj3} sums $\varphi^{\alpha,p}$ over all pairs.
+
+\begin{lemma}\label{lem:gk}
+Let $F(x)=w_0+\sum_{i=1}^\nu w_ix_i$ with integers $|w_i|\le W$ $(0\le i\le\nu)$, and let $D\subseteq\Z_{\ge0}^\nu$ be a nonempty finite set on which $F\ne0$. Put $N=1+\max_{x\in D}\sum_ix_i$. Let $m\ge8N$, $A\ge1$ and $M\ge1$ be integers, $\mathrm{PR}$ the set of the $M$ smallest primes greater than $m^2$, $\Lambda=\lfloor\log(ANW)\rfloor+2$ and $\Delta=AmNW+N+2m$. For $\alpha\in[A]=\{1,\dots,A\}$, $p\in\mathrm{PR}$ and $0\le l<\Lambda$ let $w_i^{(l)}=\lfloor\alpha w_im/2^l\rfloor\bmod p\in[0,p)$, $\Phi^{(l,p)}(x)=w_0^{(l)}+\sum_iw_i^{(l)}x_i$, and
+\[
+\varphi^{\alpha,p}(x)=\sum_{l=0}^{\Lambda-1}\ \sum_{j=-N}^{0}M_m\bigl(\Phi^{(l,p)}(x)+jp\bigr).
+\]
+Then for every $x\in D$: (i) $\varphi^{\alpha,p}(x)$ is an integer with $|\varphi^{\alpha,p}(x)|\le\Lambda$ for every $(\alpha,p)$; (ii) for $(\alpha,p)$ uniform on $[A]\times\mathrm{PR}$,
+\[
+\Pr\bigl[\varphi^{\alpha,p}(x)\ne\mathrm{sign}\,F(x)\bigr]\le\frac{32N}{3m}+\frac{\log(5A/3)+1}{A}+\frac{(\Lambda-2)\cdot2m\cdot\lfloor\log\Delta/(2\log m)\rfloor}{M}.
+\]
+\end{lemma}
+
+The proof (Appendix~\ref{app:gk}) follows Goldmann and Karpinski's Lemmas~7--9, which bound the failure probability for a gate with $n$ inputs, $\alpha\in[m]$ and $p$ among the $m^2$ smallest primes greater than $m^2$, by $32\log^2W/m$~\cite[Sect.~4]{GK98}. Lemma~\ref{lem:gk} replaces $n$ by the sum $N$ of nonnegative integer inputs and keeps $N$, $A$ and $M$ as separate parameters.
+
+\begin{theorem}\label{thm:maj3}
+Let $s\in\Z_Q^{r'}$ with the parameters of Assumption~\ref{ass:lwe}, undirected regime. For all sufficiently large $n$, $f_s$ is computed by an $S_n$-symmetric depth-$3$ threshold circuit with $O(n^6\log^{12}n)$ gates, all of whose weights and thresholds are integers of absolute value at most $n^6$. This proves Theorem~\ref{thm:main}\,(b).
+\end{theorem}
+
+The proof is in Appendix~\ref{app:maj3}.
+
+\subsection{Two hidden layers: Amano and Maruoka's simulation on counts}
+
+The idea of Lemma~\ref{lem:am}: the form $F$ is halved repeatedly, $F^{(l)}\approx F/2^l$, and $F(x)>0$ exactly when some level $F^{(l)}(x)$ lies in $[N+1,3N]$ (Appendix~\ref{app:am}, Step~1). Whether a possibly huge integer lies in this short interval is tested modulo each of $r$ small primes: if it does, all $r$ residues do, and otherwise few of them do (Step~2). Each test is a difference of two threshold gates with weights below the primes.
+
+\begin{lemma}\label{lem:am}
+Let $N,\ell\ge1$ be integers, $F(x)=w_0+\sum_{h\le\nu}w_hx_h$ with integers $|w_h|<2^\ell$, let $D\subseteq\Z_{\ge0}^\nu$ with $\sum_hx_h\le N-1$ on $D$, and suppose $|F(x)|\ge N+1$ on $D$. Let $p_1<p_2<\cdots$ be the primes greater than $3N$, let $s'$ be least with $p_1\cdots p_{s'}\ge2N2^\ell+1$, and put $r=2N\ell s'$. For $0\le l<\ell$ let $w_h^{(l)}=\mathrm{sign}(w_h)\lfloor|w_h|/2^l\rfloor$ and, for $i\le r$, $F_i^{(l)}(x)=(w_0^{(l)}\bmod p_i)+\sum_h(w_h^{(l)}\bmod p_i)x_h$, residues in $[0,p_i)$. Then for $x\in D$,
+\[
+F(x)>0\iff\sum_{l<\ell}\ \sum_{i\le r}\ \sum_{\kappa=0}^{N-1}\Bigl([F_i^{(l)}(x)\ge N+1+\kappa p_i]-[F_i^{(l)}(x)\ge3N+1+\kappa p_i]\Bigr)\ge r .
+\]
+\end{lemma}
+
+This is Amano and Maruoka's construction~\cite[Sect.~2]{AM04}, there for $0/1$ inputs with $E_{\max}\le\nu+1$; for nonnegative integer inputs the bound $|F^{(l-1)}-2F^{(l)}|\le N$ replaces $E_{\max}$, and the proof (Appendix~\ref{app:am}) is theirs with this change.
+
+\begin{proposition}\label{prop:am}
+Let $s\in\Z_Q^{r'}$ with the parameters of Assumption~\ref{ass:lwe}, in either regime. For all sufficiently large $n$: in the directed regime $f_s$ is computed by $4|R|$ channels as in~\eqref{eq:kiani} followed by a two-hidden-layer ReLU readout with $O(n^3\log^5n)$ hidden units, integer weights and biases of absolute value at most $n^3$ and values in $\{0,1\}$; in the undirected regime $f_s$ is computed by an $S_n$-symmetric depth-$4$ threshold circuit with $O(n^3\log^5n)$ gates and integer weights and thresholds of absolute value at most $n^3$. This proves Theorem~\ref{thm:main}\,(d).
+\end{proposition}
+
+\begin{proof}
+Apply Lemma~\ref{lem:am} to each of the $2n$ forms $F=(N+1)(2S_s-2c+1)$ in the counts $c_\theta$, with $N=n+1$, so that $|F|\ge N+1$ and $F>0\iff S_s\ge c$. The weights are below $2(N+1)nQ$, so we take the integer $\ell=\lceil\log(2(N+1)nQ)\rceil=\log^2n+O(\log n)$; $s'=O(\ell/\log n)=O(\log n)$, $r=O(n\log^3n)$, and $p_r=O(r\log r)=O(n\log^4n)$ by the prime number theorem. Each form costs $2N\ell r+1=O(n^2\log^5n)$ threshold gates in two levels: the first-level gates $[F_i^{(l)}\ge\tau]$, with weights $w\bmod p_i<p_r$ on the counts and thresholds below $Np_r+3N+1$, and one second-level gate with weights $\pm1$ and threshold $r$. Over $2n$ forms this is $O(n^3\log^5n)$ gates, and~\eqref{eq:rounded} combines the second-level gates with weights $\pm1$. In the undirected regime, the counts are read from layer~$1$ of Proposition~\ref{prop:circ} with weights that depend on $\theta$ only, which gives depth~$4$ (layer~$1$, the two levels of Lemma~\ref{lem:am}, and the output) and $S_n$-symmetry as before. In the directed regime the counts are integer combinations of the channels (Proposition~\ref{prop:circ}\,(b)), each threshold gate on an integer form $z$ is $\sigma(z-\tau+1)-\sigma(z-\tau)$, the first level is hidden layer~$1$, the second level hidden layer~$2$, and the combination~\eqref{eq:rounded} is the linear output. All weights and biases are $O(n^2\log^4n)$, at most $n^3$ for large $n$.
+\end{proof}
+
+\subsection{The weight reduction keeps every symmetry}
+
+\begin{lemma}\label{lem:gksym}
+Let a group $\Gamma$ act on a set $U$ of $\pm1$-valued inputs, and let $C$ be a $\Gamma$-symmetric threshold circuit on $U$ of depth $d\ge2$ and size $s$, with integer weights and thresholds of absolute value at most $2^{P(|U|)}$ for a polynomial $P$.
+\begin{enumerate}[(a)]
+\item If the weights of the output gate are bounded by a polynomial in $|U|$, then $C$ is equivalent to a $\Gamma$-symmetric threshold circuit of depth $d$ whose size and integer weights are bounded by a polynomial in $s$ and $|U|$.
+\item In general, $C$ is equivalent to such a circuit of depth $d+1$.
+\item In (a) and (b), every automorphism $\pi$ of $C$ extends to an automorphism $\hat\pi$ of the new circuit that agrees with $\pi$ on $U$, and if $\pi g=g$ for a gate $g$ of $C$, then $\hat\pi$ fixes every gate that approximates $g$ (the gates indexed by $(g,\dots)$ in Appendix~\ref{app:gksym}).
+\end{enumerate}
+\end{lemma}
+
+Here \emph{equivalent} means computing the same function of the inputs. The lemma takes inputs in $\{-1,1\}$, as Goldmann and Karpinski do; Sections~\ref{sec:prelim}--\ref{sec:poly} use inputs in $\{0,1\}$, and the change $x\mapsto2x-1$ passes between the two and keeps every symmetry.
+
+The proof is in Appendix~\ref{app:gksym}.
+
+Lemma~\ref{lem:gksym}\,(a) with $\Gamma=S_n$ acting on edges (after the change $x\mapsto2x-1$ of input values, which keeps every symmetry) gives a version of Theorem~\ref{thm:main}\,(b) with depth $3$ and unspecified polynomial bounds on size and weights directly from Proposition~\ref{prop:circ}\,(a), whose output gate has weights $\pm1$; Theorem~\ref{thm:maj3} gives the explicit size $O(n^6\log^{12}n)$ and weights at most $n^6$, which Goldmann and Karpinski's general parameters ($\log W\ge s$) do not. The proofs of Theorems~\ref{thm:main} and~\ref{thm:lwr} do not use Lemma~\ref{lem:gksym}.
+
+\section{A conditional statement at polynomial modulus}\label{sec:cond}
+
+Qian~\cite{Qia26} defines learning with algebraic rounding (LAR): for an odd prime $q$, a rounding matrix $T\in\Z^{d\times d}$ and a secret $s\in\F_q^N$, the examples are $(M_i,f_T(M_is))$ with $M_i$ uniform in $\F_q^{d\times N}$, where $f_T(x)=P\lfloor T[x]_q/q\rfloor\bmod q$~\cite[Defs.~2.3, 3.1--3.4]{Qia26}, $[x]_q\in\{0,\dots,q-1\}^d$ is the coordinatewise representative of $x\in\F_q^d$, the product $T[x]_q$ is over the integers and the floor acts coordinatewise; so LAR is like LWR, with rounding by a matrix $T$ in place of rounding to a smaller modulus; decisional LAR asks to distinguish these examples from examples $(M_i,z_i)$ with $z_i$ uniform in $\F_q$, all independent. For the matrix $T=[e_1-e_2\,|\cdots|\,e_{d-1}-e_d\,|\,\sum_{j\le q}e_j]$ and $P=\mathbf 1^{\!\top}$ of~\cite[Def.~6.3]{Qia26}, Qian states that decisional LAR for one fixed public family of parameters $(q,d,N)$, polynomial in $\lambda$ with $N=\lambda$, is as hard as LWE with Gaussian errors and polynomial modulus in dimension $\lambda$~\cite[Cor.~5.5]{Qia26}; the step that makes the errors uniform on the zero fiber is~\cite[Thm.~9.9]{Qia26}. Proposition~\ref{prop:qian} assumes the hardness of decisional LAR directly.
+
+\begin{proposition}\label{prop:qian}
+Suppose that for $\lambda=\lfloor n^{1/500}\rfloor$ and the family of~\cite[Sect.~9.9]{Qia26}, decisional LAR with uniform secret has advantage $n^{-\omega(1)}$ against algorithms running in time polynomial in $n$. Then for all sufficiently large $n$ there is a weak pseudorandom function on $G(n,1/2)$ computed by $S_n$-symmetric depth-$5$ threshold circuits with polynomially bounded integer weights and thresholds.
+\end{proposition}
+
+The hypothesis follows from~\cite[Cor.~5.5]{Qia26}, stated there for uniform quantum polynomial-time distinguishers, and the hardness of LWE with Gaussian errors and modulus $q$ in dimension $\lambda$ against such distinguishers, provided~\cite[Thm.~9.9]{Qia26} holds, and after a reindexing from Qian's parameter $\lambda$ to $n$ (each $\lambda$ serves polynomially many $n$). We have not verified the proof of that theorem, and this note proves neither that implication nor the reindexing; Proposition~\ref{prop:qian} assumes its hypothesis directly. The proof of Proposition~\ref{prop:qian} is in Appendix~\ref{app:qian}. It uses Lemma~\ref{lem:sim} with one digit per slot ($k=1$, $b=q$) and the identity $f_T(x)=\sum_i\lfloor(TS)_i/q\rfloor\bmod q$ for every integer vector $S\equiv x\pmod q$. The label needs a floor stage followed by a reduction modulo $q$, which is why the depth is $5$. Compared with Theorem~\ref{thm:main}, Proposition~\ref{prop:qian} replaces LWE with modulus-to-noise ratio $2^{\Theta(\log^2n)}$ by an assumption at polynomial modulus, at the cost of depth $5$ instead of $3$.
+
+\paragraph{AI use.} AI systems are not authors. The author directed the project and is responsible for this note. The results, proofs and text were produced by Anthropic's Claude models working through Claude Code. Claude Opus 5.5 found Theorems~\ref{thm:main}\,(a), (c), \ref{thm:lwr}, \ref{thm:sec} and~\ref{thm:maj3}, Lemmas~\ref{lem:sim}, \ref{lem:gk} and~\ref{lem:gksym}, and Proposition~\ref{prop:am}; Claude Sonnet 5.5 found Proposition~\ref{prop:qian} and earlier, larger versions of the circuits of Theorem~\ref{thm:maj3} and Proposition~\ref{prop:am}. Separate runs of Claude Opus 5.5 re-derived each proof from its statement and recomputed the constructions with their own programs. An OpenAI model, run through the Codex command-line tool, read a pre-publication draft, and the items we confirmed were repaired. These agent checks are not peer review.
+
+\begin{thebibliography}{KLLJW24}
+
+\bibitem[AD14]{AD14} M. Anderson and A. Dawar, On symmetric circuits and fixed-point logics, arXiv:1401.1125, 2014; short version in: 31st Symposium on Theoretical Aspects of Computer Science (STACS 2014).
+
+\bibitem[AM04]{AM04} K. Amano and A. Maruoka, Better simulation of exponential threshold weights by polynomial weights, Electronic Colloquium on Computational Complexity, Report TR04-090, 2004.
+
+\bibitem[BPR12]{BPR12} A. Banerjee, C. Peikert and A. Rosen, Pseudorandom functions and lattices, in: Advances in Cryptology -- EUROCRYPT 2012, Lecture Notes in Computer Science 7237, Springer, 2012, pp.~719--737; full version: IACR Cryptology ePrint Archive, Report 2011/401.
+
+\bibitem[BLPRS13]{BLPRS13} Z. Brakerski, A. Langlois, C. Peikert, O. Regev and D. Stehl\'e, Classical hardness of learning with errors, in: Proceedings of the 45th ACM Symposium on Theory of Computing (STOC 2013); arXiv:1306.0281.
+
+\bibitem[CGKM22]{CGKM22} S. Chen, A. Gollakota, A. R. Klivans and R. Meka, Hardness of noise-free learning for two-hidden-layer neural networks, in: Advances in Neural Information Processing Systems 35 (NeurIPS 2022); arXiv:2202.05258.
+
+\bibitem[GHR92]{GHR92} M. Goldmann, J. H{\aa}stad and A. Razborov, Majority gates vs.\ general weighted threshold gates, Computational Complexity 2 (1992), 277--300.
+
+\bibitem[GK98]{GK98} M. Goldmann and M. Karpinski, Simulating threshold circuits by majority circuits, SIAM Journal on Computing 27 (1998), 230--246; preliminary version in STOC 1993. Theorem, definition and page numbers refer to the authors' report version.
+
+\bibitem[KLLJW24]{KLLJW24} B. T. Kiani, T. Le, H. Lawrence, S. Jegelka and M. Weber, On the hardness of learning under symmetries, in: International Conference on Learning Representations (ICLR 2024); arXiv:2401.01869.
+
+\bibitem[KS06]{KS06} A. R. Klivans and A. A. Sherstov, Cryptographic hardness for learning intersections of halfspaces, in: Proceedings of the 47th IEEE Symposium on Foundations of Computer Science (FOCS 2006); Electronic Colloquium on Computational Complexity, Report TR06-057.
+
+\bibitem[Qia26]{Qia26} C. Qian, Information loss is all you need: TC$^0$ pseudorandomness from worst-case lattices, arXiv:2611.05136v3, 2026.
+
+\end{thebibliography}
+
+\appendix
+
+\section{The sampler}\label{app:sim}
+
+This appendix proves Lemma~\ref{lem:sim}. Lemma~\ref{lem:binom} bounds binomial point probabilities; it shows below that the private bits are numerous. Then come the algorithm $\Sim$ for the undirected regime, the proof that its step~(5) imposes $a$, the distance bound given steps (1)--(3), and the bound on the probability that step~(4) stops early; the directed regime is the same with a simpler choice of private bits. The constants are chosen for convenience, not optimized.
+
+\begin{lemma}\label{lem:binom}
+For every integer $M\ge100$: $\Pr[\mathrm{Bin}(M,1/2)=j]\le0.8/\sqrt M$ for every $j$, and $\Pr[\mathrm{Bin}(M,1/2)=j]\ge0.001/\sqrt M$ for every integer $j$ with $|j-M/2|\le\sqrt M$.
+\end{lemma}
+
+\begin{proof}
+Let $P(j)=\binom Mj2^{-M}$ and $m_0=\lfloor M/2\rfloor$. The largest value is $P(m_0)$. For $M=2h$, $\binom{2h}{h}4^{-h}=\prod_{i\le h}\frac{2i-1}{2i}$ lies in $[1/(2\sqrt h),1/\sqrt{\pi h}]$; for $M=2h+1$, $P(h)=\binom{2h+2}{h+1}4^{-h-1}$. So $1/(2\sqrt M)\le P(m_0)\le\sqrt{2/(\pi M)}\le0.8/\sqrt M$. For $1\le i\le t<M/2$, $P(m_0+i)/P(m_0+i-1)=(M-m_0-i+1)/(m_0+i)\ge(M/2-t)/(M/2+t)$, and $P(m_0-i)/P(m_0-i+1)=(m_0-i+1)/(M-m_0+i)\ge((M+1)/2-t)/((M+1)/2+t)$. With $\ln\frac{1+x}{1-x}\le\frac{2x}{1-x}$ for $0\le x<1$, every $j$ with $|j-m_0|\le t$ has $P(j)\ge P(m_0)\exp(-4t^2/(M-2t))$. If $|j-M/2|\le\sqrt M$ then $|j-m_0|\le t:=\sqrt M+1$, and $4t^2/(M-2t)\le6.21$ for $M\ge100$; so $P(j)\ge e^{-6.21}/(2\sqrt M)\ge0.001/\sqrt M$.
+\end{proof}
+
+\emph{Undirected regime.} Let $V_1=\{1,\dots,n_1\}$, $\mathcal M$ a fixed perfect matching of $V_1$, and $\mathcal U=\bigcup_{\theta\in R}\{\theta-1,\theta\}$; the sets $\{\theta-1,\theta\}$ are pairwise disjoint and $\mathcal U\cap(R+1)=\emptyset$, since differences in $R$ are at least $3$.
+
+Each reserved vertex $v\in V_1$ gets a partial degree $\alpha_v$ from all its edges except its matching edge, and the matching edge decides whether it gains one more.
+
+\emph{The algorithm $\Sim(a)$.} (1) Draw every edge bit not in $\mathcal M$ uniformly. For $v\in V_1$ let $\alpha_v$ be the degree of $v$ without its matching edge; vertices outside $V_1$ now have their final degrees. (2) A pair $\{u,v\}\in\mathcal M$ is \emph{private to $\theta\in R$} if $\alpha_u\in\{\theta-1,\theta\}$ and $\alpha_v\notin\mathcal U$ (or the same with $u,v$ exchanged); put $\epsilon_{uv}=+1$ if $\alpha_u=\theta-1$ and $\epsilon_{uv}=-1$ if $\alpha_u=\theta$. Let $E_\theta$ be the set of pairs private to $\theta$ and $m_\theta=|E_\theta|$. (3) Draw the bit $y_e$ of every matching edge $e$ in no $E_\theta$ uniformly. (4) If $m_\theta<m_*:=0.0006\,n^{0.4}$ for some $\theta$, draw the remaining bits uniformly and stop. (5) Otherwise, for each $j\in[r']$ let $t=a_j$; for $i=0,\dots,k-1$ with $\theta=\theta(j,i)$, draw $(y_e)_{e\in E_\theta}$ uniformly among the assignments with $c_\theta\equiv t\pmod b$, and replace $t$ by $(t-c_\theta)/b\in\Z_{b^{k-i-1}}$. Output the graph.
+
+\emph{Why step (5) works.} A vertex $v\in V_1$ with $\alpha_v\notin\mathcal U$ ends with degree $\alpha_v$ or $\alpha_v+1$, neither in $R$. A vertex $u$ of a pair private to $\theta$ has degree $\theta$ exactly when $y_e=1$ ($\alpha_u=\theta-1$) or $y_e=0$ ($\alpha_u=\theta$), and degree $\theta\pm1\notin R$ otherwise. All other degrees are fixed after step~(3). So after step~(3), $c_\theta=o_\theta+Y_\theta$ with $o_\theta$ known and $Y_\theta=\sum_{e\in E_\theta}\epsilon_ey_e$, the sets $E_\theta$ being disjoint. $Y_\theta$ takes every integer value between $-|\{e:\epsilon_e=-1\}|$ and $|\{e:\epsilon_e=1\}|$, hence every residue modulo $b$ once $m_\theta\ge b$, which holds when $m_\theta\ge m_*$ and $n$ is large. The conditional draw is done by dynamic programming over $E_\theta$ with the residue modulo $b$ as state, which gives the exact numbers of admissible assignments, integers of at most $n+1$ bits. The bits $y_e$ are then drawn one at a time with their conditional probabilities, each a ratio of two such numbers, by rejection from fair coins with at most $n$ attempts, each accepted with probability at least $1/2$, and uniformly if all $n$ attempts fail. So $\Sim$ runs in time polynomial in $n$; there are at most $n$ such draws, so the cap on attempts changes the law of the output by at most $n2^{-n}$ in total variation. By induction on $i$, $\sum_{i'\le i}b^{i'}c_{\theta(j,i')}\equiv a_j\pmod{b^{i+1}}$, so $a(\Sim(a))=a$ whenever step~(5) runs and no draw reaches the cap on attempts.
+
+\emph{Distance given steps (1)--(3).} We ignore the cap on attempts, already counted above. Fix an outcome $\omega$ of steps (1)--(3) with all $m_\theta\ge m_*$, and let $y=(y_\theta)_\theta$ be the private bits. In the real graph $y$ is uniform. Under $\Sim$ with uniform $a$, each $y$ arises from exactly one $a$, namely $a(G)$ for the resulting graph $G$; with $\rho_\theta(y)$ the residue imposed on $Y_\theta$ and $P_\theta(\rho)=\Pr_{y_\theta\text{ uniform}}[Y_\theta\equiv\rho\pmod b]$ (so $a$ has probability $b^{-r'k}$, and given $a$ the bits $y_\theta$ are uniform among the $2^{m_\theta}P_\theta(\rho_\theta(y))$ assignments with the imposed residue),
+\[
+\Pr\nolimits_{\Sim}[y]=b^{-r'k}\prod_\theta\frac{2^{-m_\theta}}{P_\theta(\rho_\theta(y))},\qquad\frac{\Pr_{\Sim}[y]}{\Pr_{\mathrm{real}}[y]}=\prod_{\theta\in R}\bigl(b\,P_\theta(\rho_\theta(y))\bigr)^{-1}.
+\]
+With $\zeta=e^{2\pi\mathrm i/b}$ and $\xi\not\equiv0\pmod b$, $|\mathbb E\,\zeta^{\xi Y_\theta}|=|\cos(\pi\xi/b)|^{m_\theta}\le\cos(\pi/b)^{m_*}\le e^{-\pi^2m_*/(2b^2)}$, so by Fourier inversion $|bP_\theta(\rho)-1|\le\eta:=b\,e^{-\pi^2m_*/(2b^2)}$. Since $b\le n^{0.2}/\log n$, $\pi^2m_*/(2b^2)\ge0.0029\log^2n$ and $\eta\le n^{0.2}e^{-0.0029\log^2n}$. The ratio lies in $[(1+\eta)^{-|R|},(1-\eta)^{-|R|}]$, so given $\omega$ the two laws of the private bits, and with them the two laws of $(G,a)$, are within $(1-\eta)^{-|R|}-1\le2|R|\eta$ (for large $n$).
+
+\emph{Step (4) stops early only with negligible probability.} Write $\alpha_v=I_v+X_v$, where $I_v\sim\mathrm{Bin}(n_1-2,1/2)$ counts edges from $v$ inside $V_1$ other than its matching edge and $X_v\sim\mathrm{Bin}(M',1/2)$ counts edges to $[n]\setminus V_1$; given the edges inside $V_1$, the $X_v$ ($v\in V_1$) are independent. By Hoeffding's inequality and a union bound, with probability at least $1-2n e^{-2\log^2n}$ every $v\in V_1$ has $|I_v-(n_1-2)/2|\le\sqrt{n_1}\log n$. On this event, for $\theta'\in\{\theta-1,\theta\}$ with $\theta\in R$, $|\theta'-I_v-M'/2|\le\sqrt{M'}/2+1+\sqrt{n_1}\log n\le\sqrt{M'}$ for large $n$, so by Lemma~\ref{lem:binom} $\Pr[\alpha_v=\theta']\ge0.001/\sqrt{M'}$, and $\Pr[\alpha_v\in\mathcal U]\le2|R|\cdot0.8/\sqrt{M'}\le0.4$. Each of the $n_1/2$ pairs is private to $\theta$ with probability at least $2\cdot(0.002/\sqrt{M'})\cdot0.6$, independently, so $\mathbb E\,m_\theta\ge0.0012\,n_1/\sqrt{M'}\ge0.0012\,n^{0.4}=2m_*$, and the Chernoff bound gives $\Pr[m_\theta<m_*]\le e^{-0.00015n^{0.4}}$. A union bound over $\theta\in R$ completes the estimate:
+\[
+\begin{aligned}
+\TV\bigl((\Sim(a),a),(G,a(G))\bigr)&\le2ne^{-2\log^2n}+ne^{-0.00015n^{0.4}}+2n\,n^{0.2}e^{-0.0029\log^2n}+n2^{-n}\\
+&=:\delta_{\mathrm u}(n)=n^{-\omega(1)}.
+\end{aligned}
+\]
+
+\emph{Directed regime.} The out-degrees $d_A(v)$ are independent. Take $y_v=A_{v1}$ as the private bit of $v$ and $\alpha_v=d_A(v)-y_v\sim\mathrm{Bin}(n-1,1/2)$, independent over $v$ and of the $y_v$. Draw all entries except the $y_v$; call $v$ private to $\theta$ if $\alpha_v\in\{\theta-1,\theta\}$, and draw $y_v$ uniformly for the other $v$. Steps (4)--(5) and the distance bound are as above with $m_*=0.001\sqrt n$. By Lemma~\ref{lem:binom}, $\mathbb E\,m_\theta\ge0.002\,n/\sqrt{n-1}\ge2m_*$ and $\Pr[m_\theta<m_*]\le e^{-0.00025\sqrt n}$; with $b\le n^{1/4}/\log n$, $\pi^2m_*/(2b^2)\ge0.0049\log^2n$. So $\delta_{\mathrm d}(n)=ne^{-0.00025\sqrt n}+2n\,n^{1/4}e^{-0.0049\log^2n}+n2^{-n}=n^{-\omega(1)}$, and $\delta=\max(\delta_{\mathrm u},\delta_{\mathrm d})$. \qed
+
+\section{The approximator on counts}\label{app:gk}
+
+This appendix proves Lemma~\ref{lem:gk}.
+
+(i) Since $p>m^2\ge8m$, the integers $\Phi^{(l,p)}(x)+jp$ for different $j$ differ by more than $4m$, so at most one has absolute value below $2m$; each level $l$ contributes $-1$, $0$ or $1$.
+
+(ii) The bound has two failure events: a bad multiplier $\alpha$ (the first two terms) and a bad prime $p$ (the third term); if $\alpha$ and $p$ are both good, $\varphi^{\alpha,p}(x)=\mathrm{sign}\,F(x)$. Let $F^{(l)}(x)=\lfloor\alpha w_0m/2^l\rfloor+\sum_i\lfloor\alpha w_im/2^l\rfloor x_i$. Each floor errs by a number in $[0,1)$ and $x_i\ge0$, so $0\le\alpha mF(x)/2^l-F^{(l)}(x)<N$, and $\Phi^{(l,p)}\equiv F^{(l)}\pmod p$. Let $\gamma=|F(x)|$; then $1\le\gamma\le NW$, and $l_0:=\lfloor\log(\alpha\gamma)\rfloor\le\Lambda-2$.
+
+Call $\alpha$ \emph{bad} if $|\alpha\gamma-2^l|\le2^l\cdot2N/m$ for some $l\ge0$. If $\alpha$ is good, then $\alpha\gamma\in(2^{l_0}(1+2N/m),2^{l_0+1}(1-2N/m))$, so $\alpha m\gamma/2^{l_0}\in(m+2N,2m-4N)$ and $|F^{(l_0)}|\in[m,2m)$ with the sign of $F(x)$; for $l>l_0$, $|F^{(l)}|<m-N$; for $l<l_0$, $|F^{(l)}|>2m+3N$. For fixed $l$ the bad $\alpha$ lie in an interval of length $2^{l+2}N/(\gamma m)$, and this interval meets $[1,A]$ only if $0.8\gamma\le2^l\le4A\gamma/3$ (as $2N/m\le1/4$): for at most $\log(5A/3)+1$ values of $l$, with $\sum2^l\le8A\gamma/3$ over them (a sum of distinct powers of $2$ is less than twice the largest, here at most $4A\gamma/3$). So at most $32NA/(3m)+\log(5A/3)+1$ values of $\alpha$ are bad.
+
+Let $\alpha$ be good. At level $l_0$, $j:=(F^{(l_0)}-\Phi^{(l_0,p)})/p$ is an integer, and $-N\le j\le0$ because $0\le\Phi^{(l_0,p)}\le N(p-1)$ and $|F^{(l_0)}|<2m<p$; so the term $M_m(F^{(l_0)})=\mathrm{sign}\,F(x)$ occurs, and by (i) it is the only nonzero term of that level. For $l>l_0$, the only integer congruent to $F^{(l)}$ modulo $p$ with absolute value below $2m$ is $F^{(l)}$ itself, of absolute value below $m$, so the level gives $0$. For $l<l_0$ the level is nonzero only if some $y\equiv F^{(l)}\pmod p$ has $m\le|y|<2m$; then $p$ divides $F^{(l)}-y$, which is nonzero (since $|F^{(l)}|>2m$) and of absolute value at most $AmNW+N+2m=\Delta$, and such an integer has at most $\lfloor\log\Delta/(2\log m)\rfloor$ prime divisors greater than $m^2$. Over the at most $\Lambda-2$ levels $l<l_0$ and the $2m$ values of $y$, at most $(\Lambda-2)\cdot2m\lfloor\log\Delta/(2\log m)\rfloor$ primes of $\mathrm{PR}$ are bad. If $\alpha$ and $p$ are both good, $\varphi^{\alpha,p}(x)=\mathrm{sign}\,F(x)$. \qed
+
+\section{Amano and Maruoka's simulation on counts}\label{app:am}
+
+This appendix proves Lemma~\ref{lem:am}.
+
+Let $F^{(l)}(x)=w_0^{(l)}+\sum_hw_h^{(l)}x_h$, so $F^{(0)}=F$ and $F^{(\ell)}=0$. The coefficients of $E^{(l)}=F^{(l-1)}-2F^{(l)}$ are $\mathrm{sign}(w)(\lfloor|w|/2^{l-1}\rfloor-2\lfloor|w|/2^l\rfloor)\in\{-1,0,1\}$, so $|E^{(l)}(x)|\le1+\sum_hx_h\le N$ on $D$, and $|F^{(l)}(x)|\le2^\ell N=:Z_{\max}$.
+
+\emph{Step 1~\cite[Lemma~1]{AM04}: $F(x)>0$ iff $F^{(l)}(x)\in[N+1,3N]$ for some $l<\ell$.} If $F>0$, let $l$ be the largest index with $F^{(l)}\ge N+1$; then $l<\ell$, and $F^{(l)}>3N$ would give $F^{(l+1)}=(F^{(l)}-E^{(l+1)})/2>N$, against the choice of $l$. If $F<0$, then $F^{(0)}\le-(N+1)$; from $F^{(l)}\le-(N+1)$ follows $F^{(l+1)}<0$, and from $|F^{(l)}|\le N$ follows $|F^{(l+1)}|\le N$; so $F^{(l)}\le N$ for all $l$.
+
+\emph{Step 2~\cite[Lemma~2]{AM04}.} Let $0\le a'\le b'\le Z_{\max}$ with $b'<p_1$. If $Z\in[a',b']$ then $Z\bmod p_i\in[a',b']$ for every $i$. If $|Z|\le Z_{\max}$ and $Z\notin[a',b']$, then for each $v\in[a',b']$ fewer than $s'$ of the $p_i$ satisfy $Z\equiv v$, since otherwise a product of $s'$ of them, at least $2Z_{\max}+1>|Z-v|>0$, would divide $Z-v$; so $Z\bmod p_i\in[a',b']$ for at most $(s'-1)(b'-a'+1)$ indices $i$.
+
+\emph{Step 3.} $F_i^{(l)}(x)\equiv F^{(l)}(x)\pmod{p_i}$ and $0\le F_i^{(l)}(x)<Np_i$; since $3N<p_i$, the inner sum over $\kappa$ equals $[F^{(l)}(x)\bmod p_i\in[N+1,3N]]$. If $\ell=1$, then $|F(x)|\le1+\sum_hx_h\le N$ on $D$, so $D$ is empty; let $\ell\ge2$, so that $3N\le2^\ell N=Z_{\max}$. If $F>0$, Steps 1 and 2 (with $[a',b']=[N+1,3N]$) give a level $l$ where all $r$ terms are $1$. If $F<0$, each level contributes at most $(s'-1)\cdot2N$, so the total is at most $\ell\cdot2N(s'-1)<r$. \qed
+
+\section{The conditional construction}\label{app:qian}
+
+This appendix proves Proposition~\ref{prop:qian}. The construction stacks $u$ LAR labels as the base-$q$ digits of one number $v$ and outputs whether $v$ lies in the upper half of $\{0,\dots,q^u-1\}$; with uniform labels this bit is within $1/(2q^u)$ of a fair bit. One digit per slot ($k=1$, $b=q$) suffices, because the LAR matrices need only the counts modulo $q$. The numbers $q$, $d$ and $N$ are Qian's; $u$ and $R$ are ours.
+
+Let $(q,d,N)$ be the family of~\cite[Sect.~9.9]{Qia26} at $\lambda=\lfloor n^{1/500}\rfloor$; there $q$ is the least prime at least $2^{16}(\lambda+2)^{64}$, $d=q(\lambda+2)^{96}+2(\lambda+2)^{128}$ and $N=\lambda$. Let $u=\lceil\log^2n/\log q\rceil$ and $\Sigma=udN=n^{0.322+o(1)}$. Take $R$ as in Section~\ref{sec:sec} in the undirected window, with pairwise differences $3$ and $|R|=\Sigma\le\sqrt{M'}/4$, indexed as $\theta(j,i,t)$ with $j\le u$, $i\le d$, $t\le N$. For a key $s\in\F_q^N$ (entries read in $[0,q)$) and a graph, let $M^{(j)}\in\F_q^{d\times N}$ have entries $c_{\theta(j,i,t)}\bmod q$, let $S^{(j)}_i=\sum_ts_tc_{\theta(j,i,t)}\in\Z$, so $S^{(j)}\equiv M^{(j)}s\pmod q$, and let $\mathrm{lab}_j=\sum_i\lfloor(TS^{(j)})_i/q\rfloor\bmod q$. Since $\lfloor T(x+qz)/q\rfloor=\lfloor Tx/q\rfloor+Tz$ for integer vectors and $\mathbf 1^{\!\top}T=(0,\dots,0,q)$, $\mathrm{lab}_j=f_T(M^{(j)}s)$ for every integer lift~\cite[Lemma~3.5, Def.~6.3]{Qia26}. Let $v=\sum_j\mathrm{lab}_jq^{u-j}$ and $F_s=[v>(q^u-1)/2]$.
+
+\emph{Security.} $F_s$ depends on the graph only through $(c_\theta\bmod q)_{\theta\in R}$, which is the vector $a$ of Definition~\ref{def:fn} with $b=q$ and $k=1$; since $q=n^{0.128+o(1)}\le\beta$, Lemma~\ref{lem:sim} applies. The hybrids of Theorem~\ref{thm:sec} go through with each graph carrying the $u$ LAR examples $(M^{(j)},\mathrm{lab}_j)$ with the same secret: the matrices $M^{(j)}$ of a uniform $a$ are uniform and independent. With uniform labels, $v$ is uniform on $\{0,\dots,q^u-1\}$ and $\Pr[F_s=1]=1/2-1/(2q^u)$, with $q^u\ge2^{\log^2n}$; so the $m$ label bits of $m$ examples are within $m/(2q^u)\le m2^{-\log^2n-1}$ in total variation of independent fair bits, and the comparison with a random function in Theorem~\ref{thm:sec} goes through.
+
+\emph{Circuit.} Layer~$1$ is that of Proposition~\ref{prop:circ}\,(a). Each $(TS^{(j)})_i$ is an integer form in the counts with coefficients $\pm s_t$ (the slots of different coordinates are disjoint) and absolute value at most $3qn$; so $\lfloor(TS^{(j)})_i/q\rfloor=\sum_{\kappa=1}^{K}[(TS^{(j)})_i\ge\kappa q]-\sum_{\kappa=0}^{K-1}[(TS^{(j)})_i\le-\kappa q-1]$ with $K=3n+1$ (layer~$2$). $W_j=\sum_i\lfloor(TS^{(j)})_i/q\rfloor$ is a $\pm1$ combination of layer~$2$ with $|W_j|\le d(3n+1)$, and $[\mathrm{lab}_j=\tau]=\sum_{c}([W_j\ge cq+\tau]-[W_j\ge cq+\tau+1])$ over $|c|\le d(3n+1)/q+1$ (layer~$3$). With $\tau^*=(q-1)/2$, $F_s=1$ iff for some $j$, $\mathrm{lab}_{j'}=\tau^*$ for all $j'<j$ and $\mathrm{lab}_j>\tau^*$; these events are disjoint. Layer~$4$: $\mathrm{AND}_j=[\sum_{j'<j}[\mathrm{lab}_{j'}=\tau^*]+\sum_{\tau>\tau^*}[\mathrm{lab}_j=\tau]\ge j]$, a $\pm1$ combination of layer~$3$. Layer~$5$: $[\sum_j\mathrm{AND}_j\ge1]$. Above layer~$1$ all weights depend on $\theta$ and not on the vertex; as in Proposition~\ref{prop:circ}, a permutation $\pi$ of $[n]$ extends by $g_{v,\theta}\mapsto g_{\pi v,\theta}$ with the higher layers fixed, so the circuit is $S_n$-symmetric; its size, weights and thresholds are polynomial in $n$. \qed
+
+\section{The depth-3 circuit with polynomial weights}\label{app:maj3}
+
+\begin{proof}[Proof of Theorem~\ref{thm:maj3}]
+The proof writes $2f_s-1$ through the signs of $2n$ forms in the counts, applies Lemma~\ref{lem:gk} to each form with parameters for which the average error is small, sums over all pairs $(\alpha,p)$, and builds and counts the circuit.
+
+\emph{Signs.} For an integer $c$ put $F_c=2S_s-2c+1$, odd and so nonzero, with $\mathrm{sign}\,F_c=2[S_s\ge c]-1$. By~\eqref{eq:rounded}, $2f_s-1=\sum_{\rho<n}(\mathrm{sign}\,F_{\rho Q+Q/4}+\mathrm{sign}(-F_{\rho Q+3Q/4}))-1\in\{-1,1\}$. Write this as $\sum_{i\le t'}C_i-1$ with $t'=2n$ and $C_i=\mathrm{sign}\,G_i$, each $G_i$ being some $\pm F_c$.
+
+\emph{Counts.} As a form in the counts $(c_\theta)_{\theta\in R}$, $G_i$ has weights $\pm2\kappa_s(\theta)$ and constant $\pm(1-2c)$, all of absolute value at most $W:=2nQ$, on the domain $D=\{c\in\Z_{\ge0}^R:\sum_\theta c_\theta\le n\}$; so $N=n+1$.
+
+\emph{Parameters.} Let $A$ be the least integer with $A\ge8t'(\Lambda+1)(\log A+2)$, where $\Lambda=\lfloor\log(ANW)\rfloor+2$ (the condition concerns $A$ alone and holds for all large $A$), then $m=44Nt'(\Lambda+1)$, $\Delta$ as in Lemma~\ref{lem:gk}, and $M=\lceil8t'(\Lambda+1)(\Lambda-2)\cdot2m\lfloor\log\Delta/(2\log m)\rfloor\rceil$. Then $(\Lambda+1)$ times the three terms of Lemma~\ref{lem:gk}\,(ii) are at most $1/(4t')$, $1/(8t')$ and $1/(8t')$ (for the first, $32/(3\cdot44)<1/4$; for the second, $\log(5A/3)+1<\log A+2$).
+
+\emph{Averaging.} Let $\varphi_i^{\alpha,p}$ be the approximator of Lemma~\ref{lem:gk} for $G_i$. By (i), $|\varphi_i^{\alpha,p}-C_i|\le\Lambda+1$, so by (ii) and the choice of parameters $\mathbb E_{\alpha,p}|\varphi_i^{\alpha,p}-C_i|\le(\Lambda+1)\Pr_{\alpha,p}[\varphi_i^{\alpha,p}\ne C_i]\le\frac1{2t'}$ for each $i$, and $\sum_i\mathbb E_{\alpha,p}|\varphi_i^{\alpha,p}-C_i|\le\frac12$. There are $AM$ pairs $(\alpha,p)$. So $\Sigma:=\sum_i\sum_{(\alpha,p)}\varphi_i^{\alpha,p}$ satisfies $\Sigma-AM=AM(\sum_iC_i-1)+E$ with $|E|\le\sum_{(\alpha,p)}\sum_i|\varphi_i^{\alpha,p}-C_i|\le AM/2$. Since $\sum_iC_i-1=2f_s-1\in\{-1,1\}$, the integer $T:=\Sigma-AM$ has the sign of $2f_s-1$ and $|T|\ge AM/2$. So $f_s=[T\ge0]$.
+
+\emph{Circuit.} Layer~$1$ is that of Proposition~\ref{prop:circ}\,(a). Layer~$2$ consists of the gates $[\Phi_i^{(l,p)}(c)+jp\ge\tau]$ for $i\le t'$, $(\alpha,p)\in[A]\times\mathrm{PR}$, $l<\Lambda$, $-N\le j\le0$ and $\tau\in\{m,2m,1-m,1-2m\}$, read on layer~$1$ through $c_\theta=\sum_v(g_{v,\theta}-g_{v,\theta+1})$: the weight on $g_{v,\theta}$ is $\pm w_{i,\theta}^{(l)}\in(-p,p)$, which depends on $(i,\theta,\alpha,p,l)$ and not on $v$. The output gate is $[T\ge0]$, with weights $\pm1$ on layer~$2$. As in Proposition~\ref{prop:circ}, $g_{v,\theta}\mapsto g_{\pi v,\theta}$ with layers~$2$ and~$3$ fixed is an automorphism for every $\pi\in S_n$. The depth is $3$.
+
+\emph{Sizes.} $\log W=\log^2n+O(\log n)$, so $\Lambda=\log^2n+O(\log n)$, $A=\Theta(n\log^3n)$ (since $t'=2n$ and $\log A=\Theta(\log n)$), $m=\Theta(n^2\log^2n)$, $\lfloor\log\Delta/(2\log m)\rfloor=O(\log n)$ and $M=O(n^3\log^7n)$. Layer~$2$ has $4t'AM\Lambda(N+1)=O(n^6\log^{12}n)$ gates, and layer~$1$ has at most $n^{3/2}$. By the prime number theorem, the interval $(m^2,2m^2]$ contains more than $M$ primes for large $n$, so every $p\in\mathrm{PR}$ is at most $2m^2=O(n^4\log^4n)$; layer-$2$ thresholds are below $(N+2)\cdot2m^2=O(n^5\log^4n)$, and the output threshold $AM=O(n^4\log^{10}n)$. All are at most $n^6$ for large $n$.
+\end{proof}
+
+\section{The weight reduction keeps every symmetry}\label{app:gksym}
+
+\begin{proof}[Proof of Lemma~\ref{lem:gksym}]
+Goldmann and Karpinski's circuit $\hat C$ replaces each gate $g$ of $C$ below the output by approximator gates indexed by $(\alpha,p,l,j,e)$, built like those of Lemma~\ref{lem:gk} from the weights of $g$ and reading the approximators of the inputs of $g$; the output gate adds them up with weights computed from its own. The symmetry argument uses only that every index other than $g$ is left unchanged. We use Goldmann and Karpinski's circuit $\hat C$ for Theorem~11 of~\cite{GK98} with one change that alters no value. Here, in their notation, $m$ is a parameter of the construction and $\mathcal{PR}^m$ is the set of the $m^2$ smallest primes greater than $m^2$; they differ from $m$, $M$ and $\mathrm{PR}$ of Lemma~\ref{lem:gk}. For every pair $(\alpha,p)\in[m]\times\mathcal{PR}^m$ they build an approximator $\varphi_g^{\alpha,p}$ for each gate $g$ below the output~\cite[Def.~4 and (5)]{GK98}, wired as the gates of $C$ are wired~\cite[proof of Thm.~11]{GK98}; they do this separately for each input $C_i$ of the output gate. We build $\varphi_g^{\alpha,p}$ once per gate $g$ and share it among all $C_i$ that contain $g$. Since $\varphi_g^{\alpha,p}$ is determined by $g$, $(\alpha,p)$ and the approximators of the inputs of $g$, the shared copy takes the values of every separate copy, so $\hat C$ computes $C$'s function by~\cite[Prop.~15]{GK98}, and its size and weights are at most theirs (polynomial by~\cite[p.~13]{GK98} when $\log W$ and the output weights are polynomial).
+
+A gate of $\hat C$ below the output is indexed by $(g,\alpha,p,l,j,e)$, where $g$ is a gate of $C$, $l\le\lfloor3\log W\rfloor+1$, $j$ ranges over an interval determined by the fan-in of $g$ (its number of input wires of nonzero weight), and $e$ indexes the four sign functions of $M^m$. Its input from $a$ (an input of $C$, or a gate $(a,\alpha,p,l',j',e')$ of $\hat C$) has weight $\lfloor\alpha w(a,g)m/2^l\rfloor\operatorname{rem}p$, multiplied by $\pm1/2$ according to $e'$ when $a$ is a gate, and its threshold is a function of $w_0(g)$, the fan-in of $g$ and $(\alpha,p,l,j,e)$. The output gate reads each gate $(g,\alpha,p,l,j,e)$ with a weight that is a function of $w(g,\mathrm{out})$ and $e$, and each input $u$ that it reads directly with a weight that is a function of $w(u,\mathrm{out})$ and of the parameters. Here $m$, $W$ and $\mathcal{PR}^m$ depend on $C$ only (on $s$, the output fan-in and the largest weight). Doubling all weights and thresholds makes them integers and keeps the value of every gate.
+
+Let $\pi$ be an automorphism of $C$ and put $\hat\pi(g,\alpha,p,l,j,e)=(\pi g,\alpha,p,l,j,e)$, $\hat\pi=\pi$ on $U$, and $\hat\pi(\mathrm{out})=\mathrm{out}$. This is a bijection, since $g$ and $\pi g$ have equal fan-in, and it maps wires to wires. It preserves every weight and threshold above, because $w(\pi a,\pi g)=w(a,g)$, $w_0(\pi g)=w_0(g)$ and $w(\pi g,\mathrm{out})=w(g,\mathrm{out})$. So $\hat\pi$ is an automorphism of $\hat C$ that agrees with $\pi$ on $U$; if $\pi g=g$, it fixes every $(g,\dots)$. This gives (a) and (c). For (b), add a new output gate with the single input $\mathrm{out}(C)$ of weight $1$, which every automorphism fixes, and apply (a) to the resulting circuit of depth $d+1$~\cite[Cor.~12]{GK98}.
+\end{proof}
+
+\end{document}

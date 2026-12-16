@@ -1,0 +1,244 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[shortlabels]{enumitem}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Symmetric representations of MOD-l modulo composites of degree O(n to the 1/r) whenever sum 1/q < 1/l for components q of m prime to l},pdfauthor={Timothy Werby}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\MOD}{\mathrm{MOD}}
+\newcommand{\ISO}{\mathrm{ISO}}
+
+\title{Symmetric representations of $\mathrm{MOD}_\ell$ modulo composites of degree $O(n^{1/r})$ whenever $\sum_i 1/q_i<1/\ell$ for components $q_i\,\|\,m$ prime to $\ell$}
+\author{Timothy Werby\\ {\small Independent Researcher, San Francisco}\\ {\small ORCID 0009-0007-6424-8303}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A polynomial $P$ over $\Z_m$ is a generalized (weak) representation of a Boolean function $f$ if $f(x)$ is determined by $P(x)$. Hansen (CCC 2006) showed that $\MOD_\ell$ has a symmetric generalized representation of degree $O(n^{1/r})$ when $m$ has prime-power factors $q_1,\dots,q_r$ of distinct primes and positive integers $b_i$ with $q_i\ge b_i\ell$ and $\sum_i 1/b_i<1$. We prove the same degree whenever these primes do not divide $\ell$ and $\sum_i 1/q_i<1/\ell$, which removes the rounding to integers $b_i$. The proof reruns Hansen's Chinese-remainder construction with each prime power's coordinate of the input weight lifted to a multiple of $\ell$. For parity and odd $m$ with three distinct prime factors this fixes the order of the symmetric degree except for eleven pairs of prime-power factors: it is $\Theta(n^{1/2})$ when $3$ and $5$ each divide $m$ exactly once, and $\Theta(n^{1/3})$ in every other case outside the eleven pairs. For $m=(\ell+1)q$ with primes $\ell+1\ne q\le2\ell+1$, $q\nmid\ell$, the linear lower bounds of Hansen (for $q>\ell+1$) and of Bhatnagar, Gopalan and Lipton (for $q<\ell+1$) become the explicit $(n+2)/(\ell(\ell+1+q))$.
+\end{abstract}
+
+\section{Introduction}
+
+Let $m\ge2$. A polynomial $P$ over $\Z_m$ in $n$ variables is a \emph{generalized representation} of $f\colon\{0,1\}^n\to\{0,1\}$ if there is a set $S\subseteq\Z_m$ with $f(x)=1\iff P(x)\in S$ for every $x\in\{0,1\}^n$; Barrington, Beigel and Rudich proposed this notion~\cite{BBR94}, and it is also called a weak representation~\cite[Sect.~1.2]{Han06}. A polynomial or Boolean function is \emph{symmetric} if it is invariant under every permutation of the $n$ variables. For a symmetric $f$ let $d_m(f)$ be the least (total) degree of a symmetric polynomial over $\Z_m$ that is a generalized representation of $f$. We write $\MOD_\ell(x)=1$ if and only if $\sum_ix_i\equiv0\pmod\ell$, as in~\cite[Sect.~2]{Han06}, and $d_m(\MOD_\ell,n)$ for $n$ variables. Parity is $\MOD_2$ up to complement, which does not change $d_m$. We write $q\,\|\,m$ when $q$ is a power of a prime $p$ with $q\mid m$ and $pq\nmid m$; these largest prime powers dividing $m$ are the \emph{components} of $m$, and $[P]$ is $1$ if the statement $P$ holds and $0$ otherwise.
+
+Upper bounds on $d_m$ give small circuits: Corollary~\ref{cor:circ} turns a representation of parity of degree $d$ into a depth-two circuit for the parity of the number of isolated vertices of a graph on $n$ vertices, with at most $n^d$ threshold gates under one $\MOD_m$ gate with an accepting set. Lower bounds on the degree of generalized representations are the polynomial method's tool for lower bounds on circuits with $\MOD_m$ gates.
+
+Hansen~\cite[Thm.~1]{Han06} proved $d_m(\MOD_\ell,n)=O(n^{1/r})$ whenever $m$ is divisible by powers $q_i=p_i^{e_i}$ of distinct primes $p_1,\dots,p_r$ for which there are positive integers $b_i$ with $q_i\ge b_i\ell$ and $\sum_i1/b_i<1$, and noted that degree $\Omega(n^{1/r})$ is necessary when $m$ has exactly $r$ prime factors and $\gcd(m,\ell)=1$. For $m=q_1q_2$ he showed that the least degree is either $O(\sqrt n)$ or $\Omega(n)$ and gave conditions on $q_1,q_2$ for each case~\cite[Thms.~2--3]{Han06}; in particular every symmetric generalized representation of $\MOD_2$ over $\Z_{15}$ has degree $\Omega(n)$, and every odd $m>15$ with two prime factors admits one of degree $O(\sqrt n)$~\cite[after Thm.~2]{Han06}. He wrote that such a classification for general $m$ would be interesting~\cite[Sect.~3]{Han06}.
+
+\begin{theorem}\label{thm:main}
+Let $\ell\ge2$ and $m\ge2$. Let $p_1,\dots,p_r$ $(r\ge1)$ be distinct prime factors of $m$ that do not divide $\ell$, let $q_i=p_i^{e_i}$ be the largest power of $p_i$ dividing $m$ (so $q_i\,\|\,m$), and assume $\sum_{i=1}^r1/q_i<1/\ell$. Put $\delta=1-\ell\sum_i1/q_i$. Then for every $n\ge1$ and every symmetric $f$ on $n$ variables whose value depends only on $\sum_ix_i\bmod\ell$,
+\[
+d_m(f)\;<\;\max_{1\le i\le r}\,e_i\max\bigl(q_i,\;p_i(n/\delta)^{1/r}\bigr).
+\]
+So $d_m(\MOD_\ell,n)=O(n^{1/r})$, with a constant depending on $m$ and $\ell$; and if $p_1,\dots,p_r$ are all the prime factors of $m$, then $d_m(\MOD_\ell,n)=\Theta(n^{1/r})$ (the lower bound is Corollary~\ref{cor:lower}).
+\end{theorem}
+
+\paragraph{Scope.} Theorem~\ref{thm:main} is an upper bound for every $n\ge1$, with the explicit bound displayed; as symmetric polynomials are polynomials, it also bounds the least degree of a generalized representation, but the lower bounds here (and the $\Theta$) are for symmetric polynomials only. The lower bound of Corollary~\ref{cor:lower} has the exponent $1/r$ of Theorem~\ref{thm:main} only when the primes used are all the primes of $m$; with fewer primes another lower bound can match (for $m=15$ and $\ell=2$, Theorem~\ref{thm:main} applied to the prime $5$ alone, with $r=1$, gives $O(n)$, and Theorem~\ref{thm:linear}(b) gives $\Omega(n)$). The condition $\sum_i1/q_i<1/\ell$ is sufficient; it is not shown to be necessary in general. For parity and odd $m$ with three prime factors, Theorem~\ref{thm:parity} shows that it is necessary for degree $O(n^{1/3})$ except possibly on eleven open pairs of components.
+
+When the $p_i$ do not divide $\ell$, Hansen's condition implies ours, since $q_i\ge b_i\ell$ gives $\ell/q_i\le1/b_i$. The converse fails: for $\ell=3$ and $m=1001=7\cdot11\cdot13$, Hansen's condition would need $b_i\le\lfloor q_i/3\rfloor$, that is $b\le(2,3,4)$, and then $\sum_i1/b_i\ge13/12$, while $3(1/7+1/11+1/13)<0.94$; so $d_{1001}(\MOD_3,n)=\Theta(n^{1/3})$. For parity and $m=385=5\cdot7\cdot11$, Hansen's condition needs $b\le(2,3,5)$ and $\sum_i1/b_i\ge31/30$, while $1/5+1/7+1/11<0.44$; so $d_{385}(\MOD_2,n)=\Theta(n^{1/3})$. For odd $m$ with two prime factors and $\ell=2$, the condition $1/q_1+1/q_2<1/2$ on the two components fails only for $\{q_1,q_2\}=\{3,5\}$, so Theorem~\ref{thm:main} also gives the upper half of Hansen's two-prime classification for parity.
+
+For parity we obtain the following picture.
+
+\begin{theorem}\label{thm:parity}
+Let $m$ be odd with $r\ge2$ distinct prime factors and components $q_1,\dots,q_r$, and write $d(n)=d_m(\MOD_2,n)$.
+\begin{enumerate}[(a)]
+\item For every $n\ge1$, $d(n)>(n/m)^{1/r}$.
+\item If $\sum_i1/q_i<1/2$, then $d(n)=\Theta(n^{1/r})$.
+\item If $3\,\|\,m$ and $5\,\|\,m$, write $m=15k$. Then $n+1<16k\,d(n)^{r-1}$ for every $n\ge1$. If moreover the components $q$ of $k$ satisfy $\sum_{q}1/q<3/10$, then $d(n)=\Theta(n^{1/(r-1)})$.
+\item For $r=3$: $d(n)=\Theta(n^{1/2})$ if $3\,\|\,m$ and $5\,\|\,m$. Otherwise $d(n)=\Theta(n^{1/3})$, except when $3\,\|\,m$ and the other two components are one of the eleven pairs $\{7,q\}$ with $q\in\{11,13,17,19,23,\allowbreak 25,29,31,37,41\}$ and $\{11,13\}$; in those cases $d(n)=\Omega(n^{1/3})$ and $d(n)=O(n^{1/2})$.
+\end{enumerate}
+\end{theorem}
+
+For example $d_{105}(\MOD_2,n)>\sqrt{(n+1)/112}$ by~(c), and $d_{105}(\MOD_2,n)=O(\sqrt n)$ since $1/5+1/7<1/2$; and $d_{1155}(\MOD_2,n)=\Theta(n^{1/3})$ for $1155=3\cdot5\cdot7\cdot11$. The smallest $m$ in the open cases of~(d) is $231=3\cdot7\cdot11$; the components in~(d) may be prime powers, as $q=25$ shows. The primes $3$ and $5$ are special because $1/3+1/5>1/2$, so the condition of Theorem~\ref{thm:main} fails for this pair; this is Hansen's example $m=15$.
+
+The linear lower bounds behind~(c) come from an explicit form of Hansen's two-prime lower bound. A pair of maps $u\colon\Z_R\to\{0,\dots,\ell\}$ and $v\colon\Z_C\to V$ \emph{computes} a function $g$ on $[0,n]=\{0,1,\dots,n\}$ if some $F\colon\{0,\dots,\ell\}\times V\to\{0,1\}$ has $F(u(t\bmod R),v(t\bmod C))=g(t)$ for every $t\in[0,n]$; here, as in Section~\ref{sec:prelim}, $\MOD_\ell$ is read as the function $t\mapsto[\,t\equiv0\pmod\ell\,]$ of the weight. In the applications $u$ and $v$ are $Q\bmod q$ and $Q\bmod q'$ for a representation $Q$ over $\Z_{qq'}$ (proof of Theorem~\ref{thm:linear}(b)). This generalizes the two-player generalized protocols of~\cite[Sect.~1.3]{Han06}, where $R$ and $C$ are prime powers and the players output elements of $\Z_{q_1}$ and $\Z_{q_2}$.
+
+\begin{theorem}\label{thm:linear}
+\begin{enumerate}[(a)]
+\item Let $\ell\ge2$, and let $R\ge\ell+1$ and $C\ge1$ be integers with $\gcd(R,C)=\gcd(R,\ell)=\gcd(C,\ell)=1$. If $u\colon\Z_R\to\{0,\dots,\ell\}$ and $v\colon\Z_C\to V$ with $|V|\le2\ell+1$ compute $\MOD_\ell$ on $[0,n]$, then $n\le\ell(R+C)-2$.
+\item Let $\ell\ge2$ with $q=\ell+1$ prime, and let $q'\ne q$ be a prime with $q'\le2\ell+1$ and $q'\nmid\ell$. Then $d_{qq'}(\MOD_\ell,n)\ge(n+2)/(\ell(q+q'))$ for every $n\ge1$. For example $d_{15}(\MOD_2,n)\ge(n+2)/16$, $d_{35}(\MOD_4,n)\ge(n+2)/48$ and $d_{77}(\MOD_6,n)\ge(n+2)/108$.
+\item Let $R\ge3$ and $C\ge5$ be coprime odd integers with $(R,C)\ne(7,5)$. The largest $n$ for which some $u\colon\Z_R\to\{0,1,2\}$ and $v\colon\Z_C\to V$ with $|V|\le5$ compute parity on $[0,n]$ is exactly $2R+2C-2$.
+\end{enumerate}
+\end{theorem}
+
+For $R=3^a$ and $C=5^b$, part~(c) says that the longest interval on which a two-player generalized protocol with respect to $3$ and $5$, with parameters $a$ and $b$, computes $\MOD_2$ is $[0,2(3^a+5^b)-2]$; so the bound of~(a) is attained for $\ell=2$. The pair $(7,5)$ is a true exception: an exhaustive computer search over all pairs $(u,v)$ gives the largest $n$ as $20$. The bound $|V|\le2\ell+1$ in~(a) is one less than the $2(\ell+1)$ columns that Lemma~\ref{lem:cyc} requires.
+
+\paragraph{Idea of the proofs.} Hansen's protocol~\cite[proof of Thm.~1]{Han06} writes $t=N(z-\lfloor z\rfloor)$ with $z=\sum_ia_i/n_i$ by the explicit Chinese remainder theorem, and each player reports a coarse block of its coordinate $a_i$ together with $a_i\bmod\ell$. We replace $a_i$ by its lift $A_i\in[0,\ell n_i)$ with $A_i\equiv0\pmod\ell$; then $t\equiv-N\lfloor\sum_iA_i/n_i\rfloor\pmod\ell$, so the residue modulo $\ell$ is carried by the integer part of $\sum_iA_i/n_i$ (we call this running the protocol on the $\ell$-fold cover, as $A_i$ lives on $[0,\ell n_i)$ rather than $[0,n_i)$) and each player can spend all $q_i$ symbols on cutting a circle of length $\ell$ into arcs of length $\ell/q_i$. The lower bound of Theorem~\ref{thm:linear}(a) follows one hole through the $\ell+1$ colors of a window of $\ell+1$ consecutive positions, slid around $\Z_R$; the colors must be cyclically rotated, which forces a cycle in the graph of the hole's moves, and that cycle forces $\ell+1$ two-color and $\ell+1$ one-color columns (Section~\ref{sec:linear} defines these terms).
+
+\paragraph{Credit.} The explicit Chinese-remainder protocol and the bound $O(n^{1/r})$ under $q_i\ge b_i\ell$ are Hansen's~\cite{Han06}; Theorem~\ref{thm:main} changes one step of his protocol. The equivalence of symmetric representations with such protocols is due to Bhatnagar, Gopalan and Lipton~\cite{BGL06}, as stated in~\cite[Thm.~6]{Han06}; we use both directions in the forms we prove: Lemma~\ref{lem:crt} turns colorings into polynomials, and the proofs of Theorems~\ref{thm:parity}(c) and~\ref{thm:linear}(b) turn polynomials into protocols through Lemma~\ref{lem:per}. The order $\Omega(n)$ over $\Z_{15}$, its mechanism (the $(\ell,\ell+1)$-shifting game, whose solutions cost at least $2(\ell+1)$~\cite[Lemma~12]{Han06}, and its link to protocols~\cite[Thm.~13]{Han06}) and the idea of restricting to multiples of the other moduli (proof of~\cite[Thm.~5]{Han06}) are Hansen's. Up to its constant, Theorem~\ref{thm:linear}(b) is~\cite[Thm.~2]{Han06} when $q'>\ell+1$ and the $\Omega(n)$ bound of~\cite{BGL06} for $\ell>\min(q,q')$ quoted in~\cite[Sect.~1]{Han06} when $q'<\ell+1$; Theorems~\ref{thm:parity}(c) and~\ref{thm:linear} make these bounds explicit. Lemma~\ref{lem:per} is the periodicity of~\cite[Sect.~2.2]{BBR94}, and Corollary~\ref{cor:lower} is the argument of~\cite[Thm.~2.2]{BBR94} for $\MOD_\ell$, also noted in~\cite[after Thm.~1]{Han06}. Summaries of~\cite{Han06} sometimes state its bound for every $\ell$ below the prime factors of $m$~\cite[Sect.~1]{CW22}; the condition of~\cite[Thm.~1]{Han06} is the one quoted above, and by~\cite[Thm.~2]{Han06} no such bound holds for $m=15$, $\ell=2$.
+
+To our knowledge, the condition $\sum_i1/q_i<1/\ell$ of Theorem~\ref{thm:main}, the three-prime picture of Theorem~\ref{thm:parity}, and the explicit thresholds of Theorem~\ref{thm:linear} are new.
+
+\section{Symmetric polynomials and periodic colorings}\label{sec:prelim}
+
+On $\{0,1\}^n$ a symmetric polynomial over $\Z_m$ of degree at most $D$ agrees with a symmetric multilinear one of degree at most $D$ (replace each $x_i^j$, $j\ge1$, by $x_i$, as $x_i^2=x_i$ on $\{0,1\}$), that is, with $\sum_{k\le D}\beta_ke_k(x)$ for elementary symmetric polynomials $e_k$ and coefficients $\beta_k\in\Z_m$, which we lift to integers; and $e_k(x)=\binom{|x|}k$ with $|x|=\sum_ix_i$. So $d_m(f)$ is the least $D$ for which some $Q(t)=\sum_{k=0}^D\beta_k\binom tk$ with $\beta_k\in\Z$ and some $S\subseteq\Z_m$ satisfy $f(t)=[Q(t)\bmod m\in S]$ for all $t\in[0,n]$, where $f$ is read as a function of the weight $t$. We call such a $Q$ a representation of $f$ on $[0,n]$.
+
+\begin{lemma}[periodicity]\label{lem:per}
+Let $p$ be prime, $e\ge1$, $D\ge1$, and let $p^c$ be the least power of $p$ with $p^c>D$. Every $Q(t)=\sum_{k\le D}\beta_k\binom tk$ with integer $\beta_k$ satisfies $Q(t+p^{c+e-1})\equiv Q(t)\pmod{p^e}$ for all $t\ge0$.
+\end{lemma}
+
+\begin{proof}
+Put $M=p^{a}$ with $a=c+e-1$. By Vandermonde's identity $\binom{t+M}k=\sum_{i=0}^k\binom Mi\binom t{k-i}$. For $1\le i\le k\le D<p^c\le M$, $\binom Mi=\frac Mi\binom{M-1}{i-1}$, and $\binom{M-1}{i-1}=\prod_{j=1}^{i-1}\frac{M-j}{j}$ is prime to $p$ because $v_p(M-j)=v_p(j)$ for $1\le j<M$ (as $v_p(j)<a=v_p(M)$). So $\binom Mi$ is divisible by $p^{a-v_p(i)}$, and $v_p(i)\le c-1$ since $i<p^c$. Hence $p^e$ divides every term with $i\ge1$.
+\end{proof}
+
+\begin{corollary}\label{cor:lower}
+Let $m=\prod_pp^{e_p}$ have $r$ distinct prime factors, let $\ell\ge2$ with $\gcd(\ell,m)=1$, and let $n\ge1$. Then $d_m(\MOD_\ell,n)>(n/m)^{1/r}$.
+\end{corollary}
+
+\begin{proof}
+Let $Q$ of degree $D$ represent $\MOD_\ell$ on $[0,n]$; $D\ge1$, since $\MOD_\ell(0)\ne\MOD_\ell(1)$. By Lemma~\ref{lem:per} and the Chinese remainder theorem, $Q\bmod m$ has period $h=\prod_pp^{c_p+e_p-1}$ with $p^{c_p-1}\le D$, so $h\le mD^r$. As $\gcd(h,\ell)=1$ and $h>1$, $\MOD_\ell(0)\ne\MOD_\ell(h)$ while $Q(0)\equiv Q(h)$; so $h>n$ and $mD^r>n$.
+\end{proof}
+
+\begin{lemma}[periodic functions]\label{lem:newton}
+Let $p$ be prime, $e,k\ge1$, and $g\colon\Z_{\ge0}\to\Z$ with $g(t+p^k)=g(t)$ for all $t$. Then $g(t)\equiv\sum_{j<ep^k}\gamma_j\binom tj\pmod{p^e}$ for all $t\ge0$, where $\gamma_j=(\Delta^jg)(0)$ and $\Delta g(t)=g(t+1)-g(t)$.
+\end{lemma}
+
+\begin{proof}
+Let $E$ be the shift, $E=1+\Delta$, and $P=p^k$. Expanding $E^P=(1+\Delta)^P$ in $(E^P-1)g=0$ gives $\Delta^Pg=-\sum_{0<i<P}\binom Pi\Delta^ig$. As $p$ divides $\binom Pi$ for $0<i<P$, $\Delta^Pg=pg_1$ with $g_1=-\sum_{0<i<P}\frac1p\binom Pi\Delta^ig$, which is integer-valued, and $P$-periodic because $\Delta$ commutes with the shift by $P$. Repeating, $\Delta^{jP}g=p^jg_j$ with $g_j$ integer-valued, so $(\Delta^jg)(0)\equiv0\pmod{p^e}$ for $j\ge eP$. Newton's formula $g(t)=\sum_{j=0}^t\binom tj(\Delta^jg)(0)$ gives the claim.
+\end{proof}
+
+\begin{lemma}[from colorings to polynomials]\label{lem:crt}
+Let $q_i=p_i^{e_i}$ $(1\le i\le r)$, $e_i\ge1$, be powers of distinct primes with $\prod_iq_i\mid m$, let $n_i$ be powers of $p_i$ (possibly $1$), and let $c_i\colon\Z_{\ge0}\to\Z_{q_i}$ satisfy $c_i(t+n_i)=c_i(t)$. If $f(t)=G(c_1(t),\dots,c_r(t))$ for all $t\in[0,n]$ and some $G\colon\prod_i\Z_{q_i}\to\{0,1\}$, then $d_m(f)<\max_ie_in_i$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:newton} (applied to the representatives in $[0,q_i)$) there are $Q_i$ of degree less than $e_in_i$ with $Q_i(t)\equiv c_i(t)\pmod{q_i}$; if $n_i=1$, then $c_i$ is constant and $Q_i$ is that constant. Let $m'=\prod_iq_i$ (the $q_i$ need not use every prime factor of $m$, hence the factor $m/m'$ below) and take integers $M_i\equiv1\pmod{q_i}$, $M_i\equiv0\pmod{q_j}$ for $j\ne i$. Put $Q=(m/m')\sum_iM_iQ_i$. The map $s\mapsto(m/m')s$ is an injective homomorphism of the additive group $\Z_{m'}$ into $\Z_m$, so $Q(t)\bmod m$ determines $\sum_iM_iQ_i(t)\bmod m'$ and hence every $c_i(t)$. Take $S=\{(m/m')s:\ s\in\Z_{m'},\ G(s\bmod q_1,\dots,s\bmod q_r)=1\}$.
+\end{proof}
+
+\section{\texorpdfstring{The protocol on the $\ell$-fold cover}{The protocol on the l-fold cover}}\label{sec:twist}
+
+\begin{proposition}[the protocol on the $\ell$-fold cover]\label{prop:twist}
+Let $\ell\ge2$, let $q_i=p_i^{e_i}$ $(1\le i\le r)$ be powers of distinct primes not dividing $\ell$, let $n_i=p_i^{k_i}$ with $k_i\ge e_i$, and $N=\prod_in_i$. Let $\lambda_i\equiv(N/n_i)^{-1}\ell^{-1}\pmod{n_i}$ and
+\[
+c_i(t)=\Bigl\lfloor\frac{(\lambda_it\bmod n_i)\,q_i}{n_i}\Bigr\rfloor\in[0,q_i).
+\]
+If $\sum_i1/q_i<1/\ell$, then for every $n<(1-\ell\sum_i1/q_i)N$ and all $t,t'\in[0,n]$ with $c_i(t)=c_i(t')$ for every $i$, $t\equiv t'\pmod\ell$.
+\end{proposition}
+
+\begin{proof}
+\emph{Idea.} By the explicit Chinese remainder theorem $t$ is $N$ times the fractional part of $\sum_ia_i/n_i$. Lifting each $a_i$ to the multiple $A_i$ of $\ell$ keeps $t\equiv N\sum_iA_i/n_i\pmod N$ and makes the integer part of $\sum_iA_i/n_i$ record $t\bmod\ell$; two weights with equal colors have sums within $\ell\sum_i1/q_i+n/N<1$ of each other, so the integer parts agree.
+
+Let $a_i=\bigl(((N/n_i)^{-1}\bmod n_i)\cdot t\bigr)\bmod n_i$, Hansen's coordinate. The explicit Chinese remainder theorem~\cite[Thm.~9]{Han06} gives $t=N(z-\lfloor z\rfloor)$ with $z=\sum_ia_i/n_i$, for $0\le t<N$; we use the following variant. Since $\gcd(\ell,n_i)=1$ there is a unique $A_i\in[0,\ell n_i)$ with $A_i\equiv a_i\pmod{n_i}$ and $A_i\equiv0\pmod\ell$, and $A_i/\ell\equiv a_i\ell^{-1}\equiv\lambda_it\pmod{n_i}$ with $A_i/\ell\in[0,n_i)$, so $A_i/\ell=\lambda_it\bmod n_i$ and $c_i(t)=\lfloor A_iq_i/(\ell n_i)\rfloor$. Thus $c_i$ sorts $A_i$ into $q_i$ half-open intervals of length $\ell n_i/q_i$, and two values of $A_i$ with the same $c_i$ differ by less than $\ell n_i/q_i$.
+
+Put $\tilde z=\sum_iA_i/n_i$. For each $j$, $N\tilde z=\sum_iA_iN/n_i\equiv a_jN/n_j\equiv t\pmod{n_j}$, so $N\tilde z\equiv t\pmod N$; as $0\le t<N$, $t=N\tilde z-N\lfloor\tilde z\rfloor=\sum_iA_iN/n_i-N\lfloor\tilde z\rfloor\equiv-N\lfloor\tilde z\rfloor\pmod\ell$, and $N$ is invertible modulo $\ell$. Now let $t,t'\le n$ have the same colors, with lifts $A_i,A_i'$. Then $|\tilde z-\tilde z'|<\sum_i\ell/q_i$ and $\tilde z-\tilde z'=(t-t')/N+h$ with $h=\lfloor\tilde z\rfloor-\lfloor\tilde z'\rfloor\in\Z$, so $|h|<\ell\sum_i1/q_i+n/N<1$. Hence $h=0$ and $t\equiv t'\pmod\ell$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $n_i$ be the least power of $p_i$ with $n_i\ge q_i$ and $n_i>(n/\delta)^{1/r}$; then $n_i\le\max(q_i,p_i(n/\delta)^{1/r})$ and $N=\prod_in_i>n/\delta$, so $n<\delta N$. By Proposition~\ref{prop:twist}, $(c_1(t),\dots,c_r(t))$ determines $t\bmod\ell$, hence $f(t)$, on $[0,n]$; each $c_i$ has period $n_i$. Lemma~\ref{lem:crt} gives $d_m(f)<\max_ie_in_i$. If $p_1,\dots,p_r$ are all the primes of $m$, then $\gcd(m,\ell)=1$ and Corollary~\ref{cor:lower} gives the lower bound.
+\end{proof}
+
+\begin{remark}[explicit polynomials]\label{rem:lucas}
+If $e_i=1$, then $c_i(t)$ is the base-$p_i$ digit of $\lambda_it\bmod n_i$ at position $k_i-1$, and by Lucas's theorem this digit is $\binom{\lambda_it}{n_i/p_i}\bmod p_i$ (as $n_i/p_i=p_i^{k_i-1}$ has the single digit $1$ in base $p_i$, and $\binom{x}{p^{k-1}}\bmod p$ depends on $x$ only through $x\bmod p^k$). So, with $\lambda_i$ taken in $[1,n_i)$, $c_i(t)\equiv\binom{\lambda_it}{n_i/p_i}\pmod{p_i}$. As a function of $t$ this is an integer-valued polynomial of degree $n_i/p_i$, hence an integer combination of the $\binom tj$ with $j\le n_i/p_i$ (its differences $\Delta^j$ at $0$ are integers), which replaces the bound $e_in_i=n_i$ on the degree from Lemma~\ref{lem:newton} in Lemma~\ref{lem:crt}.
+\end{remark}
+
+\section{Parity}\label{sec:parity}
+
+Part~(a) is Corollary~\ref{cor:lower} with $\ell=2$. Part~(b) is Theorem~\ref{thm:main} with $\ell=2$ and all primes of $m$.
+
+\emph{Part~(c), lower bound.} Let $Q$ of degree $D$ represent $\MOD_2$ on $[0,n]$ over $\Z_m$, $m=15k$, $\gcd(k,15)=1$; $D\ge1$. Let $3^a$ and $5^b$ be the least powers of $3$ and $5$ exceeding $D$. By Lemma~\ref{lem:per}, $Q\bmod3$ is a function $u$ of $t\bmod3^a$, $Q\bmod5$ a function $v$ of $t\bmod5^b$, and $Q\bmod k$ has the period $P=\prod_{p\mid k}p^{c_p+e_p-1}$, where $p^{e_p}\,\|\,k$ and $p^{c_p}$ is the least power of $p$ exceeding $D$; $P$ is odd and prime to $15$, and $P\le kD^{r-2}$, since $k$ has $r-2$ prime factors and $p^{c_p-1}\le D$ for each. By the Chinese remainder theorem, $[Q(t)\bmod m\in S]$ is a function of $(Q(t)\bmod3,\,Q(t)\bmod5,\,Q(t)\bmod k)$. On the multiples $t=jP$, $0\le j\le K=\lfloor n/P\rfloor$, the third entry is the constant $Q(0)\bmod k$, and $jP\equiv j\pmod2$. So $j\mapsto u(jP\bmod3^a)$, a function of $j\bmod3^a$ with $3$ values, and $j\mapsto v(jP\bmod5^b)$, a function of $j\bmod5^b$ with $5$ values, compute the parity of $j$ on $[0,K]$. Theorem~\ref{thm:linear}(a) with $\ell=2$, $R=3^a\ge3$, $C=5^b$ (coprime and odd) and $|V|\le5$ gives $K\le2\cdot3^a+2\cdot5^b-2$. As $3^a\le3D$ and $5^b\le5D$,
+\[
+n+1\le P(K+1)\le kD^{r-2}(16D-1)<16kD^{r-1}.
+\]
+\emph{Part~(c), upper bound.} The components of $m$ other than $3$ are $5$ and those of $k$, with $1/5+\sum_q1/q<1/2$; Theorem~\ref{thm:main} on these $r-1$ primes gives $d(n)=O(n^{1/(r-1)})$.
+
+\emph{Part~(d).} Let $r=3$. If $3\nmid m$, then $\sum_i1/q_i\le1/5+1/7+1/11<0.44$; if $9\mid m$, then $\sum_i1/q_i\le1/9+1/5+1/7<0.46$; in both cases~(b) applies. If $3\,\|\,m$ and $5\,\|\,m$, then $k$ is the third component, which is at least $7$, and~(c) gives $\Theta(n^{1/2})$. If $3\,\|\,m$ and $5$ does not divide $m$ exactly once, then~(b) applies when the other components satisfy $1/q+1/q'<1/6$. The pairs of powers of distinct primes other than $3$, neither equal to $5$, with $1/q+1/q'\ge1/6$ are exactly the eleven pairs listed (if neither is $7$, both are at least $11$, and every such pair other than $\{11,13\}$ has sum at most $1/11+1/17<1/6$; if one is $7$, the other is at most $41$, as $1/7+1/43<1/6$). For those, (a) gives $\Omega(n^{1/3})$ and Theorem~\ref{thm:main} on $\{q,q'\}$, with $1/q+1/q'\le1/7+1/11<1/2$, gives $O(n^{1/2})$.\qed
+
+\section{Linear lower bounds}\label{sec:linear}
+
+In the proof of Theorem~\ref{thm:linear}(a), $W$ is the first player's map read along a progression $t,t+C,t+2C,\dots$, and a column is the decoder $F(\cdot,y)$ at one value $y$ of the second player; the question is how many columns a long interval needs.
+
+Fix $\ell\ge2$ and $R\ge\ell+1$ with $\ell\nmid R$. A \emph{column} is a map $\kappa\colon\{0,\dots,\ell\}\to\{0,1\}$. A map $W\colon\Z_R\to\{0,\dots,\ell\}$ is \emph{served} by a set $K$ of columns if for every position $p\in\Z_R$ and every phase $i\in\Z_\ell$ some $\kappa\in K$ satisfies
+\begin{equation}\label{eq:window}
+\kappa(W(p+j))=[\,j\equiv i\pmod\ell\,]\qquad(j=0,1,\dots,\ell).
+\end{equation}
+We call~\eqref{eq:window} the window $(p,i)$; its offsets $0$ and $\ell$ lie in the same class modulo $\ell$.
+
+\begin{lemma}\label{lem:cyc}
+If $W$ is served by $K$, then $|K|\ge2(\ell+1)$.
+\end{lemma}
+
+\emph{Overview.} (1) In each window the colors at $\ell$ consecutive positions are distinct, so one color, the \emph{hole}, is missing. (2) As the window slides along $\Z_R$, the arrangement of the colors on $\ell$ slots and the hole changes by swaps of the hole with one slot; after $R$ steps the arrangement is rotated, so the product of the swaps is not the identity. (3) A product of such swaps whose hole walk stays in a forest is the identity, so the graph $H$ of swaps has a cycle and at least $\ell+1$ edges. (4) Each edge of $H$ forces a column with two ones, and each color one with a single one.
+
+\begin{proof}
+\emph{(1) Lists.} If two offsets $j,j'$ of a window in different classes modulo $\ell$ had the same color, the window whose phase is the class of $j$ would fail. So $W(p),\dots,W(p+\ell-1)$ are $\ell$ distinct colors; let $h_p$ be the remaining color. As $W(p+\ell)\notin\{W(p+1),\dots,W(p+\ell-1)\}$, $W(p+\ell)\in\{W(p),h_p\}$. Call $p$ a \emph{change} if $W(p+\ell)\ne W(p)$, so that $W(p+\ell)=h_p$.
+
+\emph{(2) Sliding tokens.} Extend $W$ to $\Z$ with period $R$. For $x\in\Z$ let $F_x$ map each slot $s\in\Z_\ell$ to $W(y)$ for the unique $y\in[x,x+\ell-1]$ with $y\equiv s\pmod\ell$, and a hole $*$ to $h_x$; $F_x$ is a bijection onto $\{0,\dots,\ell\}$. If $x$ is not a change, $F_{x+1}=F_x$; if it is, $F_{x+1}=F_x\circ(s_x\;*)$ with $s_x=x\bmod\ell$: the slot $s_x$ receives the hole's color, and the hole receives $W(x)$. Since the colors in $[x+R,x+R+\ell-1]$ repeat those in $[x,x+\ell-1]$, shifted by $R$ in slot index, $F_{x+R}=F_x\circ\rho$ with $\rho(s)=s-R$, $\rho(*)=*$, and $\rho\ne\mathrm{id}$ as $\ell\nmid R$. So if $x_1<\dots<x_M$ are the changes in $[0,R-1]$ and $s_j=x_j\bmod\ell$, then $(s_1\;*)(s_2\;*)\cdots(s_M\;*)=\rho\ne\mathrm{id}$.
+
+\emph{(3) A cycle.} Let $H$ be the graph on $\{0,\dots,\ell\}$ with the edges $\{W(x),W(x+\ell)\}$ for the changes $x$. The colors $c_0=h_0,c_1,\dots,c_M=c_0$ of the hole after each change form a closed walk in $H$ through all its edges, so the edges of $H$ form a connected graph. Every color lies on an edge of $H$: $c_0$ lies on the first edge; and every slot $s$ is moved by $\rho$, so some change swaps it, and at its first swap the slot still holds its color $F_0(s)$, which is therefore an end of that change's edge. Hence $H$ is connected. Suppose $H$ were a forest. We show by induction on $M$ that any product of slot--hole transpositions whose hole walk, started from $F_0$, is a closed walk in a fixed forest is the identity; this contradicts $\rho\ne\mathrm{id}$. A closed walk of positive length in a forest has an index $1\le j\le M-1$ with $c_{j+1}=c_{j-1}$ (take a vertex of the walk farthest from $c_0$). After the $j$-th swap slot $s_j$ holds $c_{j-1}$; the $(j+1)$-th swap exchanges the hole with the slot holding $c_{j+1}=c_{j-1}$, which is $s_j$, so the two transpositions cancel. Deleting them leaves an equal product of $M-2$ transpositions whose hole walk is still closed in the same forest, and the induction applies (for $M=0$ the product is the identity). So $H$ is connected on $\ell+1$ vertices and has a cycle: it has at least $\ell+1$ edges.
+
+\emph{(4) Columns.} For a change $x$, the window $(x,0)$ contains all $\ell+1$ colors and forces $\kappa=[\,\cdot\in\{W(x),W(x+\ell)\}\,]$; distinct edges give distinct columns with two ones, at least $\ell+1$ of them. For a color $c$: if $c$ lay on every edge, $H$ would be a star, which has no cycle; so some change $x$ has $c\notin\{W(x),W(x+\ell)\}$, hence $c=W(x+i)$ with $1\le i\le\ell-1$, and the window $(x,i)$ contains all colors and forces the column $[\,\cdot=c\,]$. So all $\ell+1$ columns with one $1$ occur as well.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:linear}(a)]
+Suppose $n\ge\ell(R+C)-1$, and let $F$ witness the computation. Put $W(i)=u(iC\bmod R)$ for $i\in\Z_R$, and $K=\{F(\cdot,v(y)):y\in\Z_C\}$, so $|K|\le|V|\le2\ell+1$. Fix $p\in\Z_R$ and $i\in\Z_\ell$, and let $t_p\in[0,R-1]$ satisfy $t_p\equiv pC\pmod R$. As $\gcd(R,\ell)=1$, some $t=t_p+kR$ with $0\le k\le\ell-1$ has $t\equiv-iC\pmod\ell$, and $t+\ell C\le(R-1)+(\ell-1)R+\ell C=\ell(R+C)-1\le n$. The numbers $t+jC$ $(0\le j\le\ell)$ have $u$-value $W(p+j)$, the same $v$-value $v(t\bmod C)$, and $\MOD_\ell(t+jC)=[(j-i)C\equiv0]=[j\equiv i\pmod\ell]$ as $\gcd(C,\ell)=1$. So the column $F(\cdot,v(t\bmod C))\in K$ satisfies~\eqref{eq:window}: $K$ serves $W$, and Lemma~\ref{lem:cyc} gives $|K|\ge2\ell+2$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:linear}(b)]
+Let $Q$ of degree $D$ represent $\MOD_\ell$ on $[0,n]$ over $\Z_{qq'}$; $D\ge1$. Let $R=q^a$ and $C=q'^b$ be the least powers exceeding $D$, so $R\le qD$, $C\le q'D$ and $R\ge q=\ell+1$. By Lemma~\ref{lem:per}, $u=Q\bmod q$ is a function of $t\bmod R$ with at most $\ell+1$ values and $v=Q\bmod q'$ a function of $t\bmod C$ with at most $q'\le2\ell+1$ values; by the Chinese remainder theorem they compute $\MOD_\ell$ on $[0,n]$. The gcd conditions hold as $q\ne q'$, $q=\ell+1$ and $q'\nmid\ell$. Part~(a) gives $n\le\ell(R+C)-2\le\ell(q+q')D-2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:linear}(c)]
+Part~(a) with $\ell=2$ gives $n\le2R+2C-2$; Appendix~\ref{app:design} gives a pair attaining it.
+\end{proof}
+
+\section{A circuit form}\label{sec:circuit}
+
+For a graph on the vertex set $[n]$, given by its edge indicators $x\in\{0,1\}^{\binom n2}$, let $I(x)$ be its number of isolated vertices and $\oplus\ISO_n(x)=I(x)\bmod2$. For $U\subseteq[n]$ the threshold gate $g_U(x)=[\sum_{e\cap U\ne\emptyset}x_e\le0]$ tests that every vertex of $U$ is isolated.
+
+\begin{corollary}\label{cor:circ}
+Let $m\ge2$ and $Q(t)=\sum_{k=0}^d\beta_k\binom tk$, $S\subseteq\Z_m$ a representation of parity on $[0,n]$. Then
+\[
+\oplus\ISO_n(x)=\Bigl[\,\beta_0+\sum_{1\le|U|\le d}\beta_{|U|}\,g_U(x)\bmod m\in S\,\Bigr],
+\]
+a depth-two circuit with one $\MOD_m$ gate with accepting set $S$ (it outputs $1$ when $\beta_0$ plus the weighted sum of its inputs, with the integer weights $\beta_{|U|}$, lies in $S$ modulo $m$; a weight, taken in $[0,m)$, can be replaced by that many copies of the wire) over $\sum_{k=1}^d\binom nk\le n^d$ threshold gates, invariant under all relabelings of the vertices. With Theorem~\ref{thm:main}, for odd $m$ whose components satisfy $\sum_i1/q_i<1/2$ such a circuit has $2^{O(n^{1/r}\log n)}$ threshold gates.
+\end{corollary}
+
+\begin{proof}
+$\sum_{|U|=k}g_U(x)=\binom{I(x)}k$, and $I(x)\in[0,n]$.
+\end{proof}
+
+Corollary~\ref{cor:circ} is an upper bound only; this note gives no lower bound on the size of such circuits.
+
+\appendix
+\section{The construction for the exact protocol length}\label{app:design}
+
+\emph{Plan.} We color $\Z_R$ with three colors so that neighbors always differ and there are exactly three turning points (Steps 1--2). Then each progression $y,y+C,y+2C,\dots$ inside $[0,n]$ meets at most one turning point at an interior member (Step 3), and one of five columns reads off the parity of every member (Step 4).
+
+Let $R\ge3$ and $C\ge5$ be coprime and odd, $(R,C)\ne(7,5)$, and $n=2R+2C-2$; note $n<RC$. Write $i(t)=tC^{-1}\bmod R$, so $i(t+C)=i(t)+1$; we define $W\colon\Z_R\to\{0,1,2\}$ and put $u(x)=W(xC^{-1}\bmod R)$, that is, $W(i)=u(iC\bmod R)$ as in the proof of Theorem~\ref{thm:linear}(a), so that $u(t\bmod R)=W(i(t))$. For $y\in[0,C)$ the \emph{window} of $y$ is the sequence $y,y+C,y+2C,\dots$ in $[0,n]$; its positions $i(t)$ are consecutive in $\Z_R$ and pairwise distinct (as $n<RC$), and the parities of its members alternate ($C$ odd). A member $t$ is \emph{interior} if $t\pm C\in[0,n]$, that is, $t\in J=[C,C+2R-2]$. A position $i$ is a \emph{turning point centred at} $\alpha$ if $W(i)=\alpha$ and $W(i-1),W(i+1)$ are the two other colors. Put $t^*=C+R-1$, which is odd as $R$ and $C$ are odd, and $i^*=i(t^*)$.
+
+\emph{Step 1: an odd $j$ with $R\le jC$ and $2jC<R(C-1)$ exists.} If $R<C$, $j=1$ works, as $R\ge3>2C/(C-1)$. If $R>C$, the interval $[R/C,R(C-1)/(2C))$ has length $R(C-3)/(2C)\ge R/5$, so for $R\ge10$ it contains two consecutive integers. The remaining pairs are $(9,5)$, with $3\in[1.8,3.6)$, and $(9,7)$, with $3\in[9/7,27/7)$.
+
+\emph{Step 2: the word.} Let $\tau_0=i^*$, $\tau_1=i^*+j$, $\tau_2=i^*+R-j$; $0<j<R-j$ as $2j<R$. Let $W$ alternate $0,1$ on $[\tau_0,\tau_1]$ ($j$ steps, odd, so $W(\tau_1)=1$), alternate $1,2$ on $[\tau_1,\tau_2]$ ($R-2j$ steps, odd, so $W(\tau_2)=2$), and alternate $2,0$ on $[\tau_2,\tau_0+R]$ ($j$ steps, ending at $0$). Then $W(i)\ne W(i+1)$ for all $i$, $W(i-1)=W(i+1)$ inside each arc, and the turning points are exactly $\tau_0,\tau_1,\tau_2$, centred at $0,1,2$.
+
+\emph{Step 3: no window has two interior turning points.} The $t$ with $i(t)=i$ are those with $t\equiv iC\pmod R$. As $J=[t^*-R+1,t^*+R-1]$, with $s=jC\bmod R\in[1,R-1]$ the members of $J$ at turning points are $t^*$ (at $\tau_0$), $t^*+s$ and $t^*+s-R$ (at $\tau_1$), and $t^*-s$ and $t^*-s+R$ (at $\tau_2$). Their differences are, up to sign, $s$, $s-R$, $R$, $2s$, $2s-R$, $2s-2R$; they are all non-zero modulo $C$ if and only if $s\not\equiv0$, $s\not\equiv R$ and $2s\not\equiv R\pmod C$. With $k=\lfloor jC/R\rfloor$ we have $s=jC-kR\equiv-kR\pmod C$, and $R$ is invertible modulo $C$; so $s\equiv0$ iff $k\equiv0$, $s\equiv R$ iff $k\equiv-1$, and $2s\equiv R$ iff $2k\equiv-1$, that is $k\equiv(C-1)/2\pmod C$. Step~1's inequalities give $1\le k\le(C-3)/2$. So the five members lie in five different windows.
+
+\emph{Step 4: five columns serve every window.} In a window with no interior turning point, $W(i-1)=W(i+1)$ at every interior position, so its even members carry one color and its odd members one other color. In a window with one interior turning point at $i(t)$, centred at $\alpha$, the members of the parity of $t$ carry $\alpha$ and the others carry colors other than $\alpha$. Let the column of $y$ be the set of colors read as odd. The sets $\{0\},\{1\},\{2\},\{0,1\},\{0,2\}$ serve every window except one with an interior turning point centred at $0$ at an even member; but color $0$ turns only at $\tau_0=i^*$, whose only interior member is $t^*$, which is odd. Let $v(y)$ name a serving set and $F(c,s)=[c\in s]$. Then $F(u(t\bmod R),v(t\bmod C))=t\bmod2$ for every $t\in[0,n]$.\qed
+
+\section*{AI use statement}
+
+AI systems are not authors. The author directed the project and is responsible for this note. The results, proofs and text were produced by Anthropic's Claude models working through Claude Code. Claude Opus 5.5 found Theorem~\ref{thm:main}, Theorem~\ref{thm:parity}, Theorem~\ref{thm:linear}(c) and Corollary~\ref{cor:circ}; Claude Sonnet 5.5 found Lemma~\ref{lem:cyc} and Theorem~\ref{thm:linear}(a),~(b). Separate Claude Opus 5.5 and Claude Sonnet 5.5 runs re-derived each proof from its statement and recomputed the finite cases with their own programs; Claude Opus 5.5 wrote the note. An OpenAI model (Codex) checked pre-publication drafts; the confirmed items were repaired. These checks are not peer review.
+
+\begin{thebibliography}{BBR94}
+
+\bibitem[BBR94]{BBR94} D.~A.~M. Barrington, R.~Beigel and S.~Rudich, Representing Boolean functions as polynomials modulo composite numbers, \emph{Computational Complexity} 4(4) (1994), 367--382.
+
+\bibitem[BGL06]{BGL06} N.~Bhatnagar, P.~Gopalan and R.~J. Lipton, Symmetric polynomials over $\Z_m$ and simultaneous communication protocols, \emph{Journal of Computer and System Sciences} 72(2) (2006), 252--285.
+
+\bibitem[CW22]{CW22} B.~Chapman and R.~Williams, Smaller ACC0 circuits for symmetric functions, in: \emph{13th Innovations in Theoretical Computer Science Conference (ITCS 2022)}, LIPIcs 215, Paper 38, 2022; arXiv:2107.04706.
+
+\bibitem[Han06]{Han06} K.~A. Hansen, On modular counting with polynomials, in: \emph{Proceedings of the 21st Annual IEEE Conference on Computational Complexity (CCC 2006)}, IEEE, 2006, pp.~202--212, doi:10.1109/CCC.2006.29.
+
+\end{thebibliography}
+
+\end{document}

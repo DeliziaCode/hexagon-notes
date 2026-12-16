@@ -1,0 +1,512 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[shortlabels]{enumitem}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Twin-free structures of bounded arity have at most poly(n) times floor(n/2)! automorphisms},pdfauthor={Timothy Werby}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\theoremstyle{plain}
+\newtheorem*{dmthm}{Theorem}
+
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cB}{\mathfrak{B}}
+\newcommand{\Alt}{\mathrm{Alt}}
+\newcommand{\Sym}{\mathrm{Sym}}
+\newcommand{\Aut}{\mathrm{Aut}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\one}{\mathbf{1}}
+
+\title{Twin-free structures of bounded arity have at most\\ $\mathrm{poly}(n)\cdot\lfloor n/2\rfloor!$ automorphisms}
+\author{Timothy Werby\\ {\small Independent Researcher, San Francisco}\\ {\small ORCID 0009-0007-6424-8303}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A $k$-structure on a finite set assigns a value to every subset of at most $k$ points; two points are twins if exchanging them while fixing every other point is an automorphism. We prove that for every $k\ge3$ there is a constant $L_k$ such that, for every $n\ge1$, every twin-free $k$-structure on $n$ points has at most $L_k\,n^{k-1}\ln(n+2)\lfloor (n-1)/2\rfloor!$ automorphisms. Twin-free graphs with $2\lfloor n/2\rfloor!$ automorphisms exist for every $n\ge6$, so for every $k\ge2$ the maximum is $\lfloor n/2\rfloor!\cdot n^{O_k(1)}$. In group language, for $k\ge3$: a permutation group without transpositions that contains every permutation mapping each set of at most $k$ points into its orbit has order at most $L_k(N+1)^{k-1}\ln(N+3)\lfloor N/2\rfloor!$, where $N$ is the degree minus the number of orbits. For $k=3$ a computer-assisted bound gives an explicit constant and $n\,e^{\sqrt n}$ in place of $n^{2}\ln(n+2)$. The proof uses the classification of finite simple groups.
+\end{abstract}
+
+\section{Introduction}
+
+Let $V$ be a finite set with $n$ elements and let $k\ge1$. Write $\cP_{\le k}(V)$ for the family of subsets of $V$ with at most $k$ elements. A \emph{$k$-structure} on $V$ is a map $a$ from $\cP_{\le k}(V)$ to an arbitrary set of values; graphs with colored vertices and edges are $2$-structures, and $3$-uniform hypergraphs, possibly with weights, are $3$-structures. Its automorphism group is
+\[
+\Aut(a)=\{g\in\Sym(V):\ a(gS)=a(S)\ \text{for every } S\in\cP_{\le k}(V)\},
+\]
+where $gS=\{g(s):s\in S\}$. Two distinct points $x,y$ are \emph{twins} of $a$ if the transposition $(x\,y)$ lies in $\Aut(a)$, and $a$ is \emph{twin-free} if it has no twins. Being equal or twins is an equivalence relation (if $(x\,y)$ and $(y\,z)$ lie in $\Aut(a)$ and $x\ne z$, so does $(x\,z)=(x\,y)(y\,z)(x\,y)$); its classes are the \emph{twin classes}. A twin class of size $t$ gives $t!$ automorphisms, which permute it and fix every other point; the question here is how large $\Aut(a)$ can be when there are no twins. One reason to ask: the coefficients of a multilinear polynomial of degree at most $k$ form a $k$-structure on its variables, so a bound on $\Aut(a)$ bounds from below the number of distinct variable renamings of a low-degree polynomial, or Boolean function, in which no two variables are interchangeable (Corollary~\ref{cor:rename}); this number is the index of the invariance group studied by Clote and Kranakis~\cite{CK91}. For $n\ge1$ let $F_k(n)$ be the largest order of $\Aut(a)$ over all twin-free $k$-structures $a$ on $n$ points, and put $T(n)=2\lfloor n/2\rfloor!$.
+
+\begin{theorem}\label{thm:main}
+For every $k\ge3$ there is a constant $L_k\ge1$ such that $F_k(n)\le L_k\,n^{k-1}\ln(n+2)\,\lfloor (n-1)/2\rfloor!$ for every $n\ge1$.
+\end{theorem}
+
+For $k\le2$ the theorem still applies: giving every set of more than $k$ and at most $3$ points one constant value turns a twin-free $k$-structure into a twin-free $3$-structure with the same automorphisms, so $F_k(n)\le F_3(n)\le L_3\,n^{2}\ln(n+2)\lfloor (n-1)/2\rfloor!$.
+
+\paragraph{Scope.} The constant $L_k$ is not computed; for $k=3$, Theorem~\ref{thm:explicit} below gives an explicit constant at the price of a factor $n\,e^{\sqrt n}$ in place of $n^{2}\ln(n+2)$. The bound needs the absence of all twins, since with twin classes of two points there are $2^{\lfloor n/2\rfloor}\lfloor n/2\rfloor!$ automorphisms (Proposition~\ref{prop:ceil}), and together with Proposition~\ref{prop:lower} it determines $F_k(n)$ only up to a factor $n^{O_k(1)}$, not up to a constant factor. It does not apply to groups that are only $k$-closed in Wielandt's sense, on ordered tuples (Remark~\ref{rem:tuples}). The proof depends on the classification of finite simple groups.
+
+\begin{proposition}\label{prop:lower}
+\begin{enumerate}[(a)]
+\item For every $k\ge2$ and every $n\ge6$, $F_k(n)\ge T(n)=2\lfloor n/2\rfloor!$.
+\item For every $k\ge3$, $F_k(2k)\ge 2^{k-1}k!=2^{k-2}\,T(2k)$.
+\end{enumerate}
+\end{proposition}
+
+With Theorem~\ref{thm:main}, part (a) gives $\lfloor n/2\rfloor!\le\frac12F_k(n)\le\frac12L_k\,n^{k-1}\ln(n+2)\lfloor n/2\rfloor!$ for every $k\ge3$ and $n\ge6$, so $\log_2F_k(n)=\log_2\lfloor n/2\rfloor!+O_k(\log n)$.
+
+\paragraph{Group form.} A group $G\le\Sym(V)$ is \emph{$k$-set-closed} if every permutation of $V$ that maps each $S\in\cP_{\le k}(V)$ into its $G$-orbit belongs to $G$; the permutations with this property form a group containing $G$, its \emph{$k$-set-closure}. For every $k$-structure $a$ on $V$ the group $\Aut(a)$ is $k$-set-closed. Conversely, every $k$-set-closed group is the automorphism group of a $k$-structure, and $a$ is twin-free if and only if $\Aut(a)$ contains no transposition (Lemma~\ref{lem:closure}). We write $\cC_k(V)$ for the class of $k$-set-closed subgroups of $\Sym(V)$ without transpositions, that is, the automorphism groups of twin-free $k$-structures on $V$. For $G\le\Sym(V)$ let
+\[
+N(G)=n-\#\{\text{orbits of } G \text{ on } V\}=\sum_{O}\,(|O|-1),
+\]
+the sum over the orbits $O$, fixed points included (the \emph{potential} of $G$), and put $F(m)=m\cdot\lfloor (m-1)/2\rfloor!$ for $m\ge1$. For example, let $K_m\square K_2$ (for $m\ge3$) be the graph made of two copies of the complete graph $K_m$ joined by a perfect matching; its automorphism group, of order $2\cdot m!$ (Proposition~\ref{prop:lower}(a) and its proof), is transitive on the $2m$ vertices, so its potential is $N=2m-1$, and $F(N+1)=F(2m)=2m\,(m-1)!=2\cdot m!$. So $F(N+1)$ is exactly the order of this example at potential $N$. Since $N(G)\le n-1$, Theorem~\ref{thm:main} follows from the following group form, which is what the induction proves.
+
+\begin{theorem}\label{thm:poly}
+For every $k\ge3$ there is a constant $L_k\ge1$ such that for every finite set $V$ and every $G\in\cC_k(V)$,
+\[
+|G|\le L_k\,(N(G)+1)^{k-2}\ln(N(G)+3)\,F(N(G)+1).
+\]
+\end{theorem}
+
+For $k=3$ and the factor $e^{\sqrt N}$ in place of $(N+1)\ln(N+3)$ we compute the constant.
+
+\begin{theorem}\label{thm:explicit}
+For every finite set $V$ and every $G\in\cC_3(V)$,
+\[
+|G|\le e^{12.226}\,e^{\sqrt{N(G)}}\,F(N(G)+1).
+\]
+Consequently $F_3(n)\le 2.1\cdot10^{5}\, e^{\sqrt{n-1}}\,n\,\lfloor (n-1)/2\rfloor!\le 2.1\cdot 10^5\cdot n\,e^{\sqrt n}\,\lfloor n/2\rfloor!$ for every $n\ge1$.
+\end{theorem}
+
+Theorem~\ref{thm:explicit} is computer-assisted (Appendix~\ref{app:explicit}): a recursive upper bound on $|G|$ over the groups $G$ with $N(G)=N$ (when there are any) is evaluated for $N\le403$, and finitely many inequalities are checked for $404\le N\le4000$, in double precision and again in $50$-digit decimal arithmetic with every computed value within $10^{-40}$ of the true one (the smallest margin is $0.0046$); for $N>4000$ they are proved by hand. Theorem~\ref{thm:poly} needs no computation.
+
+\paragraph{The idea of the proof.} The lower-bound example shows the mechanism. In $K_m\square K_2$, which attains $T(2m)$, the subgroup fixing each copy of $K_m$ setwise is $S_m$ acting on both copies at once; fixing one copy pointwise also fixes the other, so the potential drops by $2(m-1)$ while the group given up has order only $m!$.
+
+The proof is an induction on $N(G)$, not on $n$. Let $\cB$ be a $G$-invariant partition of an orbit into $b$ blocks and $K$ the kernel, the subgroup fixing every block setwise. Then $|G|=|G^{\cB}|\cdot|K|$ and $N(K)\le N(G)-(b-1)$ (Lemma~\ref{lem:lab}), so if the group $G^{\cB}$ induced on the blocks is small, the induction applied to $K$ suffices; for primitive $G^{\cB}$ not containing $\Alt(\cB)$, Mar\'oti's bound $3^b$ is small enough. The danger is a \emph{giant}, $G^{\cB}\supseteq\Alt(\cB)$, on many blocks of size $1$ or $2$: then $|G^{\cB}|$ can be as large as $b!$ with $b$ close to $N/2$, and the induction can absorb such a factor only if the potential drops by about $2b$, twice what Lemma~\ref{lem:lab} gives. Twin-freeness provides the second drop. Any two points of the orbit are separated by fixing at most $k-1$ other points (Lemma~\ref{lem:sep}). Fixing points inside the orbit cannot do this while the giant persists and, for blocks of size $2$, while the kernel induces every \emph{even flip} on the orbit, that is, exchanges the two points of each of an even number of blocks and fixes the other points of the orbit (it may move points outside the orbit). So, for an orbit $O\ne V$, after fixing at most $k-2$ points outside it, one of two things happens.
+\begin{itemize}[label=$\bullet$]
+\item The stabilizer of some point $y$ outside $O$ stabilizes a set of one or two blocks (found with the Dixon--Mortimer theorem, Lemma~\ref{lem:point}). Then the orbit of $y$ maps equivariantly onto the blocks or onto the pairs of blocks, and Lemma~\ref{lem:lab} gives the second drop (Lemmas~\ref{lem:pay} and~\ref{lem:flip}).
+\item For blocks of size $2$: the elements fixing $y$ and every block exchange the two points of the blocks either in no block or in every block. Then the pointwise stabilizer of $O\cup\{y\}$ has index at most $2n$ in the kernel, and its potential is at least $2b-1$ below that of $G$ (Lemma~\ref{lem:flip}).
+\end{itemize}
+For $O=V$ with $b\ge k+1$ blocks of size $2$ the kernel is trivial or $\{1,\varepsilon\}$, where $\varepsilon$ exchanges the two points of every block (Lemma~\ref{lem:p6}).
+
+\paragraph{Credit.} For $n\ge2k$ the $k$-set-closure is Siemons' $k$-closure, the largest group with the same orbits on $k$-sets~\cite[Sect.~V]{Sie82}, because for $n\ge 2k$ the orbits of a group on $k$-sets determine its orbits on smaller sets~\cite[Thm.~4.2]{Sie82}; Dalla Volta and Siemons call these groups $k$-orbit closed~\cite[Sect.~2]{DVS10}. Wielandt's $k$-closure uses ordered $k$-tuples instead~\cite[Def.~5.3]{Wie69}, as recalled in~\cite{Chu23}; a $k$-set-closed group is $k$-closed in Wielandt's sense, but not conversely (Lemma~\ref{lem:closure}(c), Remark~\ref{rem:tuples}). For $k=2$ and $n\ge4$ the closed groups are the automorphism groups of vertex- and edge-colored graphs~\cite[Sect.~2, Comment~1]{DVS10}, the groups Wielandt called $2^*$-closed~\cite[Sect.~1]{GK19}. The proof uses the Dixon--Mortimer theorem on subgroups of small index in alternating groups~\cite[Thm.~5.2A]{DM96}, Mar\'oti's bound $3^b$ for primitive groups of degree $b$ not containing the alternating group~\cite[Cor.~1.2]{Mar02}, and Babai's observation that in a hypergraph a $3$-cycle among the automorphisms forces a transposition~\cite[Prop.~2.6.4]{Bab16}, which gives Lemma~\ref{lem:no3}. The graph $K_m\square K_2$ is the complement of the crown graph, and both have automorphism group $S_m\times S_2$ for $m\ge3$~\cite[Prop.~25]{CHS26}; as a group without $2$- and $3$-cycles this group appears in Pasechnik's answer to~\cite{MO118494}, and the group of Proposition~\ref{prop:lower}(b) is Holt's group from the same thread.
+
+\paragraph{Related bounds.} Neither hypothesis alone gives a bound of the form $n^{O(1)}\lfloor n/2\rfloor!$: $\Alt(V)$ has no transposition, and $\Sym(V)$ is $k$-set-closed. By Lemma~\ref{lem:no3}, the groups in $\cC_k(V)$ contain no $2$-cycles and no $3$-cycles; for that larger class Holt's group~\cite{MO118494} (the subgroup of $S_2\wr S_{n/2}$ of the elements that exchange the two points of an even number of the $n/2$ pairs; it appears in Proposition~\ref{prop:lower}(b)) has order $2^{n/2-1}\lfloor n/2\rfloor!$ for even $n$, above $n^{c}\lfloor n/2\rfloor!$ for every fixed $c$ and all large even $n$, so the closure hypothesis is what brings the order down. Bounds for primitive groups, such as Mar\'oti's, cover only the primitive case of Theorem~\ref{thm:poly}, which is immediate from Lemmas~\ref{lem:no3} and~\ref{lem:maroti}. For graphs, Garijo, Gonz\'alez and M\'arquez proved that every twin-free graph on $n\ge4$ vertices has a determining set of at most $\lfloor n/2\rfloor$ vertices~\cite[Thm.~5.6]{GGM14}, which gives $|\Aut|\le n!/\lceil n/2\rceil!$; this exceeds the bound of Theorem~\ref{thm:main} for $k=3$ by a factor $2^{n-O(\log n)}$. To our knowledge, Theorems~\ref{thm:main}, \ref{thm:poly} and~\ref{thm:explicit} are new.
+
+\paragraph{Plan of the note.} Section~2 collects closure properties of $\cC_k(V)$ and the tools: separation, no $3$-cycles, flip codes, Mar\'oti's bound and the labelling lemma. Section~3 bounds $|G|$ when a giant acts on a block system of an orbit (Lemmas~\ref{lem:pay}--\ref{lem:large}). Section~4 combines these into a list of cases (Proposition~\ref{prop:cases}), reduces the induction to inequalities between factorials (Lemma~\ref{lem:red}) and proves Theorems~\ref{thm:poly} and~\ref{thm:main}, using inequalities proved in Appendix~\ref{app:ineq}. Section~5 proves Proposition~\ref{prop:lower} and gives the application to polynomials and the example with twin classes of size two. Appendix~\ref{app:explicit} proves Theorem~\ref{thm:explicit}.
+
+\section{Preliminaries}
+
+For $G\le\Sym(V)$ and $x\in V$, $x^G=\{gx:g\in G\}$ is the $G$-orbit of $x$. For $X\subseteq V$ write $G_{(X)}$ for the pointwise stabilizer of $X$, $G_x=G_{(\{x\})}$, and $G_{\{X\}}$ for the setwise stabilizer. If $X$ is $G$-invariant, $G^X\le\Sym(X)$ is the group induced on $X$; if $\cB$ is a $G$-invariant partition of a $G$-invariant set, $G^{\cB}$ is the group induced on the parts. The \emph{kernel} of $G$ on $\cB$ is the subgroup fixing every part of $\cB$ setwise. For $M\ge0$ let
+\[
+A_k(M)=\sup\{|H|:\ H\in\cC_k(V')\ \text{for some finite set } V',\ N(H)\le M\}.
+\]
+By Lemma~\ref{lem:closed}(c) below, $A_k(M)\le(2M)!$, so $A_k(M)$ is finite; it is non-decreasing in $M$, and $A_k(0)=1$.
+
+\begin{lemma}\label{lem:closure}
+Let $k\ge1$.
+\begin{enumerate}[(a)]
+\item For every $k$-structure $a$ on $V$, $\Aut(a)$ is $k$-set-closed, and $a$ is twin-free if and only if $\Aut(a)$ contains no transposition.
+\item Every $k$-set-closed $G\le\Sym(V)$ equals $\Aut(a_G)$, where $a_G(S)$ is the $G$-orbit of $S$. Hence $\cC_k(V)=\{\Aut(a): a \text{ a twin-free } k\text{-structure on } V\}$.
+\item Every $k$-set-closed group is $k$-closed in Wielandt's sense: it contains every permutation that maps each ordered $k$-tuple of points into its $G$-orbit.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) If $g$ maps every $S\in\cP_{\le k}(V)$ into its $\Aut(a)$-orbit, then $a(gS)=a(S)$ for all $S$, so $g\in\Aut(a)$. The second claim is the definition of twins. (b) $\Aut(a_G)$ is the set of permutations mapping every $S$ into its $G$-orbit, which is $G$ by closedness. (c) Let $g$ map every $k$-tuple into its $G$-orbit. For $S=\emptyset$ there is nothing to prove. A non-empty set $S\in\cP_{\le k}(V)$ can be listed as a $k$-tuple, with repetitions if $|S|<k$; if $h\in G$ maps that tuple to its image under $g$, then $gS=hS$. So $g$ maps every $S$ into its $G$-orbit, and $g\in G$.
+\end{proof}
+
+\begin{remark}\label{rem:tuples}
+The converse of (c) fails, and Lemma~\ref{lem:no3} below fails for Wielandt's closure. A permutation that maps an ordered tuple listing all but one point of $V$ into its orbit under $H\le\Sym(V)$ agrees with an element of $H$ on every point. Hence the regular group $C_3$ on $3$ points is $k$-closed in Wielandt's sense for every $k\ge2$ (use the tuple $(1,2,\dots,2)$), although its orbits on sets are those of $\Sym(3)$, so it is not $k$-set-closed for any $k\ge1$; and for every $k\ge2$, $\Alt(k+1)$ on $k+1$ points is $k$-closed in Wielandt's sense (use $(1,\dots,k)$), contains no transposition, and contains $3$-cycles.
+\end{remark}
+
+\begin{lemma}\label{lem:closed}
+Let $G=\Aut(a)\in\cC_k(V)$.
+\begin{enumerate}[(a)]
+\item For every map $\lambda$ from $V$ to a set of colors, $G\cap\Aut(\lambda)\in\cC_k(V)$, where $\Aut(\lambda)$ is the group of color-preserving permutations. In particular $G_{(X)}$ and $G_{\{X\}}$ lie in $\cC_k(V)$ for every $X\subseteq V$, and so does the kernel of $G$ on any $G$-invariant partition of a $G$-orbit.
+\item For every $X\subseteq V$, the group induced by $G_{(X)}$ on $V\setminus X$ lies in $\cC_k(V\setminus X)$ and has the same order as $G_{(X)}$.
+\item Let $W$ be the set of points moved by $G$. Then $G^W\in\cC_k(W)$, $|G^W|=|G|$ and $N(G^W)=N(G)$; every orbit of $G^W$ has at least two points, so $|W|\le 2N(G)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) $G\cap\Aut(\lambda)=\Aut(a')$ with $a'(\{x\})=(a(\{x\}),\lambda(x))$ and $a'(S)=a(S)$ for $|S|\ne1$; it is a subgroup of $G$, so it has no transposition. For $G_{(X)}$ color each point of $X$ by itself and all other points alike; for $G_{\{X\}}$ use the indicator of $X$; for the kernel on a partition $\cB$ of an orbit $O$, color each point of $O$ by its part and the other points alike.
+(b) Let $a_X(S)$, for $S\in\cP_{\le k}(V\setminus X)$, be the vector $\bigl(a(S\cup Y)\bigr)_{Y}$ indexed by the sets $Y\subseteq X$ with $|S\cup Y|\le k$. Every element of $G_{(X)}$ induces an automorphism of $a_X$. Conversely, let $h\in\Aut(a_X)$ and extend it by the identity on $X$; each $T\in\cP_{\le k}(V)$ is $S\cup Y$ with $S\subseteq V\setminus X$, $Y\subseteq X$, and $a(hT)=a(hS\cup Y)$ is the $Y$-entry of $a_X(hS)=a_X(S)$, which is $a(T)$. So the restriction map is an isomorphism from $G_{(X)}$ onto $\Aut(a_X)$, and a transposition in $\Aut(a_X)$ would extend to a transposition in $G$.
+(c) Apply (b) with $X=V\setminus W$, for which $G_{(X)}=G$. Removing fixed points changes neither the order nor $N$, and $N(G)=\sum_O(|O|-1)\ge\sum_O |O|/2=|W|/2$ when every orbit has at least two points.
+\end{proof}
+
+\begin{lemma}[separation]\label{lem:sep}
+Let $G\in\cC_k(V)$ and let $x\ne x'$ be points of $V$. There is a set $D\subseteq V\setminus\{x,x'\}$ with $|D|\le k-1$ such that no element of $G_{(D)}$ maps $x$ to $x'$.
+\end{lemma}
+
+\begin{proof}
+Let $G=\Aut(a)$. Since $(x\,x')\notin G$, some $S\in\cP_{\le k}(V)$ has $a((x\,x')S)\ne a(S)$. Then $S$ contains exactly one of $x,x'$; replacing $S$ by $(x\,x')S$ if necessary, $x\in S$ and $x'\notin S$. Put $D=S\setminus\{x\}$. An element $g\in G_{(D)}$ with $gx=x'$ would map $S$ to $D\cup\{x'\}=(x\,x')S$, so $a((x\,x')S)=a(gS)=a(S)$, a contradiction.
+\end{proof}
+
+\begin{lemma}[no $3$-cycles]\label{lem:no3}
+No group in $\cC_k(V)$ contains a $3$-cycle. In particular, if $G\in\cC_k(V)$ is transitive on $V$ and $|V|\ge3$, then $G\not\supseteq\Alt(V)$.
+\end{lemma}
+
+\begin{proof}
+For hypergraphs this is~\cite[Prop.~2.6.4]{Bab16}; the same argument works for $k$-structures. Let $g=(x\,y\,z)\in G=\Aut(a)$ and $S\in\cP_{\le k}(V)$. If $S$ contains both or neither of $x,y$, then $(x\,y)S=S$. If $x\in S$ and $y\notin S$, then $(x\,y)S=S\setminus\{x\}\cup\{y\}$ equals $gS$ if $z\notin S$ and $g^{-1}S$ if $z\in S$; the case $y\in S$, $x\notin S$ is symmetric. So $a((x\,y)S)=a(S)$ for every $S$, and $(x\,y)\in G$, which is impossible. The second claim follows because $\Alt(V)$ contains $3$-cycles when $|V|\ge3$.
+\end{proof}
+
+\begin{lemma}[flip codes]\label{lem:codes}
+Let $b\ge3$. The subspaces of $\F_2^b$ that are invariant under the coordinate permutations in $\Alt(b)$ are $0$, $\langle\one\rangle$, the even-weight code $E$ and $\F_2^b$, where $\one$ is the all-ones vector.
+\end{lemma}
+
+\begin{proof}
+Write $e_i$ for the unit vectors. Let $W$ be invariant and $w\in W\setminus\{0,\one\}$. Choose $i,j$ with $w_i=1$, $w_j=0$ and a third coordinate $l$, and let $g=(i\,j\,l)$, acting by $(gw)_{g(r)}=w_r$. Then $w+gw$ is $e_i+e_j$ if $w_l=0$ and $e_j+e_l$ if $w_l=1$, a vector of weight $2$ in $W$. As $\Alt(b)$ is transitive on the $2$-subsets of the coordinates, $W$ contains every vector of weight $2$, hence $E$; and $E$ has codimension $1$.
+\end{proof}
+
+\begin{lemma}[Mar\'oti~{\cite[Cor.~1.2]{Mar02}}]\label{lem:maroti}
+If $P\le\Sym(b)$ is primitive and does not contain $\Alt(b)$, then $|P|<3^b$.
+\end{lemma}
+
+Primitive groups of degree $3$ or $4$ contain the alternating group, so in Lemma~\ref{lem:maroti} necessarily $b\ge5$.
+
+\begin{lemma}[labelling]\label{lem:lab}
+Let $G\in\cC_k(V)$, let $O$ be a $G$-orbit, let $\cB$ be a $G$-invariant partition of $O$ into $b$ parts, and let $K$ be the kernel of $G$ on $\cB$. Then $K\in\cC_k(V)$, $|G|=|G^{\cB}|\cdot|K|$ and $N(K)\le N(G)-(b-1)$. If moreover $Y\ne O$ is a $G$-orbit and $\varphi$ is a $G$-equivariant map from $Y$ to the family of subsets of $\cB$ whose image has $m$ elements, then $N(K)\le N(G)-(b-1)-(m-1)$.
+\end{lemma}
+
+\begin{proof}
+$K\in\cC_k(V)$ by Lemma~\ref{lem:closed}(a). Every $K$-orbit lies in a $G$-orbit; $O$ splits into at least $b$ of them, since each part is $K$-invariant. An element of $K$ fixes every subset of $\cB$, so it preserves each fibre of $\varphi$, and $Y$ splits into at least $m$ $K$-orbits.
+\end{proof}
+
+\section{Large alternating groups on blocks}
+
+We use the following theorem on subgroups of small index in alternating groups.
+
+\begin{dmthm}[Dixon--Mortimer {\cite[Thm.~5.2A]{DM96}}]
+Let $\Omega$ be a set with $n\ge5$ elements, $A=\Alt(\Omega)$, let $r$ be an integer with $1\le r\le n/2$, and let $J_0\le A$ have index $|A:J_0|<\binom nr$. Then one of the following holds:
+\begin{enumerate}[(i)]
+\item $\Alt(\Omega\setminus\Delta)\le J_0\le A_{\{\Delta\}}$ for some $\Delta\subseteq\Omega$ with $|\Delta|<r$, where $A_{\{\Delta\}}$ is the setwise stabilizer of $\Delta$ in $A$;
+\item $n=2m$ is even, $J_0$ is imprimitive with two blocks of size $m$, and $|A:J_0|=\frac12\binom nm$;
+\item one of six exceptional cases, all with $n\le9$.
+\end{enumerate}
+\end{dmthm}
+
+\begin{lemma}[pointing; from {\cite[Thm.~5.2A]{DM96}}]\label{lem:point}
+Let $\cB$ be a set with $b\ge10$ elements, $\Alt(\cB)\le H\le\Sym(\cB)$, and $J\le H$ with $|H:J|<\binom b3$. Then there is a unique set $\Delta=\Delta(J)\subseteq\cB$ with $|\Delta|\le2$ such that $\Alt(\cB\setminus\Delta)\le J$ and $J$ stabilizes $\Delta$ setwise. Moreover $\Delta(J)=\emptyset$ if and only if $J\supseteq\Alt(\cB)$, and $\Delta(hJh^{-1})=h\Delta(J)$ for every $h\in H$.
+\end{lemma}
+
+\begin{proof}
+Put $J_0=J\cap\Alt(\cB)$; then $|\Alt(\cB):J_0|=|\Alt(\cB)J:J|\le|H:J|<\binom b3$. By the Dixon--Mortimer theorem with $\Omega=\cB$ and $r=3\le b/2$, one of its three cases holds. In case (ii), $b$ is even and $|\Alt(\cB):J_0|=\frac12\binom{b}{b/2}$, which is at least $\binom b3$ for every even $b\ge10$ ($126\ge120$ at $b=10$, and the ratio increases with $b$); so case (ii) is impossible. Case (iii) occurs only for $b\le9$. So case (i) holds: $\Alt(\cB\setminus\Delta)\le J_0\le\Alt(\cB)_{\{\Delta\}}$ for some $\Delta$ with $|\Delta|\le2$. Then $\cB\setminus\Delta$ is a $J_0$-orbit with at least $8$ points and every other $J_0$-orbit has at most $2$ points, so $\Delta$ is determined by $J_0$; the same argument applied to any other candidate $\Delta'$ shows $\Delta'=\Delta$. Since $J_0$ is normal in $J$, $J$ permutes the $J_0$-orbits, so it stabilizes $\cB\setminus\Delta$ and $\Delta$. The last two claims follow from uniqueness.
+\end{proof}
+
+\paragraph{Setting.} In Lemmas~\ref{lem:pay} and~\ref{lem:flip}, $k\ge3$, $G\in\cC_k(V)$ (fixed points allowed), $n=|V|$, $N=N(G)$, $A=A_k$, $O\ne V$ is a $G$-orbit, and $\cB$ is a $G$-invariant partition of $O$ into $b\ge10$ parts with $G^{\cB}\supseteq\Alt(\cB)$ and $n<\binom b3$. For $y\in V$ the index of $G_y^{\cB}$ in $G^{\cB}$ is at most $|G:G_y|\le n$, so Lemma~\ref{lem:point} applies to $J=G_y^{\cB}$; put $\Delta_y=\Delta(G_y^{\cB})$. Then $\Delta_{gy}=g\Delta_y$ for $g\in G$. We say that $y$ \emph{points} if $\Delta_y\ne\emptyset$. Informally, $y$ points if fixing $y$ singles out one or two blocks: by Lemma~\ref{lem:point}, $G_y^{\cB}$ then stabilizes the set $\Delta_y$ of one or two blocks and contains $\Alt(\cB\setminus\Delta_y)$. The same definitions apply to every subgroup $L\le G$ for which $O$ is an $L$-orbit and $L^{\cB}\supseteq\Alt(\cB)$.
+
+\emph{Example.} Let $s\ge10$, let $O$ be a set of $s$ points, let $Y$ be the set of $2$-subsets of $O$, and on $V=O\cup Y$ let $a$ be the $3$-structure with $a(S)=1$ for the triples $S=\{x,x',\{x,x'\}\}$ and $a(S)=0$ otherwise. A point of $O$ lies in $s-1$ marked triples and a point of $Y$ in one, so $\Aut(a)$ preserves $O$; every permutation of $O$, acting on $Y$ in the induced way, is an automorphism; and $a$ is twin-free: for $x,x'\in O$ and $z\in O\setminus\{x,x'\}$, the transposition $(x\,x')$ maps the marked triple $\{x,z,\{x,z\}\}$ to an unmarked one; for $y\ne y'$ in $Y$, the transposition $(y\,y')$ maps the marked triple containing $y$ to an unmarked one; and for $x\in O$ and $y\in Y$, the transposition $(x\,y)$ maps a marked triple $\{x,z,\{x,z\}\}$ with $\{x,z\}\ne y$ to the unmarked triple $\{y,z,\{x,z\}\}$, which contains only one point of $O$. So $G=\Aut(a)$ induces $\Sym(O)$ on the orbit $O$, with $\cB$ the partition of $O$ into points, and $n=s+\binom s2<\binom s3$. A point $y=\{x,x'\}\in Y$ lies in only one marked triple, so $G_y$ stabilizes $\{x,x'\}$, and $\Delta_y=\{x,x'\}$: every point of $Y$ points, and $y\mapsto\Delta_y$ is the identity map from $Y$ onto the $2$-subsets of $O$.
+
+\begin{lemma}[a giant orbit is paid twice]\label{lem:pay}
+In the setting, let the parts be single points, so $G^O\supseteq\Alt(O)$ and $s:=|O|=b$, and assume $s\ge k+2$. Then
+\[
+|G|\le s!\cdot A(N-2s+2)\qquad\text{or}\qquad |G|\le (n-s)^{k-2}\, s!\cdot A(N-2s+1).
+\]
+More precisely, the first bound holds if some $y\notin O$ points, and otherwise the second holds.
+\end{lemma}
+
+\begin{proof}
+(a) Suppose $y\notin O$ points, and let $Y=y^G$. The map $y'\mapsto\Delta_{y'}$ on $Y$ is $G$-equivariant, and its image is a $G^O$-orbit of $1$-subsets or of $2$-subsets of $O$. Since $\Alt(O)$ is transitive on both, the image has $s$ or $\binom s2\ge s$ elements. Lemma~\ref{lem:lab} with the partition of $O$ into points, whose kernel is $G_{(O)}$, gives $N(G_{(O)})\le N-2(s-1)$, and $|G|=|G^O|\cdot|G_{(O)}|\le s!\,A(N-2s+2)$.
+
+(b) Suppose no $y\notin O$ points. Take $x\ne x'$ in $O$ and $D$ as in Lemma~\ref{lem:sep}, and write $D=D_O\sqcup\{d_1,\dots,d_r\}$ with $D_O\subseteq O$, $d_i\notin O$ and $r\le k-1$. Put $L_0=G$ and $L_i=(L_{i-1})_{d_i}$. If $L_r^O\supseteq\Alt(O)$, then $G_{(D)}$, which is the pointwise stabilizer of $D_O$ in $L_r$, induces on $O$ a group containing $\Alt(O\setminus D_O)$; as $|O\setminus D_O|\ge s-k+1\ge3$, this group is transitive on $O\setminus D_O\ni x,x'$, contradicting the choice of $D$. So there is a first $t\le r$ with $L_{t-1}^O\supseteq\Alt(O)$ and $L_t^O\not\supseteq\Alt(O)$. Then $O$ is an $L_{t-1}$-orbit, $|L_{t-1}^O:L_t^O|\le n<\binom s3$, and by Lemma~\ref{lem:point} $d_t$ points in $L_{t-1}$. If $d_1,\dots,d_{t-1}$ were all fixed by $G$, then $L_{t-1}=G$ and $d_t$ would point in $G$; so some $d_i$ with $i<t$ is moved by $G$, and since the orbits of $L_{t-1}$ refine those of $G_{d_i}$, which has more orbits than $G$, $N(L_{t-1})\le N-1$. Now $L_{t-1}\in\cC_k(V)$ (Lemma~\ref{lem:closed}(a)) satisfies the setting with the same $n$, $O$ and $\cB$, and $d_t\notin O$ points in it; by part (a), $|L_{t-1}|\le s!\,A(N(L_{t-1})-2s+2)\le s!\,A(N-2s+1)$. Finally $|G:L_{t-1}|=\prod_{i<t}|d_i^{L_{i-1}}|\le(n-s)^{t-1}\le(n-s)^{k-2}$, because each $d_i$ lies outside $O$.
+\end{proof}
+
+For a part $B=\{x,x'\}\in\cB$ of size two and an element $g$ of the kernel $K$ of $G$ on $\cB$, put $c(g)_B=1$ if $g$ exchanges $x$ and $x'$ and $c(g)_B=0$ otherwise. For a subgroup $K'\le K$ the \emph{flip code} $C(K')=\{c(g):g\in K'\}$ is a subspace of $\F_2^{\cB}$, and $g$ acts on $O$ as determined by $c(g)$. We call $c(g)\in\F_2^{\cB}$ the \emph{flip vector} of $g$, and write $e_B$ for the unit vector of $B\in\cB$. For example, in $K_m\square K_2$ with the pairs $\{(i,0),(i,1)\}$ as blocks, the kernel on the pairs is $\{1,\varepsilon\}$, where the exchange $\varepsilon:(i,c)\mapsto(i,1-c)$ has flip vector $\one$; so its flip code is $\langle\one\rangle$, the situation of Lemma~\ref{lem:p6}. If $K'$ is normal in a subgroup $L\le G$, then $C(K')$ is invariant under the permutations of the coordinates induced by $L^{\cB}$.
+
+\begin{lemma}[blocks of size two]\label{lem:flip}
+In the setting, let the parts have two points each, so $|O|=2b$, assume $b\ge k+1$, and let $K$ be the kernel of $G$ on $\cB$. Then one of the following holds:
+\begin{gather*}
+|G|\le b!\,A(N-2b+2),\qquad |G|\le 2(n-2b)\, b!\,A(N-2b+1),\\
+|G|\le (n-2b)^{k-2}\,b!\,A(N-2b+1),\qquad |G|\le 2(n-2b)^{k-1}\,b!\,A(N-2b).
+\end{gather*}
+\end{lemma}
+
+\begin{proof}
+If $y\notin O$ does not point, then $G_y^{\cB}\supseteq\Alt(\cB)$ and $K_y=K\cap G_y$ is normal in $G_y$, so $C(K_y)\in\{0,\langle\one\rangle,E,\F_2^{\cB}\}$ by Lemma~\ref{lem:codes}.
+
+(a) If some $y\notin O$ points, Lemma~\ref{lem:lab} with $\cB$ and $\varphi=\Delta$ on $y^G$ (whose image has at least $b$ elements, as in Lemma~\ref{lem:pay}) gives $N(K)\le N-2b+2$ and $|G|\le b!\,A(N-2b+2)$.
+
+(b) If some $y\notin O$ does not point and has $C(K_y)\subseteq\langle\one\rangle$, then $|K|=|y^K|\cdot|K_y|\le(n-2b)|K_y|$, as $y^K\subseteq V\setminus O$, and $|K_y|=|C(K_y)|\cdot|G_{(O\cup\{y\})}|\le2|G_{(O\cup\{y\})}|$, because an element of $K_y$ acting trivially on $O$ lies in $G_{(O\cup\{y\})}$. The group $G_{(O\cup\{y\})}$ has the $2b$ points of $O$, the point $y$ and at least one orbit inside each $G$-orbit other than $O$ and $y^G$ as orbits, so $N(G_{(O\cup\{y\})})\le N-2b+1$ and $|G|\le b!\cdot 2(n-2b)\cdot A(N-2b+1)$.
+
+(c) Otherwise every $y\notin O$ does not point and has $C(K_y)\supseteq E$; since $O\ne V$, $C(K)\supseteq E$. Call a subgroup $L\le G$ \emph{good} if $L^{\cB}\supseteq\Alt(\cB)$ and the flip code of the kernel of $L$ on $\cB$ contains $E$; then $O$ is an $L$-orbit. $G$ is good. Let $\{x,x'\}=B_i\in\cB$, take $D$ as in Lemma~\ref{lem:sep}, and let $y_1,\dots,y_r$ ($r\le k-1$) be the points of $D$ outside $O$. Put $L_0=G$ and $L_i=(L_{i-1})_{y_i}$. The points of $D\cap O$ meet at most $k-1$ parts other than $B_i$, and $b\ge k+1$, so there is a part $B_j\ne B_i$ disjoint from $D$. If $L_r$ were good, the element of its kernel with flip vector $e_{B_i}+e_{B_j}$ would fix $D$ pointwise and map $x$ to $x'$. So there is a first $t\le r$ such that $L_{t-1}$ is good and $L_t$ is not. In $L_{t-1}$ the point $y_t$ either points, or does not point and then the flip code of the kernel of $L_t$, which is normal in $L_t$ with $L_t^{\cB}\supseteq\Alt(\cB)$, does not contain $E$ and so lies in $\langle\one\rangle$ by Lemma~\ref{lem:codes}. Thus $L_{t-1}$ is in case (a) or case (b) with respect to $y_t$. If $y_1,\dots,y_{t-1}$ were all fixed by $G$, then $L_{t-1}=G$ and $G$ would be in case (a) or (b); so, as in Lemma~\ref{lem:pay}, $N(L_{t-1})\le N-1$. Cases (a) and (b) applied to $L_{t-1}\in\cC_k(V)$ give $|L_{t-1}|\le b!\,A(N-2b+1)$ or $|L_{t-1}|\le 2(n-2b)\,b!\,A(N-2b)$, and $|G:L_{t-1}|=\prod_{i<t}|y_i^{L_{i-1}}|\le(n-2b)^{t-1}\le(n-2b)^{k-2}$, because each $y_i$ lies outside $O$.
+\end{proof}
+
+\begin{lemma}[transitive groups on pairs]\label{lem:p6}
+Let $k\ge3$ and let $G\in\cC_k(V)$ be transitive on $V$, $|V|=2b$, preserving a partition $\cB$ of $V$ into $b\ge k+1$ pairs with $G^{\cB}\supseteq\Alt(\cB)$. Then $|G|\le2\cdot b!$.
+\end{lemma}
+
+\begin{proof}
+The kernel $K$ of $G$ on $\cB$ acts faithfully through its flip code $C(K)$, which is $\Alt(\cB)$-invariant. If $C(K)\supseteq E$, let $\{x,x'\}=B_i\in\cB$ and take $D$ as in Lemma~\ref{lem:sep}. As $b\ge k+1$, some part $B_j\ne B_i$ is disjoint from $D$, and the element of $K$ with flip vector $e_{B_i}+e_{B_j}$ fixes $D$ pointwise and maps $x$ to $x'$, a contradiction. So $C(K)\subseteq\langle\one\rangle$ by Lemma~\ref{lem:codes}, $|K|\le2$, and $|G|\le 2\cdot b!$.
+\end{proof}
+
+\begin{lemma}[large parts]\label{lem:large}
+Let $G\in\cC_k(V)$, let $O$ be a $G$-orbit with a $G$-invariant partition $\cB$ into $b$ parts of size $u$, and let $N=N(G)$. Then $|G|\le b!\,(u!)^b\,A_k(N-bu+1)$.
+\end{lemma}
+
+\begin{proof}
+Let $K$ be the kernel on $\cB$. Then $|K|=|K^O|\cdot|G_{(O)}|$ with $|K^O|\le (u!)^b$, and $G_{(O)}\in\cC_k(V)$ has the $bu$ points of $O$ as fixed points, so $N(G_{(O)})\le N-(bu-1)$. Also $|G^{\cB}|\le b!$.
+\end{proof}
+
+\section{The induction on the potential}\label{sec:induction}
+
+Throughout this section $k\ge3$, $\beta=3/2$, and for $N\ge1$ we write $\theta_N=\beta\sqrt N$. The threshold $\theta_N$ separates two regimes for a giant on $b$ blocks: when $\theta_N\ge\max(9,k+1)$, every $b>\theta_N$ is large enough for the lemmas of Section~3 (the proof of Proposition~\ref{prop:cases} shows $b\ge\max(10,k+2)$ and $\binom b3>2N$), while for $b\le\theta_N$ the crude bound $b!$ on the group induced on the blocks is small enough (Lemma~\ref{lem:ineq}(b),(f)). The value $\beta=3/2$ is one choice for which both regimes work.
+
+\begin{proposition}[case bounds]\label{prop:cases}
+Let $G\in\cC_k(V)$ have no fixed points, $N=N(G)\ge1$ and $n=|V|$, and suppose $\theta_N\ge\max(9,k+1)$. Write $A=A_k$. Then at least one of the following holds; moreover, in the item that holds, every argument of $A$ is at least $0$.
+\begin{itemize}[label=$\bullet$]
+\item[(Q0)] $|G|<3^b A(N-b+1)$ for some $b$ with $5\le b\le N+1$.
+\item[(Q1)] $|G|\le b!\,A(N-b+1)$ for some $b$ with $3\le b\le \theta_N$.
+\item[(Q2)] For some $b>\theta_N$: $|G|\le b!\,A(N-2b+2)$ or $|G|\le (2N)^{k-2}b!\,A(N-2b+1)$.
+\item[(Q3)] For some $b>\theta_N$: $|G|\le Y\,b!\,A(N-\Delta)$ with $(Y,\Delta)$ one of $(1,2b-2)$, $(4N,2b-1)$, $((2N)^{k-2},2b-1)$, $(2(2N)^{k-1},2b)$; or $N=2b-1$ and $|G|\le2\cdot b!$.
+\item[(Q4)] $|G|\le b!\,(u!)^b A(N-bu+1)$ for some $u\ge3$ and $b>\theta_N$.
+\item[(Q5a)] $|G|\le 8A(N-3)$.
+\item[(Q5b)] $|G|<2\cdot 9^{b}A(N-2b+1)$ for some $b\ge5$.
+\item[(Q5c)] $|G|\le 2(b!)^2A(N-2b+1)$ for some $b$ with $3\le b\le \theta_N$.
+\item[(Q5d)] $|G|\le 2X\,A(N-1-\Delta)$, where $X\,A(N-\Delta)$ is one of the right-hand sides of (Q2), of the first alternative of (Q3), or of (Q4), for some $b>\theta_N$.
+\item[(Q6)] $|G|\le 2^N$.
+\end{itemize}
+\end{proposition}
+
+Each item (each alternative of (Q2), and each pair $(Y,\Delta)$ of (Q3), separately) bounds $|G|$ by a factor times a value $A(N-\Delta)$; we call the factor the \emph{multiplier} of the item and $\Delta$ its \emph{drop}. In (Q6) the multiplier is $2^N$ and the drop is $N$ (recall $A(0)=1$); the second alternative of (Q3), $|G|\le2\cdot b!$ with $N=2b-1$, has no factor $A$ and is treated directly in Lemma~\ref{lem:red}.
+
+\begin{proof}
+By Lemma~\ref{lem:closed}(c), $n\le2N$. Every integer $b>\theta_N$ satisfies $b\ge\max(10,k+2)$ and $\binom b3>2N\ge n$: indeed $b>\theta_N\ge\max(9,k+1)$, so $b\ge\max(10,k+2)$, and $b(b-1)(b-2)/6>\frac{8}{9}b^2>2N$ (as $(b-1)(b-2)>\frac{16}{3}b$ for $b\ge9$, and $b^2>\frac94N$). So the giant lemmas apply whenever $b>\theta_N$.
+
+\emph{(S1) Some orbit $O$ has a $G$-invariant partition $\cB$ into $b\ge3$ parts of size $u$ with $G^{\cB}$ primitive} (when $G^O$ is primitive, $\cB$ is the partition into points). Let $K$ be the kernel on $\cB$; by Lemma~\ref{lem:lab}, $|G|\le|G^{\cB}|\,A(N-b+1)$. If $G^{\cB}\not\supseteq\Alt(\cB)$, Lemma~\ref{lem:maroti} gives (Q0). If $G^{\cB}\supseteq\Alt(\cB)$ and $b\le \theta_N$, we get (Q1). Let $G^{\cB}\supseteq\Alt(\cB)$ and $b>\theta_N$. If $u=1$, then $O\ne V$ by Lemma~\ref{lem:no3}, and Lemma~\ref{lem:pay} gives (Q2) (with $n-s\le2N$). If $u=2$ and $O\ne V$, Lemma~\ref{lem:flip} gives the first alternative of (Q3) (with $n\le2N$); if $u=2$ and $O=V$, then $N=2b-1$ and Lemma~\ref{lem:p6} gives the second. If $u\ge3$, Lemma~\ref{lem:large} gives (Q4).
+
+\emph{(S2) Otherwise.} If every orbit has two points, $G$ embeds in $\prod_O\Sym(O)$, of order $2^N$: (Q6). Otherwise there is an orbit $O$ with $|O|\ge3$. It is not primitive (else (S1) with the point partition), and every block system of $O$ on whose blocks $G$ acts primitively has exactly two blocks (three or more would be case (S1)), so it has a system $\{B_1,B_2\}$ of two blocks of size $u=|O|/2\ge2$. Let $K_2=G_{\{B_1\}}$, of index $2$, and $\sigma\in G\setminus K_2$. Then $K_2\in\cC_k(V)$, and $B_1$ and $B_2$ are $K_2$-orbits: an element of $G$ mapping a point of $B_1$ to a point of $B_1$ stabilizes the block $B_1$, so lies in $K_2$, and as $G$ is transitive on $O$, $K_2$ is transitive on $B_1$, and likewise on $B_2$. Hence $N(K_2)\le N-1$. Let $\cB_1$ be a $K_2$-invariant partition of $B_1$ into $b_1\ge2$ parts of size $u_1$ on which $P=K_2^{\cB_1}$ is primitive. Since $K_2$ is normal in $G$, $\sigma\cB_1$ is a $K_2$-invariant partition of $B_2$, and $\cB'=\cB_1\cup\sigma\cB_1$ is a $G$-invariant partition of $O$ into $2b_1$ parts ($\sigma^2\in K_2$). The group $K_2$ acts on $\sigma\cB_1$ as $\sigma^{-1}K_2\sigma=K_2$ acts on $\cB_1$, so $|G^{\cB'}|\le2|P|^2$, and Lemma~\ref{lem:lab} gives $|G|\le2|P|^2A(N-2b_1+1)$. If $b_1=2$, $|P|\le2$: (Q5a). If $P\not\supseteq\Alt(\cB_1)$, then $b_1\ge5$ and $|P|<3^{b_1}$: (Q5b). If $P\supseteq\Alt(\cB_1)$ and $3\le b_1\le \theta_N$: (Q5c). If $P\supseteq\Alt(\cB_1)$ and $b_1>\theta_N$, apply Lemma~\ref{lem:pay} ($u_1=1$), Lemma~\ref{lem:flip} ($u_1=2$; here $B_1\ne V$) or Lemma~\ref{lem:large} ($u_1\ge3$) to $K_2$, its orbit $B_1$ and $\cB_1$, with $N(K_2)\le N-1$, the same $n$ and $A$ non-decreasing; as $|G|=2|K_2|$ this is (Q5d).
+
+The arguments of $A$ are at least $0$ because each is an upper bound for the potential of an existing group. Every $G$ falls under (S1) or (S2).
+\end{proof}
+
+Table~\ref{tab:cases} lists, for each item, the case of the proof it comes from, the lemmas it uses, its multiplier and drop, and the inequality of Appendix~\ref{app:ineq} that bounds the multiplier by $R(N,\Delta)$ in the proof of Theorem~\ref{thm:poly} (Lemma~\ref{lem:red} needs exactly these bounds). The second alternative of (Q3) is treated directly in the proof of Lemma~\ref{lem:red}.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{llllll}
+\hline
+Item & Case of the proof & Lemmas & Multiplier & Drop & Inequality \\
+\hline
+(Q0) & (S1), $G^{\cB}$ not giant & \ref{lem:maroti}, \ref{lem:lab} & $3^b$ & $b-1$ & \ref{lem:ineq}(a) \\
+(Q1) & (S1), giant, $b\le\theta_N$ & \ref{lem:lab} & $b!$ & $b-1$ & \ref{lem:ineq}(b) \\
+(Q2) & (S1), giant, $u=1$ & \ref{lem:pay} & $b!$; $(2N)^{k-2}b!$ & $2b-2$; $2b-1$ & \ref{lem:giantpoly}($\alpha$); (I) \\
+(Q3) & (S1), giant, $u=2$ & \ref{lem:flip}, \ref{lem:p6} & $Y\,b!$ & $2b-2$ to $2b$ & \ref{lem:giantpoly}($\alpha$), (I), (II) \\
+(Q4) & (S1), giant, $u\ge3$ & \ref{lem:large} & $b!\,(u!)^b$ & $bu-1$ & \ref{lem:ineq}(c) \\
+(Q5a) & (S2), $b_1=2$ & \ref{lem:lab} & $8$ & $3$ & \ref{lem:ineq}(d) \\
+(Q5b) & (S2), $P$ not giant & \ref{lem:maroti}, \ref{lem:lab} & $2\cdot9^b$ & $2b-1$ & \ref{lem:ineq}(e) \\
+(Q5c) & (S2), giant, $b\le\theta_N$ & \ref{lem:lab} & $2(b!)^2$ & $2b-1$ & \ref{lem:ineq}(f) \\
+(Q5d) & (S2), giant, $b>\theta_N$ & \ref{lem:pay}, \ref{lem:flip}, \ref{lem:large} & twice (Q2)--(Q4) & one more & \ref{lem:giantpoly}(I), (II); \ref{lem:ineq}(c) \\
+(Q6) & (S2), orbits of size $2$ & -- & $2^N$ & $N$ & \ref{lem:ineq}(d) \\
+\hline
+\end{tabular}
+\caption{The items of Proposition~\ref{prop:cases}. In (Q3), $Y$ and the drop are paired as listed there; in (Q5d) the multiplier is twice one of (Q2), (Q3) (first alternative) or (Q4), and the drop is one more than there.}\label{tab:cases}
+\end{table}
+
+The induction compares each multiplier with the room that the target bound gains when the potential drops. For $0\le\Delta\le N$ put $m=\lfloor N/2\rfloor$ and
+\[
+P(N,\Delta)=\frac{m!}{\lfloor (N-\Delta)/2\rfloor!}.
+\]
+By the definition of $F$, $F(N+1)/F(N-\Delta+1)=\frac{N+1}{N-\Delta+1}\,P(N,\Delta)$; so $P(N,\Delta)$ is, up to the factor $\frac{N+1}{N-\Delta+1}\ge1$, the factor by which $F(N+1)$ exceeds $F(N-\Delta+1)$. This is a product of $J=m-\lfloor(N-\Delta)/2\rfloor\ge\lfloor\Delta/2\rfloor$ consecutive integers, each at least $\lfloor(N-\Delta)/2\rfloor+1\ge(N-\Delta+1)/2$; and $P=J!\binom mJ\ge J!$ is non-decreasing in $\Delta$.
+
+\begin{lemma}[reduction to inequalities]\label{lem:red}
+Let $\phi:\mathbb Z_{\ge0}\to[1,\infty)$ be non-decreasing, $L\ge1$, $B(M)=L\,\phi(M)\,F(M+1)$, and $R(N,\Delta)=B(N)/B(N-\Delta)$ for $0\le\Delta\le N$. Then $B$ is non-decreasing, $R(N,\Delta)$ is non-decreasing in $\Delta$, and
+\[
+R(N,\Delta)\ \ge\ \frac{\phi(N)}{\phi(N-\Delta)}\cdot\frac{N+1}{N-\Delta+1}\cdot P(N,\Delta)\ \ge\ P(N,\Delta).
+\]
+Suppose that $N_0\ge1$ satisfies the following three hypotheses.
+\begin{enumerate}[label=(H\arabic*)]
+\item $A_k(M)\le B(M)$ for every $M<N_0$.
+\item $\theta_N\ge\max(9,k+1)$ for every $N\ge N_0$.
+\item For every $N\ge N_0$, every item of Proposition~\ref{prop:cases} and every admissible value of its parameters, the multiplier $X$ and the drop $\Delta$ of that item satisfy $X\le R(N,\Delta)$ (here $\Delta\le N$, as the argument of $A$ is at least $0$).
+\end{enumerate}
+Then $A_k(N)\le B(N)$ for every $N\ge0$.
+\end{lemma}
+
+\begin{proof}
+$F(M+1)/F(M-\Delta+1)=\frac{M+1}{M-\Delta+1}\,P(M,\Delta)$ by the definition of $F$, which gives the inequality; monotonicity follows. For the second part use induction on $N\ge N_0$. Groups with potential below $N$ are covered by the induction hypothesis and the monotonicity of $B$. Let $H$ have $N(H)=N$; by Lemma~\ref{lem:closed}(c) we may assume that $H$ has no fixed points. In each item of Proposition~\ref{prop:cases}, $|H|\le X\,A_k(N-\Delta)\le X\,B(N-\Delta)\le B(N)$, since every drop $\Delta$ is at least $1$. In (Q6), $|H|\le2^N\le R(N,N)\,B(0)=B(N)$. In the second alternative of (Q3), $|H|\le 2\cdot b!=F(2b)\le B(2b-1)=B(N)$.
+\end{proof}
+
+The inequalities needed for large $N$ are Lemmas~\ref{lem:ineq} and~\ref{lem:giantpoly} in Appendix~\ref{app:ineq}; they are elementary estimates of factorials and binomial coefficients.
+
+\begin{proof}[Proof of Theorems~\ref{thm:poly} and~\ref{thm:main}]
+Let $N_0=N_1(k)$ from Lemma~\ref{lem:giantpoly}, $\phi(M)=(M+1)^{k-2}\ln(M+3)$ (so $\phi(M)\ge\ln3>1$), and
+\[
+L_k=\max\Bigl(1,\ \max_{M<N_0}\frac{A_k(M)}{(M+1)^{k-2}\ln(M+3)\,F(M+1)}\Bigr),
+\]
+which is finite because $A_k(M)\le(2M)!$. Hypothesis (H1) of Lemma~\ref{lem:red} holds by the choice of $L_k$, and (H2) by Lemma~\ref{lem:giantpoly}, as $\theta_N$ increases with $N$. We check (H3) (Table~\ref{tab:cases}). The multipliers of (Q0), (Q1), (Q4), (Q5a), (Q5b), (Q5c), (Q6) and of the (Q4)-branch of (Q5d) are at most $P(N,\Delta)\le R(N,\Delta)$ by Lemma~\ref{lem:ineq}. In (Q2), (Q3) and the remaining branches of (Q5d) the multiplier is $Y\cdot b!$ with $b>\theta_N$, and:
+$Y=1$ with $\Delta=2b-2$ is ($\alpha$); every $Y\in\{(2N)^{k-2},\,4N,\,2,\,2(2N)^{k-2},\,8N\}$ ($(2N)^{k-2}$ from (Q2) and (Q3), $4N$ from (Q3); $2$, $2(2N)^{k-2}$ and $8N$ are the doubles in (Q5d), whose drop is one larger) occurs with $\Delta\ge2b-1$ and is at most $4(2N)^{k-2}$, which is (I) (note $8N\le4(2N)^{k-2}$ for $k\ge3$); and $Y\in\{2(2N)^{k-1},\,4(2N)^{k-1}\}$ ($2(2N)^{k-1}$ from (Q3), $4(2N)^{k-1}$ its double in (Q5d)) occurs with $\Delta\ge2b$, which is (II). Lemma~\ref{lem:red} gives $A_k(N)\le L_k(N+1)^{k-2}\ln(N+3)F(N+1)$ for every $N$, which is Theorem~\ref{thm:poly}. For a twin-free $k$-structure $a$ on $n$ points, $\Aut(a)\in\cC_k(V)$ by Lemma~\ref{lem:closure} and $N(\Aut(a))\le n-1$, and the bound is non-decreasing in $N$; hence $F_k(n)\le L_k n^{k-2}\ln(n+2)F(n)=L_k n^{k-1}\ln(n+2)\lfloor (n-1)/2\rfloor!$, which is Theorem~\ref{thm:main}.
+\end{proof}
+
+\section{Lower bounds, renamings and twin classes of size two}
+
+\begin{proof}[Proof of Proposition~\ref{prop:lower}]
+(a) Let $n=2m$ or $n=2m+1$ with $m\ge3$. On $[m]\times\{0,1\}$ let $\Gamma=K_m\square K_2$: $(i,c)$ and $(j,d)$ are adjacent if $i=j$ and $c\ne d$, or $c=d$ and $i\ne j$. The maps $(i,c)\mapsto(\pi(i),c)$ with $\pi\in\Sym([m])$ and the exchange $(i,c)\mapsto(i,1-c)$ are automorphisms, so $|\Aut(\Gamma)|\ge2\cdot m!$ (with equality for $m\ge3$~\cite[Prop.~25]{CHS26}, as a graph and its complement have the same automorphisms). $\Gamma$ has no twins: for $i\ne j$ the transposition of $(i,0),(j,0)$ maps the edge $\{(i,0),(i,1)\}$ to a non-edge; for $i\ne j$ the transposition of $(i,0),(j,1)$ maps the edge $\{(i,0),(l,0)\}$, $l\notin\{i,j\}$, to a non-edge; and the transposition of $(i,0),(i,1)$ maps $\{(i,0),(j,0)\}$, $j\ne i$, to a non-edge. Let $a(S)=1$ if $S$ is an edge and $a(S)=0$ otherwise. For odd $n$ add a point $w$ with $a(\{w\})=1$ and $a(\{x\})=0$ for every other point $x$; then $w$ is fixed and has no twin. This is a twin-free $k$-structure for every $k\ge2$ with at least $2\cdot m!=T(n)$ automorphisms.
+
+(b) Let $V=\{x_1,x_1',\dots,x_k,x_k'\}$ and call a $k$-set a transversal if it meets every pair $\{x_i,x_i'\}$ once; it is even if it contains an even number of the points $x_i'$. Let $a$ be the indicator of the even transversals on $\cP_{\le k}(V)$. Two points of the same pair lie in no even transversal together, while for $k\ge3$ any two points of different pairs lie in a common even transversal (choose the points of the remaining $k-2\ge1$ pairs to fix the parity). So $\Aut(a)$ preserves the partition into pairs; it lies in $S_2\wr S_k$, and an element of $S_2\wr S_k$ exchanging the points of an odd number of pairs maps even transversals to odd ones. Hence $\Aut(a)$ is Holt's group~\cite{MO118494}: the elements of $S_2\wr S_k$ that exchange an even number of pairs, of order $2^{k-1}k!$. It contains no transposition: a transposition preserving the pairs exchanges the two points of one pair, an odd number. So $a$ is twin-free and $F_k(2k)\ge2^{k-1}k!=2^{k-2}T(2k)$.
+\end{proof}
+
+The coefficients of a multilinear polynomial of degree at most $k$ form a $k$-structure on the variables, so Theorem~\ref{thm:main} bounds from below the number of variable renamings of such a polynomial in which no two variables are interchangeable. For a polynomial $f$ in $x_1,\dots,x_n$ and $\sigma\in\Sym([n])$ write $f^\sigma(x_1,\dots,x_n)=f(x_{\sigma(1)},\dots,x_{\sigma(n)})$.
+
+\begin{corollary}\label{cor:rename}
+Let $k\ge3$ and $n\ge1$, and let $f$ be a multilinear polynomial in $n$ variables over $\mathbb R$ or over $\F_2$, of degree at most $k$, such that $f^{(i\,j)}\ne f$ for all $i\ne j$. Then $f$ has at least $n!/(L_k\,n^{k-1}\ln(n+2)\lfloor (n-1)/2\rfloor!)$ distinct renamings $f^\sigma$. In particular this holds for every Boolean function on $\{0,1\}^n$ that has real multilinear degree at most $k$ or $\F_2$-degree at most $k$ and has no pair of interchangeable variables.
+\end{corollary}
+
+\begin{proof}
+Write $f=\sum_{S}c_S\prod_{i\in S}x_i$ over the sets $S\subseteq[n]$ with $|S|\le k$; the multilinear representation is unique over $\mathbb R$ and over $\F_2$, so $f^\sigma=f$ if and only if $c_{\sigma S}=c_S$ for every $S$. The map $S\mapsto c_S$ is a $k$-structure on $[n]$ whose automorphism group is the stabilizer of $f$, and it is twin-free by hypothesis. The number of distinct renamings is $n!/|\mathrm{Stab}(f)|\ge n!/F_k(n)$, and Theorem~\ref{thm:main} applies. A Boolean function has a unique real multilinear polynomial and a unique multilinear $\F_2$-polynomial, so either degree hypothesis suffices.
+\end{proof}
+
+The number of renamings in Corollary~\ref{cor:rename} is the index $|S_n:S(f)|$ of the invariance group $S(f)$ studied by Clote and Kranakis~\cite{CK91}.
+
+\begin{proposition}\label{prop:ceil}
+For every $n\ge6$ there is a $3$-structure on $n$ points, taking a constant value on the sets with at most two points, whose twin classes have at most two points and whose automorphism group has order at least $2^{\lfloor n/2\rfloor}\lfloor n/2\rfloor!$.
+\end{proposition}
+
+\begin{proof}
+Let $p=\lfloor n/2\rfloor\ge3$, let $M$ be a perfect matching on $2p$ of the points, let $a(S)=0$ for $|S|\le2$, and, for a $3$-set $S$, let $a(S)$ be the number of edges of $M$ inside $S$. Every permutation preserving $M$ is an automorphism, so $|\Aut(a)|\ge2^p p!$. The two points $x,x'$ of an edge of $M$ are twins, since $(x\,x')$ preserves $M$. Points $x,y$ in different edges $\{x,x'\}$, $\{y,y'\}$ are not twins: for a point $z$ of a third edge, $a(\{x,x',z\})=1$ while $a(\{y,x',z\})=0$. For odd $n$ the unmatched point $w$ is not a twin of $x$, since $(w\,x)$ maps $\{x,x',z\}$, of value $1$, to $\{w,x',z\}$, of value $0$. So the twin classes are the edges of $M$ and, for odd $n$, $\{w\}$.
+\end{proof}
+
+\appendix
+
+\section{The inequalities for large potential}\label{app:ineq}
+
+The notation is that of Section~\ref{sec:induction}: $k\ge3$, $\theta_N=\frac32\sqrt N$, $m=\lfloor N/2\rfloor$, and $P(N,\Delta)$, $R(N,\Delta)$ as defined there.
+
+\begin{lemma}[the inequalities without giants]\label{lem:ineq}
+Let $N\ge4000$ and $\theta=\theta_N$. Then
+\begin{enumerate}[(a)]
+\item $3^b\le P(N,b-1)$ for $5\le b\le N+1$;
+\item $b!\le P(N,b-1)$ for $3\le b\le \theta$;
+\item $2\cdot b!\,(u!)^b\le P(N,bu-1)$ for $u\ge3$, $b>\theta$ and $bu-1\le N$;
+\item $8\le P(N,3)$, and $2^N\le P(N,N)$;
+\item $2\cdot 9^b\le P(N,2b-1)$ for $b\ge5$ and $2b-1\le N$;
+\item $2(b!)^2\le P(N,2b-1)$ for $3\le b\le \theta$.
+\end{enumerate}
+\end{lemma}
+
+\begin{lemma}[the giant inequalities, polynomial factor]\label{lem:giantpoly}
+Let $\phi(M)=(M+1)^{k-2}\ln(M+3)$, so that $R(N,\Delta)\ge E(N,\Delta)\,P(N,\Delta)$ with $E(N,\Delta)=\bigl(\frac{N+1}{N-\Delta+1}\bigr)^{k-1}\frac{\ln(N+3)}{\ln(N-\Delta+3)}\ge1$. There is $N_1(k)\ge4000$ with $\theta_{N_1(k)}\ge \max(9,k+1)$ such that for every $N\ge N_1(k)$ and every integer $b>\theta_N$:
+\begin{itemize}[label=$\bullet$]
+\item[($\alpha$)] $b!\le R(N,\Delta)$ whenever $2b-2\le\Delta\le N$;
+\item[(I)] $4(2N)^{k-2}\,b!\le R(N,\Delta)$ whenever $2b-1\le\Delta\le N$;
+\item[(II)] $4(2N)^{k-1}\,b!\le R(N,\Delta)$ whenever $2b\le\Delta\le N$.
+\end{itemize}
+\end{lemma}
+
+
+\begin{proof}[Proof of Lemma~\ref{lem:ineq}]
+We use natural logarithms, $\log j!\ge j\log j-j$ and $\log j!\le j\log j-j+\frac12\log j+1$ for $j\ge1$. Note $\theta\ge94.86$. We prove (b) first, since (f) uses it, then (a), (e), (d) and (c).
+
+(b) Here $J\ge(b-2)/2$ and every factor of $P$ is at least $(N-\theta)/2\ge0.45N$, so it suffices that $\log b!\le\frac{b-2}2\log(0.45N)$. For $b=3,4$ this reads $\log6\le\frac12\log(0.45N)$ and $\log24\le\log(0.45N)$, both true. For $b\ge5$ write $b=t\theta$ with $t\in[5/\theta,1]$, so $\log b=\log t+\log\frac32+\frac12\log N$. By the upper bound for $\log b!$, it suffices that $b\log b-b+\frac12\log b+1\le\frac{b-2}2\log(0.45N)$; dividing by $b$ and using $\frac12\log b\le\frac12\log\theta$, it suffices that
+\[
+\log b-1-\tfrac12\log(0.45N)+\frac{\frac12\log\theta+1+\log(0.45N)}{b}\le0 .
+\]
+Substituting $\log b=\log t+\log\frac32+\frac12\log N$ and $b=\theta t$, this is $f(t)=\log t-c_0+C^*/(\theta t)\le0$, where $c_0=1-\log\frac32+\frac12\log0.45=0.19528\ldots$ and $C^*=\frac12\log \theta+1+\log(0.45N)$. Since $f'(t)=(t-C^*/\theta)/t^2$, $f$ attains its maximum on the interval at an endpoint. At $t=1$ we need $C^*/\theta\le c_0$: at $N=4000$, $C^*=10.77$ and $C^*/\theta=0.114$, and $C^*/\theta\le(1.25\log N+0.405)/(1.5\sqrt N)$, which decreases in $N$. At $t=5/\theta$, $f=\log5-\log \theta-c_0+C^*/5$, which is $-0.98$ at $N=4000$ and has derivative $-\frac14$ with respect to $\log N$.
+
+(f) Factors are at least $(N-2\theta)/2\ge0.45N$ and $J\ge b-1$. By the inequality proved in (b), $2\log b!\le(b-2)\log(0.45N)$, and $\log2\le\log(0.45N)$.
+
+(a) If $b\le N/2$: factors are at least $N/4$ and $J\ge(b-2)/2\ge\frac3{10}b$, and $\frac3{10}b\log(N/4)\ge b\log3$ once $N\ge156$. If $b>N/2$: $J>(N-4)/4$, so $\log P\ge\log J!\ge J(\log J-1)$, which at $N=4000$ is at least $999(\log999-1)>5900>4001\log3\ge b\log3$; the difference grows with $N$, since $\frac14\log\frac{N-4}4>\log3$.
+
+(e) If $2b\le N/2$: factors are at least $N/4$, $J\ge b-1\ge\frac45 b$, and $\frac45 b\log(N/4)\ge\log2+b\log9$ for $b\ge5$ once $N\ge75$. Otherwise $J\ge b-1>(N-4)/4$ and $\log2+b\log9\le\log2+(N+1)\log3$, which is below $\log J!$ by the numbers in (a).
+
+(d) $P(N,3)\ge\lfloor(N-3)/2\rfloor+1>8$. $P(N,N)=m!$ and $\log m!\ge(N/2-1)(\log(N/2-1)-1)\ge 6.6\,(N/2-1)>N\log2$.
+
+(c) Here $J\ge\lfloor(bu-1)/2\rfloor$, so $\log P\ge\log J!\ge g(x)$ with $x=bu/2-1$ and $g(y)=y\log y-y$; and $g(x)\ge g(bu/2)-\log(bu/2)$ by the mean value theorem. Moreover $b\ge95$, and $b^2>\frac94N\ge\frac94(bu-1)$ gives $\kappa:=b/u>2.24$. So
+\begin{gather*}
+\log P\ \ge\ \frac{bu}2\log\frac{bu}2-\frac{bu}2-\log\frac{bu}2,\\
+\log\bigl(2\,b!\,(u!)^b\bigr)\ \le\ \log2+b\log b-b+\tfrac12\log b+1+b\bigl(u\log u-u+\tfrac12\log u+1\bigr).
+\end{gather*}
+Subtracting, the terms with a factor $b$ collect to $b\bigl[(\frac u2-1)\log b-\frac{u+1}2\log u+\frac{1-\log2}2\,u\bigr]$, and with $\log b=\log\kappa+\log u$ this gives
+\begin{gather*}
+\log P-\log\bigl(2\,b!\,(u!)^b\bigr)\ \ge\ b\,h(u,\kappa)-\log\frac{bu}2-\log2-\frac12\log b-1,\\
+h(u,\kappa)=\Bigl(\frac u2-1\Bigr)\log\kappa-\frac32\log u+\frac{1-\log2}{2}\,u.
+\end{gather*}
+$h$ increases in $\kappa$, and $\kappa\ge\max(2.24,95/u)$. For $u=3$, $4$, $5$, $6$ this gives $h\ge0.539$, $1.70$, $2.769$, $3.75$, respectively; for $u\ge7$, $h\ge0.5566u-0.8065-1.5\log u\ge0.17$, increasing in $u$. Since $u<b/2.24$, $\log(bu/2)\le2\log b$, so the right side is at least $0.17\cdot b-2.5\log b-1.7>0$ for every $b\ge95$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:giantpoly}]
+As $R$ is non-decreasing in $\Delta$, it suffices to take the smallest $\Delta$ in each item. Then $J\ge b-1$ in ($\alpha$) and (I), and $J\ge b$ in (II); as $P=m!/(m-J)!$ increases with $J$, $P\ge(b-1)!\binom m{b-1}$, respectively $P\ge b!\binom mb$. So it suffices to prove
+\[
+b\le\tbinom m{b-1}E(N,2b-2),\qquad 4(2N)^{k-2}b\le\tbinom m{b-1}E(N,2b-1),\qquad 4(2N)^{k-1}\le\tbinom mb E(N,2b) .
+\]
+Put $j=m-b+1$ and $b'=b-1$ in the first two, $j=m-b$ and $b'=b$ in the third. Then $j\ge0$, the binomial coefficient is $\binom{j+b'}{j}$, $N-\Delta+1\le2j+2$ (as $N\le2m+1$), and $b'\ge1.5\sqrt N-1\ge1.4\sqrt N$. The logarithm of each left side is at most $\Lambda=(k+1)\log2+(k-1)\log N$, and the logarithm of each right side is at least $\log\binom{j+b'}{j}+\log E(N,\Delta)$. Three ranges:
+\begin{itemize}[label=$\bullet$]
+\item $0\le j\le2k$: here $N-\Delta+1\le4k+2$, so $\log E(N,\Delta)\ge(k-1)\log\frac{N+1}{4k+2}+\log\frac{\ln(N+3)}{\ln(4k+4)}$, and the \emph{slack} (the lower bound for the logarithm of the right side minus $\Lambda$) is at least $\log\ln(N+3)-\log\ln(4k+4)-(k-1)\log(4k+2)-(k+1)\log2$.
+\item $2k<j\le b'$: $E(N,\Delta)\ge1$ and $\binom{j+b'}{j}\ge\binom{j+b'}{2k}\ge\bigl(\frac{b'}{2k}\bigr)^{2k}\ge\bigl(\frac{0.7\sqrt N}{k}\bigr)^{2k}$, so the slack is at least $\log N-2k\log\frac k{0.7}-(k+1)\log2$.
+\item $j>b'$: $E(N,\Delta)\ge1$ and $\binom{j+b'}{b'}\ge\binom{2b'}{b'}\ge2^{b'}$, whose logarithm is at least $1.4\log 2\sqrt N\ge0.97\sqrt N$; the slack is at least $0.97\sqrt N-(k-1)\log N-(k+1)\log2$.
+\end{itemize}
+Each of the three lower bounds, and $\theta_N-\max(9,k+1)$, is positive and increasing for all sufficiently large $N$ (the first because $\log\ln(N+3)$ is unbounded); let $N_1(k)\ge4000$ be such that all four are positive for every $N\ge N_1(k)$.
+\end{proof}
+
+In the first range the factor $\ln(M+3)$ of $\phi$ is what makes the slack positive: with $\phi(M)=(M+1)^{k-2}$ this estimate leaves a negative constant there. Any unbounded non-decreasing $\psi\ge1$ in place of $\ln(M+3)$ would do, with $N_1(k)$ and $L_k$ depending on $\psi$.
+
+\section{An explicit constant for arity three}\label{app:explicit}
+
+In this appendix $k=3$, $\phi(M)=e^{\sqrt M}$, and $R(N,\Delta)\ge e^{\sqrt N-\sqrt{N-\Delta}}\,P(N,\Delta)$.
+
+\begin{lemma}\label{lem:giantexp}
+For every $N\ge4000$ and every integer $b>\theta_N$ with $2b-2\le N$, $16N^2\cdot b!\le R(N,2b-2)$.
+\end{lemma}
+
+\begin{proof}
+With $j=m-b+1\ge0$, $P(N,2b-2)=(b-1)!\binom{j+b-1}{j}$ and $N-2b+2\le2j+1$. So it suffices that $\log16+2\log N+\log b\le\log\binom{j+b-1}{j}+\sqrt N-\sqrt{2j+1}$; the left side is at most $\log16+3\log N$, which is $27.7$ at $N=4000$. The term $\sqrt N-\sqrt{2j+1}$ is non-negative, as $2j+1\le N-2b+3\le N$. If $j\le N/16$, then $\sqrt N-\sqrt{2j+1}\ge\sqrt N-\sqrt{N/8+1}\ge0.64\sqrt N$, which is $40.48$ at $N=4000$ and grows faster than $3\log N$. If $j>N/16$, then $\binom{j+b-1}{j}\ge2^{\min(j,b-1)}$ and $\min(j,b-1)\ge \theta_N-1$ (as $N/16\ge \theta_N$), so the right side is at least $(\theta_N-1)\log2$, which is $65.06$ at $N=4000$ and also grows faster than $3\log N$.
+\end{proof}
+
+The multipliers of (Q2), (Q3) and their doubles in (Q5d) at $k=3$ are $Y\cdot b!$ with $Y\le 2(2N)^2\cdot2=16N^2$ and drop $\Delta\ge2b-2$; so Lemma~\ref{lem:giantexp}, Lemma~\ref{lem:ineq} and the monotonicity of $R$ in $\Delta$ give hypothesis (H3) of Lemma~\ref{lem:red} for every $N>4000$. It remains to handle $N\le4000$.
+
+\paragraph{The recursion.} Let $\mathrm{ok}(N,b)$ mean $b\ge10$ and $\binom b3>2N$. Define $\bar U(M)=0$ for $M<0$, $U(0)=\bar U(0)=1$, and for $N\ge1$ let $U(N)$ be the largest of the following quantities, and $\bar U(N)=\max(\bar U(N-1),U(N))$:
+\begin{enumerate}[(i)]
+\item $2^N$;
+\item for all $b\ge3$, $u\ge1$ with $s=bu\le N+1$: if $b\ge5$, $\min\bigl(3^b\bar U(N-b+1),\,3^b(u!)^b\bar U(N-s+1)\bigr)$; and, unless $u=1$ and $s=N+1$, the minimum of $b!\,\bar U(N-b+1)$, $b!\,(u!)^b\,\bar U(N-s+1)$ and of the following when they apply: $\mathrm{GP}(N,b,N)$ if $u=1$ and $\mathrm{ok}(N,b)$; $2\cdot b!$ if $u=2$, $s=N+1$ and $b\ge5$; $\mathrm{FR}(N,b,N)$ if $u=2$, $s\le N$ and $\mathrm{ok}(N,b)$;
+\item for all $b_1\ge2$, $u_1\ge1$ with $u=b_1u_1\ge2$ and $2u\le N+1$: if $b_1=2$, $\min\bigl(8\bar U(N-3),\,4(u_1!)^2\bar U(N-u)\bigr)$; if $b_1\ge5$, $\min\bigl(2\cdot9^{b_1}\bar U(N-2b_1+1),\,2\cdot3^{b_1}\bar U(N-b_1),\,2\cdot3^{b_1}(u_1!)^{b_1}\bar U(N-u)\bigr)$; if $b_1\ge3$, the minimum of $2(b_1!)^2\bar U(N-2b_1+1)$, $2\,b_1!\,\bar U(N-b_1)$, $2\,b_1!\,(u_1!)^{b_1}\bar U(N-u)$, and of $2\,\mathrm{GP}(N,b_1,N-1)$ if $u_1=1$ and $\mathrm{ok}(N,b_1)$, and $2\,\mathrm{FR}(N,b_1,N-1)$ if $u_1=2$ and $\mathrm{ok}(N,b_1)$;
+\end{enumerate}
+where $\mathrm{GP}(N,s,M)=\max\bigl(s!\,\bar U(M-2s+2),\,(2N-s)\,s!\,\bar U(M-2s+1)\bigr)$ and
+$\mathrm{FR}(N,b,M)=\max\bigl(b!\,\bar U(M-2b+2),\ 4N\,b!\,\bar U(M-2b+1),\ 2N\,b!\,\bar U(M-2b+1),\ 2(2N)^2\,b!\,\bar U(M-2b)\bigr)$.
+The third term of $\mathrm{FR}$, from $(n-2b)^{k-2}\le2N$ in Lemma~\ref{lem:flip}, is dominated by the second and is listed only to match the four bounds of that lemma. Here $\mathrm{GP}(N,s,M)$ is the bound of Lemma~\ref{lem:pay} (a giant on an orbit of $s$ single points) and $\mathrm{FR}(N,b,M)$ the bound of Lemma~\ref{lem:flip} (a giant on $b$ blocks of size two), for a group with $n\le2N$ points and potential at most $M$; $\mathrm{ok}(N,b)$ says that these lemmas apply.
+
+The items match the cases of the proof of Proposition~\ref{prop:cases}, without the threshold $\theta_N$. Item (i) is the case where every orbit has two points, (Q6). Item (ii) is case (S1) with $b$ parts of size $u$: the terms with $3^b$ are the top $G^{\cB}$ that is not a giant (Lemmas~\ref{lem:maroti} and~\ref{lem:lab}, and the bound of Lemma~\ref{lem:large} with $3^b$ in place of $b!$); the other terms are a giant top, with $b!\,\bar U(N-b+1)$ from Lemma~\ref{lem:lab}, $b!\,(u!)^b\,\bar U(N-s+1)$ from Lemma~\ref{lem:large}, and $\mathrm{GP}$, $2\cdot b!$ and $\mathrm{FR}$ from Lemmas~\ref{lem:pay}, \ref{lem:p6} and~\ref{lem:flip}. A case may use whichever of its valid bounds is smallest, hence the minimum within a case; $U(N)$ is the largest value over all cases. Item (iii) is case (S2), with an orbit of $2u$ points split into two blocks, each cut into $b_1$ parts of size $u_1$; every term carries the factor $2=|G:K_2|$. For example, (ii) and (iii) are empty for $N\le2$, so $U(1)=2$ and $U(2)=4$; at $N=3$, (ii) with $b=3$, $u=1$ gives $\min\bigl(3!\,\bar U(1),\,3!\,\bar U(1)\bigr)=12$ and (iii) with $b_1=2$, $u_1=1$ gives $\min\bigl(8\bar U(0),\,4\bar U(1)\bigr)=8$, so $U(3)=\max(2^3,12,8)=12$.
+
+\begin{lemma}\label{lem:rec}
+$A_3(N)\le\bar U(N)$ for every $N\ge0$.
+\end{lemma}
+
+\begin{proof}
+By induction on $N$, it suffices to show $|G|\le U(N)$ for every $G\in\cC_3(V)$ without fixed points and with $N(G)=N\ge1$; by induction every $A_3(M)$ with $M<N$ is at most $\bar U(M)$, and every argument of $\bar U$ above is below $N$. Follow the proof of Proposition~\ref{prop:cases} without the restriction on $\theta_N$. In (S1) with $b$ parts of size $u$: $|G|\le|G^{\cB}|A_3(N-b+1)$ by Lemma~\ref{lem:lab}, and $|G|\le|G^{\cB}|(u!)^bA_3(N-s+1)$ as in Lemma~\ref{lem:large}, with $|G^{\cB}|<3^b$ for a non-giant top and $|G^{\cB}|\le b!$ for a giant; a giant with $u=1$ and $O=V$ does not occur (Lemma~\ref{lem:no3}), and Lemmas~\ref{lem:pay}, \ref{lem:p6} and~\ref{lem:flip} apply under the stated conditions ($n\le2N$; $\mathrm{ok}(N,b)$ gives $b\ge\max(10,k+2)$ and $\binom b3>n$). So $|G|$ is at most every quantity in the minimum for its case. (S2) with an orbit of size $2u$: besides $2|P|^2A_3(N-2b_1+1)$, also $|G|=2|K_2|\le2|P|\,A_3(N-b_1)$, by Lemma~\ref{lem:lab} applied to $K_2$, $B_1$ and $\cB_1$ (potential at most $N-1-(b_1-1)$), and $|G|\le2|P|\,(u_1!)^{b_1}A_3(N-u)$, since $K_2^{B_1}$ has order at most $|P|(u_1!)^{b_1}$ and the pointwise stabilizer of $B_1$ in $K_2$ has potential at most $N-1-(u-1)$; for $b_1=2$, $|K_2^{B_1}|\le 2(u_1!)^2$. The cases with all orbits of size two give (i).
+\end{proof}
+
+\paragraph{Computation.} We evaluated $U(N)$ and $\bar U(N)$ for $0\le N\le600$ directly from (i)--(iii), with every pair $(b,u)$ in (ii) and every pair $(b_1,u_1)$ in (iii) allowed there. All these quantities are integers; one program computed them exactly, and separately written programs computed their logarithms in double precision, with logarithms of factorials from the log-gamma function. We then evaluated $\log R(N,\Delta)-\log X$, where $R(N,\Delta)=e^{\sqrt N-\sqrt{N-\Delta}}F(N+1)/F(N-\Delta+1)$, in double precision, for every $404\le N\le4000$ and the following multipliers $X$ and drops $\Delta$, with every integer parameter in the stated range and $\Delta\le N$: (Q0) $3^b$, $b-1$, for $b\ge5$; (Q1) $b!$, $b-1$, for $3\le b\le \theta_N$; (Q2) $2N\cdot b!$, $2b-2$, and (Q3) $8N^2\cdot b!$, $2b-2$, for $b>\theta_N$ (these dominate all branches of Lemmas~\ref{lem:pay} and~\ref{lem:flip} at $k=3$, by the monotonicity of $R$ in $\Delta$); (Q4) $b!(u!)^b$, $bu-1$, for $u\ge3$ and $b>\theta_N$; (Q5a) $8$, $3$; (Q5b) $2\cdot 9^b$, $2b-1$, for $b\ge5$; (Q5c) $2(b!)^2$, $2b-1$, for $3\le b\le\theta_N$; (Q5d) twice the multipliers of (Q2), (Q3), (Q4) with the drop increased by $1$; (Q6) $2^N$, $N$.
+\begin{itemize}[label=$\bullet$]
+\item $\max_{0\le N\le403}\log\bigl(\bar U(N)/(e^{\sqrt N}F(N+1))\bigr)=12.225874\ldots$, attained at $N=41$, where the largest case of $U(41)$ is item (ii) with $b=9$, $u=1$: a giant on an orbit of $9$ single points, too small for Lemma~\ref{lem:pay}. The maximum over $N\le600$ is the same; the proof uses only $N\le403$, and the range up to $600$ is a check that the maximum is not attained just above $403$.
+\item Every inequality holds for every $404\le N\le4000$. The smallest margin, in the natural logarithm, is $0.0046$ (in (Q1) at $N=405$, $b=30$); at $N=403$ the inequality (Q1) with $b=30$ fails.
+\end{itemize}
+The maximum and all these margins were then recomputed in decimal arithmetic with $50$ significant digits, from logarithms and square roots of integers, each correctly rounded; every computed value is within $10^{-40}$ of the true one, which certifies the maximum and every inequality. The exact recursion and both inequality checks are included, with a README, in the directory \texttt{anc/computations} of the source archive.
+
+\begin{proof}[Proof of Theorem~\ref{thm:explicit}]
+Let $L=e^{12.226}$ and $B(M)=L\,e^{\sqrt M}F(M+1)$. For $M\le403$, $A_3(M)\le\bar U(M)\le B(M)$ by Lemma~\ref{lem:rec} and the computation. For $N\ge404$ we have $\theta_N\ge30.1\ge\max(9,4)$, and $X\le R(N,\Delta)$ holds for every multiplier of Proposition~\ref{prop:cases} by the computation if $N\le4000$, and by Lemmas~\ref{lem:ineq} and~\ref{lem:giantexp} if $N>4000$. Lemma~\ref{lem:red} with $N_0=404$ gives $A_3(N)\le B(N)$ for all $N$. Finally $e^{12.226}<204{,}026<2.1\cdot10^5$, and for $n$ points $N\le n-1$, $F(n)=n\lfloor (n-1)/2\rfloor!$.
+\end{proof}
+
+\section*{AI use}
+
+AI systems are not authors. The author directed the project and is responsible for this note. The results, proofs and text were produced by Anthropic's Claude models. Claude Opus 5.5 drafted the text and found the orbit-potential induction for arity three; a second instance extended it to every arity, made the factor polynomial, and found Corollary~\ref{cor:rename} and Proposition~\ref{prop:ceil}. Separate agents re-derived every proof (Claude Opus 5.5), recomputed the appendix (Claude Sonnet 5.5) and read the note as referees (Claude Opus 5.5); their corrections were applied. An OpenAI model, run through the Codex command-line tool, read a pre-publication draft; every item it raised was checked, and every error it found was repaired. A Google Gemini model, reading the near-final note as a referee, pointed out the sharper factor of Theorem~\ref{thm:poly} and two smaller tightenings; Claude Opus 5.5 proved and applied them. These agent checks are not peer review.
+
+\begin{thebibliography}{99}
+\bibitem{Bab16} L.~Babai, \emph{Graph isomorphism in quasipolynomial time}, arXiv:1512.03547v2, 2016.
+\bibitem{Chu23} D.~Churikov, \emph{On totally $k$-closed nilpotent groups}, arXiv:2312.15456v1, 2023.
+\bibitem{CK91} P.~Clote and E.~Kranakis, \emph{Boolean functions, invariance groups, and parallel complexity}, SIAM J.\ Comput.\ 20 (1991), 553--590.
+\bibitem{CHS26} S.~Cockburn, R.~Hatavets and W.~Swartz, \emph{Twins and co-twins in circulant graphs}, arXiv:2605.14903v2, 2026.
+\bibitem{DVS10} F.~Dalla Volta and J.~Siemons, \emph{On orbit equivalence and permutation groups defined by unordered relations}, arXiv:1010.3536v1, 2010.
+\bibitem{DM96} J.~D.~Dixon and B.~Mortimer, \emph{Permutation Groups}, Graduate Texts in Mathematics 163, Springer, New York, 1996.
+\bibitem{GGM14} D.~Garijo, A.~Gonz\'alez and A.~M\'arquez, \emph{Resolving sets for breaking symmetries of graphs}, arXiv:1401.3686v1, 2014.
+\bibitem{GK19} M.~Grech and A.~Kisielewicz, \emph{Wreath product in automorphism groups of graphs}, arXiv:1910.11811v1, 2019.
+\bibitem{Mar02} A.~Mar\'oti, \emph{On the orders of primitive groups}, J.\ Algebra 258 (2002), 631--640.
+\bibitem{MO118494} \emph{Largest permutation group without 2-cycles or 3-cycles}, MathOverflow question 118494 (January 2013), with answers by D.~F.~Holt, D.~Pasechnik and others, \url{https://mathoverflow.net/questions/118494}.
+\bibitem{Sie82} J.~Siemons, \emph{On partitions and permutation groups on unordered sets}, Arch.\ Math.\ 38 (1982), 391--403.
+\bibitem{Wie69} H.~Wielandt, \emph{Permutation groups through invariant relations and invariant functions}, Lecture Notes, Ohio State University, Columbus, 1969.
+\end{thebibliography}
+
+\end{document}
