@@ -1,0 +1,284 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[shortlabels]{enumitem}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Pseudorandom functions in depth-3 majority circuits and a natural-proofs barrier at threshold depth 3 from ring-LWE},pdfauthor={Timothy Werby}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{assumption}[theorem]{Assumption}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\rnd}[2]{\lfloor #1\rceil_{#2}}
+\newcommand{\MAJ}{\mathrm{MAJ}}
+\newcommand{\LTt}{\widetilde{\mathrm{LT}}}
+\newcommand{\LTh}{\widehat{\mathrm{LT}}}
+\newcommand{\negl}{\mathrm{negl}}
+\newcommand{\poly}{\mathrm{poly}}
+
+\title{Pseudorandom functions in depth-3 majority circuits\\ and a natural-proofs barrier at threshold depth 3\\ from ring-LWE}
+\author{Timothy Werby\\ {\small Independent Researcher, San Francisco}\\ {\small ORCID 0009-0007-6424-8303}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+One output bit of the pseudorandom function of Banerjee, Peikert and Rosen, $x\mapsto\lfloor a\prod_i s_i^{x_i}\rceil_2$ over $\mathbb{Z}[z]/(z^n+1)$, modulo a product of polynomially bounded primes $q_j\equiv1\pmod{2n}$, has, for every key, an explicit polynomial-size $\mathrm{MAJ}\circ\mathrm{MAJ}\circ\mathrm{MAJ}$ circuit. With ring dimension $k^{1+\varepsilon}\le n\le k^{O(1)}$ for input length $k$ and a large enough modulus-to-noise ratio, $2^{\Theta(k\log n)}$, the family is a pseudorandom function under normal-form decision ring-LWE with Gaussian noise. Naor and Reingold, and Chen, Gollakota, Klivans and Meka, call pseudorandom functions in depth-3 threshold circuits open; a 2000 Krause--Lucks report states depth-3 circuits for the Naor--Reingold function, polynomial-size under a further number-theoretic assumption. Under sub-exponential ring-LWE with sub-exponentially many samples, this gives a natural-proofs barrier for polynomial-size depth-3 threshold circuits with polynomial weights, where Vardi and Shamir note none was known. The rounded inner product modulo $2^\ell$ is a polynomial-size $\mathrm{MAJ}\circ\mathrm{MAJ}$ circuit and a weak pseudorandom function under LWE with noise bound $B\le2^{\ell-1}n^{-\omega(1)}$.
+\end{abstract}
+
+\section{Introduction}
+
+How shallow a threshold circuit can compute a pseudorandom function (PRF) has been asked since Naor and Reingold: their number-theoretic PRFs have polynomial-size threshold circuits of depth $5$, Krause and Lucks reduced the depth to $4$, PRFs ``cannot be evaluated in $\mathrm{TC}^0_2$'', and it is open ``whether there exist pseudo-random functions in $\mathrm{TC}^0_3$''~\cite[Sect.~4.2.1]{NR04}. Chen, Gollakota, Klivans and Meka call the question ``a longstanding open question in circuit complexity''~\cite[p.~24]{CGKM22}, and Vardi and Shamir note that no natural-proofs barrier is known for separating threshold depth $3$ from larger depths~\cite[p.~2]{VS20}. Here a threshold circuit is a layered circuit of gates $[\sum_iw_iy_i\ge\theta]$ (Section~\ref{sec:prelim}), and $\mathrm{TC}^0_d$ in the quotations means polynomial size and depth $d$. A PRF computed in a circuit class and secure against large enough distinguishers rules out, by the argument of Razborov and Rudich~\cite{RR97}, a broad kind of lower-bound proof against that class (natural proofs; Section~\ref{sec:natural}).
+
+\emph{Idea.} Banerjee, Peikert and Rosen's ring function $F(x)=\rnd{a\prod_is_i^{x_i}}{p}$~\cite[Def.~5.1]{BPR12} (each coefficient rounded to $p$ levels, Section~\ref{sec:prelim}) becomes, in the Chinese-remainder slots of a modulus $Q=q_1\cdots q_t$ of small primes $q_j\equiv1\pmod{2n}$ (the $tn$ values of an element of $R_Q$ at the roots of $z^n+1$ modulo the $q_j$; Section~\ref{sec:depth3}), a subset sum of discrete logarithms~\cite[Sect.~5.2]{BPR12}, so every slot value is an affine combination of the outputs of one threshold layer; the inverse slot transform and the Chinese-remainder map are linear, so each coefficient of $a\prod_is_i^{x_i}$ is, modulo $Q$, one integer $T_l$ that is a weighted sum of the first layer's outputs plus a constant; and its rounding is a $\pm1$ combination of thresholds of $T_l$. The resulting depth-$3$ circuit has a $\pm1$ output gate, so the theorem of Goldmann, H{\aa}stad and Razborov, made explicit by Goldmann and Karpinski~\cite[Thm.~26]{GHR92}, \cite[Thm.~11]{GK98}, removes the large weights without adding a layer.
+
+\paragraph{Results.} Theorem~\ref{thm:A} gives the depth-3 circuit with explicit upper bounds on gates and weights, and Corollary~\ref{cor:prf3} the PRF in $\MAJ\circ\MAJ\circ\MAJ$ circuits with $P_c(n,k)$ wires (polynomial in $k$ when $n\le k^{O(1)}$) for $n\ge k^{1+\varepsilon}$ and the modulus bounds stated there, with primes from Linnik's theorem (Lemma~\ref{lem:primes}). Section~\ref{sec:wprf} gives the depth-2 weak PRF, Section~\ref{sec:learn} the learning consequences, and Section~\ref{sec:natural} the barrier (Corollary~\ref{cor:nat}) and two consequences through~\cite{CGKM22} and~\cite{FLY21}.
+
+\paragraph{Credit.} The function, its security and its membership in $\mathrm{TC}^0$ through the slot representation are Banerjee, Peikert and Rosen's~\cite[Thms.~3.2, 5.3 and Sect.~5.2]{BPR12}; the weight removal is~\cite{GHR92,GK98}; writing a periodic function of one weighted sum as a $\pm1$ combination of thresholds is the telescoping technique used for periodic symmetric functions~\cite[p.~23]{SRK92}. The rounded inner product as a weak PRF is stated in~\cite[p.~18]{BIPSW18}, and Chen et al.\ build it as a one-hidden-layer ReLU network~\cite[Lemma~4.6]{CGKM22}. Corollary~\ref{cor:nat} is the argument of Razborov and Rudich~\cite[Thm.~4.1]{RR97}; what is new there is its input. Krause and Lucks state in a 2000 report that Naor and Reingold's function has depth-3 unweighted threshold circuits of quasi-polynomial size, and of polynomial size if ``a well believed number theoretic assumption'' holds, and that depth-2 unweighted threshold circuits contain no PRF; for both they cite a technical report listed as submitted, and they give no construction~\cite[p.~5]{KL00}. The same report relates distinguishers to natural proofs~\cite[Thm.~8]{KL00} but states no barrier for depth 3. Their 2001 papers~\cite{KL01a,KL01b} are the published forms, which we could not obtain; Naor and Reingold cite~\cite{KL01a} for depth $4$~\cite[Sect.~4.2.1]{NR04}, and the later works cited above describe depth 3 as open. Beyond~\cite{KL00}, this note gives a different function, from ring-LWE, whose depth-3 circuits have polynomial size with no further assumption (the primes come from Linnik's theorem), with construction and proof, and the barrier with its parameters. To our knowledge, Corollaries~\ref{cor:prf3} and~\ref{cor:nat} are not stated before.
+
+\paragraph{Scope.} Security is against polynomial-time adversaries, except in Corollary~\ref{cor:nat}, which needs sub-exponential hardness; the moduli of the security statements are super-polynomial (in Theorem~\ref{thm:wprf} when $B\ge1$), and the assumptions are not reduced here to worst-case lattice problems in the form used. The key is part of the circuit: each key gives its own circuit (fixed-key complexity).
+
+\section{Preliminaries}\label{sec:prelim}
+
+\paragraph{Circuits.} A threshold gate computes $[\sum_i w_iy_i\ge\theta]$ with integer $w_i,\theta$, where $[P]\in\{0,1\}$ is the truth value of $P$. A threshold circuit is layered of depth $d$ if every gate of layer $j\le d$ reads only gates of layer $j-1$ (layer $0$: inputs and constant $1$); its size is its number of wires. A majority gate of odd fan-in $m$ computes $[\sum y_i\ge m/2]$. A $\MAJ\circ\MAJ$ (respectively $\MAJ\circ\MAJ\circ\MAJ$) circuit is a layered circuit of depth $2$ (respectively $3$) of majority gates, the output gate on top, whose wires may be repeated and whose bottom gates read literals $x_i$, $\neg x_i$ and constants; Lemma~\ref{lem:GK} turns integer weights into such repeated wires.
+
+\begin{lemma}[{\cite[Thm.~26]{GHR92}, \cite[Thm.~11]{GK98}}]\label{lem:GK}
+For every fixed $d\ge1$ there is a polynomial $P_d$ with the following property. Let $C$ be a depth-$d$ threshold circuit with $s$ wires whose weights and thresholds are integers of absolute value at most $W$, and whose output gate has weights in $\{-1,1\}$ and a threshold of absolute value at most $s$. Then a depth-$d$ majority circuit of the kind just described, with at most $P_d(s,\log_2(W+2))$ wires and computing the same function, can be computed from $C$ in time polynomial in $s\log_2(W+2)$.
+\end{lemma}
+\begin{proof}
+For fixed $d$ this is~\cite[Thm.~26]{GHR92}, made explicit in~\cite[Thm.~11]{GK98}, whose construction (p.~13 there) gives $\poly(s,\log W)$ wires and integer weights and thresholds bounded by $\poly(s,\log W)$. Such a gate is a majority gate on repeated wires, negated inputs and constants ($-wy=w(1-y)-w$), and negated gate outputs are pushed down to literals by $\neg\MAJ(u_1,\dots,u_m)=\MAJ(\neg u_1,\dots,\neg u_m)$, $m$ odd, at most doubling each layer; constants needed by a gate of layer $j\ge2$ are supplied by constant gates of layer $j-1$, at most two per layer.
+\end{proof}
+
+\paragraph{PRFs, LWE and ring-LWE~\cite{Reg09,LPR13}.} A keyed family of functions $\{0,1\}^k\to\{0,1\}$, $k=k(n)$, is a \emph{PRF} if every probabilistic polynomial-time oracle algorithm (querying points of its choice: membership queries) has negligible advantage $|\Pr[A^f=1]-\Pr[A^\psi=1]|$ in $n$, $f$ from the family and $\psi$ uniformly random; a \emph{weak PRF} if this holds for algorithms that receive $\poly(n)$ pairs $(x_j,f(x_j))$ with independent uniform $x_j$. For $v\in\Z_q$ with representative $\bar v\in\{0,\dots,q-1\}$, $\rnd{v}{p}=\lfloor p\bar v/q+1/2\rfloor\bmod p$~\cite[Sect.~3]{BPR12}, coefficientwise on $R_q=R/qR$. A distribution $\chi$ on $\Z$ is \emph{$B$-bounded} if $\Pr[|e|>B]$ is negligible~\cite[Sect.~3.1]{BPR12}. \emph{Uniform-secret decision-LWE$_{n,q,\chi}$} asks to distinguish $\poly(n)$ samples $(a_i,\langle a_i,s\rangle+e_i)$, $a_i\in\Z_q^n$ uniform, $e_i\leftarrow\chi$, $s$ uniform, from uniform samples. For $R=\Z[z]/(z^n+1)$ and $\chi$ with independent $D_{\Z,r}$ coefficients, \emph{normal-form decision-RLWE$_{n,Q,\chi}$} asks the same for $(a_i,a_is+e_i)\in R_Q^2$ with secret $s\leftarrow\chi$~\cite[Sect.~2.2]{BPR12}. A problem is \emph{hard} if every polynomial-time algorithm has negligible advantage. In words, LWE asks to tell noisy random linear equations $(a,\langle a,s\rangle+e)$ modulo $q$ from uniform pairs, and ring-LWE is its analog in $R_Q$.
+
+\paragraph{Sampling.} Adversaries know the public parameters ($n$, $k$, the moduli and the output coordinate). For $k\le n$ and $r\le n^c$, a key is sampled in time polynomial in $n$ and $\log_2Q$ within statistical distance negligible in $n$: each $D_{\Z,r}$ coefficient is cut off at $|e|\le rn$ (the rest has probability at most $2e^{-\pi n^2}$~\cite[Sect.~2.3]{Pei16}) and drawn by comparing $n^2$ uniform bits with its cumulative probabilities at the at most $2rn+1$ remaining values, rounded to $n^2$ bits, and a uniform residue modulo $Q$ is a uniform $(n^2+\lceil\log_2Q\rceil)$-bit integer reduced modulo $Q$. So the family with keys sampled this way is a PRF whenever the family is.
+
+\section{A ring-LWE pseudorandom function in depth 3}\label{sec:depth3}
+
+Throughout this section $n$ is a power of $2$, $R=\Z[z]/(z^n+1)$, $q_1<\dots<q_t$ are distinct primes with $q_j\equiv1\pmod{2n}$, $Q=q_1\cdots q_t$, $p\ge2$ and $k\ge1$ are integers. For $a\in R_Q$ and $s_1,\dots,s_k\in R$ put $y(x)=a\prod_{i=1}^ks_i^{x_i}\in R_Q$ and $F(x)=\rnd{y(x)}{p}\in R_p$ for $x\in\{0,1\}^k$, and write $y_l(x)\in\{0,\dots,Q-1\}$ and $o_l(x)\in\Z_p$ for the $l$-th power-basis coefficients ($0\le l<n$).
+
+\begin{theorem}\label{thm:A}
+For every key $(a,s_1,\dots,s_k)$, $F$ is computed by a layered depth-$3$ threshold circuit with
+\begin{enumerate}[(i)]
+\item at most $t\,n\,(k(q_t-2)+1)$ gates in layer $1$, of the form $[S_{j,\sigma}(x)\ge v]$ with $S_{j,\sigma}$ a linear form in $x$ with non-negative integer coefficients at most $k(q_t-2)+1$;
+\item at most $n\,p\,(t\,n\,q_t^2+1)$ gates in layer $2$, of the form $[T_l\ge\theta]$ with $T_l$ a linear form in the outputs of layer $1$ whose coefficients are integers of absolute value less than $Q\,q_t^2$;
+\item $n\,p$ gates in layer $3$ with weights in $\{-1,1\}$, computing the indicators $[o_l(x)=\tau]$ for $0\le l<n$ and $\tau\in\Z_p$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Overview.} Layer 1 writes each slot value of $y(x)$, a function of one integer sum of discrete logarithms, as a sum of thresholds of that sum; layer 2 combines them linearly (inverse slot transform and Chinese remaindering) into an integer $T_l\equiv y_l\pmod Q$ and thresholds $T_l$; layer 3 reads off the rounding.
+
+\emph{Slots.} Since $2n\mid q_j-1$ and $n$ is a power of $2$, the polynomial $z^n+1$ has $n$ distinct roots $\zeta_{j,1},\dots,\zeta_{j,n}$ in $\F_{q_j}$ (the elements of order $2n$), so evaluation $u\mapsto(u(\zeta_{j,\sigma}))_\sigma$ is a ring isomorphism $R_{q_j}\to\F_{q_j}^n$, and $R_Q\cong\prod_jR_{q_j}$. Let $\hat a_{j,\sigma}$ and $\hat s_{i,j,\sigma}$ be the slot values of $a$ and $s_i$. Then the slot value of $y(x)$ is $c_{j,\sigma}(x)=\hat a_{j,\sigma}\prod_i\hat s_{i,j,\sigma}^{x_i}$ in $\F_{q_j}$.
+
+\emph{Layer 1.} Fix a generator $g_j$ of $\F_{q_j}^\times$ and put $Z_j=k(q_j-2)+1$. Let $L_{i,j,\sigma}\in\{0,\dots,q_j-2\}$ be the discrete logarithm of $\hat s_{i,j,\sigma}$ if it is nonzero, and $L_{i,j,\sigma}=Z_j$ if $\hat s_{i,j,\sigma}=0$; let $S_{j,\sigma}(x)=\sum_ix_iL_{i,j,\sigma}$. If no selected $\hat s_{i,j,\sigma}$ is zero, then $S_{j,\sigma}(x)\le k(q_j-2)<Z_j$ and $c_{j,\sigma}(x)=\hat a_{j,\sigma}g_j^{S_{j,\sigma}(x)}$; otherwise $S_{j,\sigma}(x)\ge Z_j$ and $c_{j,\sigma}(x)=0$. So $c_{j,\sigma}(x)=\varphi_{j,\sigma}(S_{j,\sigma}(x))$ with $\varphi_{j,\sigma}(v)=\hat a_{j,\sigma}g_j^{v}$ for $v<Z_j$ and $\varphi_{j,\sigma}(v)=0$ for $v\ge Z_j$, values read as integers in $\{0,\dots,q_j-1\}$, and
+\[
+c_{j,\sigma}(x)=\varphi_{j,\sigma}(0)+\sum_{v=1}^{Z_j}\bigl(\varphi_{j,\sigma}(v)-\varphi_{j,\sigma}(v-1)\bigr)\,[S_{j,\sigma}(x)\ge v].
+\]
+These are $Z_j\le k(q_t-2)+1$ gates per pair $(j,\sigma)$, at most $tn(k(q_t-2)+1)$ in all, with weights $L_{i,j,\sigma}\le Z_j$.
+
+\emph{Layer 2.} Let $M_j=(\zeta_{j,\sigma}^l)_{\sigma,l}$ be the evaluation matrix over $\F_{q_j}$ (a Vandermonde matrix with distinct nodes, so invertible), and let $(M_j^{-1})_{l,\sigma}$ be read in $\{0,\dots,q_j-1\}$. The integer $Y_{j,l}=\sum_\sigma(M_j^{-1})_{l,\sigma}c_{j,\sigma}$ lies in $[0,n(q_j-1)^2]$ and is congruent to $y_l$ modulo $q_j$. Let $u_j\in\{1,\dots,q_j-1\}$ be the inverse of $Q/q_j$ modulo $q_j$ and $E_j=(Q/q_j)u_j<Q$; then $E_j\equiv1\pmod{q_j}$ and $E_j\equiv0\pmod{q_i}$ for $i\ne j$, so the integer
+\[
+T_l=\sum_{j=1}^tE_jY_{j,l}\ \in\ [0,\;Q\,t\,n\,q_t^2)
+\]
+satisfies $T_l\equiv y_l\pmod Q$. Substituting the expansion of $c_{j,\sigma}$, $T_l$ is a constant $\kappa_l\in[0,Qtnq_t^2)$ plus a linear form in the layer-1 outputs with coefficients $E_j(M_j^{-1})_{l,\sigma}(\varphi_{j,\sigma}(v)-\varphi_{j,\sigma}(v-1))$, of absolute value less than $Q\cdot q_t\cdot q_t$.
+
+\emph{Layer 3.} Write $T_l=\rho Q+y_l$ with $0\le\rho\le tnq_t^2$. For $\tau\in\{1,\dots,p-1\}$, $o_l=\tau$ holds if and only if $y_l\in[(\tau-\frac12)Q/p,(\tau+\frac12)Q/p)$, and $o_l=0$ if and only if $y_l\in[0,\frac{Q}{2p})\cup[(p-\frac12)Q/p,Q)$. Hence each indicator $[o_l=\tau]$, as a function of the integer $T_l\in[0,Qtnq_t^2)$, is the indicator of a union of disjoint, pairwise non-adjacent integer intervals whose endpoints other than $0$ and $Qtnq_t^2$ lie in the set $\Theta_l=\{\rho Q+\lceil(\tau'-\frac12)Q/p\rceil:\ 0\le\rho\le tnq_t^2,\ 1\le\tau'\le p\}$, of size at most $p(tnq_t^2+1)$. Layer 2 consists of the gates $[T_l\ge\theta]$ with $\theta\in\Theta_l$, $0<\theta<Qtnq_t^2$ and $0\le l<n$ (an endpoint $0$ gives the constant $1$, an endpoint at least $Qtnq_t^2$ the constant $0$), written as $[T_l-\kappa_l\ge\theta-\kappa_l]$ with $|\theta-\kappa_l|<Qtnq_t^2$: at most $np(tnq_t^2+1)$ gates. An interval $[\alpha,\beta)$ contributes $[T_l\ge\alpha]-[T_l\ge\beta]$ (a term with $\alpha=0$ is the constant $1$, and an endpoint above the range of $T_l$ gives the constant $0$). Since the intervals are disjoint, the sum of these terms is $[o_l=\tau]\in\{0,1\}$; as the intervals are non-adjacent, each gate $[T_l\ge\theta]$ occurs in at most one term. The output gate is $[\sum\pm[T_l\ge\theta]\ge 1-c]$, $c\in\{0,1\}$ the constant part, with weights $\pm1$.
+\end{proof}
+
+For one output bit and $p=2$ only the gates of one coefficient $l$ are needed: at most $tn(k(q_t-2)+1)$ gates in layer $1$, at most $2(tnq_t^2+1)$ in layer $2$, and one output gate $[o_l=1]$, that is $[Q/4\le y_l<3Q/4]$.
+
+\begin{corollary}\label{cor:prf3}
+Let $c\ge1$, $\varepsilon>0$, $1\le r=r(n)\le n^c$, and let $\chi$ be the distribution on $R$ whose power-basis coefficients are independent samples of $D_{\Z,r}$. Suppose $q_t\le(nk)^c$, $t\le(nk)^c$, $p=2$, $n\ge k^{1+\varepsilon}$, $\log_2Q\le c\,k\log_2(nk)$ and
+\[
+Q\ \ge\ 2k\bigl(r\sqrt n\cdot\omega(\sqrt{\log n})\bigr)^k\cdot n^{\omega(1)}.
+\]
+Fix $l\in\{0,\dots,n-1\}$ and let $F^{(l)}_{a,s}(x)=o_l(x)\in\{0,1\}$ be one output bit.
+\begin{enumerate}[(i)]
+\item There is a polynomial $P_c$ with non-negative coefficients, depending only on $c$, such that for every key $F^{(l)}_{a,s}$ is computed by an explicit $\MAJ\circ\MAJ\circ\MAJ$ circuit (negated literals and constants allowed) with at most $P_c(n,k)$ wires.
+\item With $a\in R_Q$ uniform and $s_1,\dots,s_k\leftarrow\chi$ independent, the family $\{F^{(l)}_{a,s}\}$ is a PRF (security parameter $n$, membership queries) if normal-form decision-RLWE$_{n,Q,\chi}$ is hard.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(i) The circuit of Theorem~\ref{thm:A} for one output bit has at most $tnkq_t$ gates in layer $1$, each with $k$ wires, at most $2(tnq_t^2+1)$ gates in layer $2$, each reading all of layer $1$, and one output gate with weights $\pm1$ and threshold in $\{0,1\}$. So it has $s\le\poly_c(n,k)$ wires, and its weights and thresholds are integers of absolute value at most $W=Qtnq_t^2\le q_t^{t+2}tn$, so $\log_2(W+2)\le\poly_c(n,k)$. Lemma~\ref{lem:GK} with $d=3$ gives the explicit majority circuit with $\poly_c(n,k)$ wires.
+
+(ii) Banerjee, Peikert and Rosen prove that for $\chi$ as above and any integer $q\ge p\cdot k(r\sqrt n\cdot\omega(\sqrt{\log n}))^k\cdot n^{\omega(1)}$ the family $x\mapsto\rnd{a\prod_is_i^{x_i}}{p}$ is pseudorandom if normal-form decision-RLWE$_{n,q,\chi}$ is hard~\cite[Thm.~5.3 and Sect.~2.2]{BPR12}; no primality of $q$ is required. Take $q=Q$, $p=2$; one coordinate of a uniformly random function into $R_2$ is a uniformly random Boolean function.
+\end{proof}
+
+\begin{lemma}[Primes]\label{lem:primes}
+There are absolute constants $C_0,L$ such that for all $n,t\ge1$ the $t$ least primes $q\equiv1\pmod{2n}$ with $q>2nt$ are all below $C_0(24n^2t)^L$.
+\end{lemma}
+
+\begin{proof}
+By Linnik's theorem~\cite{Lin44}, in the form stated in~\cite[Thm.~2.2]{DKSS08}, there are absolute constants $C_0,L$ such that for coprime $d,m$ the least prime $p\equiv d\pmod m$ is below $C_0m^L$. By Bertrand's postulate there is a prime $r$ with $4nt+1<r\le8nt+4$; let $m=2nr\le24n^2t$. The $t$ residues $d_i=1+2n(t+i)$, $1\le i\le t$, are distinct, lie in $(2nt,r)$, are $\equiv1\pmod{2n}$ and are coprime to $m$. The least prime $p_i\equiv d_i\pmod m$ satisfies $p_i\equiv1\pmod{2n}$, $p_i\ge d_i>2nt$ and $p_i<C_0m^L$, and the $p_i$ are distinct.
+\end{proof}
+
+So for $t\le(nk)^c$ and $nk\ge2$ the primes can be chosen with $q_t\le(nk)^{c'}$, $c'$ depending only on $c$; they are found in time polynomial in $nk$ by testing the integers below that bound. If $r\le n^c$ and $k\ge\log_2n$, and $t$ is the least integer with $t\log_2(2n)$ at least the base-2 logarithm of the lower bound on $Q$ (with $\omega(\sqrt{\log n})$ and $n^{\omega(1)}$ read as $\log_2n$ and $n^{\log_2n}$), then, as every prime exceeds $2nt$, these primes meet all hypotheses of Corollary~\ref{cor:prf3} on $q_t$, $t$ and $Q$ for all large $n$, with a constant depending only on $c$ in place of $c$.
+
+\begin{remark}\label{rem:dim}
+The proof of Corollary~\ref{cor:prf3} does not use $n\ge k^{1+\varepsilon}$ (only $k\le\poly(n)$) or the upper bound on $\log_2Q$; they keep the assumption plausible. Some bound of $k$ in terms of $n$ is needed: for $n\ge8$ with the factors $\omega(\sqrt{\log n})$ and $n^{\omega(1)}$ at least $1$, and $k\ge10n/\log_2n$, the lower bound on $Q$ gives $\log_2Q\ge2n+2\log_2r+3\log_2n+8$, and then a nonzero $(u,w)\in R^2$ with $ua+w\equiv0\pmod Q$ of length at most $2^n\sqrt n\,Q^{1/2}$, found in time polynomial in $n$ and $\log_2Q$ by the algorithm of Lenstra, Lenstra and Lov\'asz~\cite[Prop.~1.11]{LLL82}, makes the constant coefficient of $ub$ small for $b=as+e$ and not for uniform $b$ (for which it is uniform on a subgroup of $\Z_Q$ of step at most $2^n\sqrt n\,Q^{1/2}$, as $u\not\equiv0\pmod Q$), which breaks the assumption from one sample when $\log_2Q\le\poly(n)$. With $n\ge k^{1+\varepsilon}$, $r\le n^c$ and $\log_2Q\le ck\log_2(nk)$ the ratio $Q/r$ is $2^{\Theta(k\log n)}=2^{O(n^{1/(1+\varepsilon)}\log n)}$.
+\end{remark}
+
+
+\section{A weak pseudorandom function in depth 2}\label{sec:wprf}
+
+Throughout this section $n$ is the security parameter, $\ell=\ell(n)$ is an integer with $2\le\ell\le\poly(n)$, $q=2^\ell$ and $N=n\ell$. An input $x\in\{0,1\}^N$, indexed as $x_{i,b}$ ($1\le i\le n$, $0\le b<\ell$), is read as $a\in\Z_q^n$ with $a_i=\sum_bx_{i,b}2^b$; this is a bijection, so uniform $x$ gives uniform $a$. For $s\in\Z_q^n$ let
+\[
+F_s(x)=\rnd{\langle a,s\rangle}{2}=[\,q/4\le v<3q/4\,],\qquad v=\langle a,s\rangle\bmod q\in\{0,\dots,q-1\}.
+\]
+
+\begin{theorem}\label{thm:wprf}
+Let $\chi$ be an efficiently sampleable $B$-bounded distribution over $\Z$ with $q\ge2B\cdot n^{\omega(1)}$, and let the key $s\in\Z_q^n$ be uniform.
+\begin{enumerate}[(a)]
+\item If uniform-secret decision-LWE$_{n,q,\chi}$ is hard, then $\{F_s\}$ is a weak PRF.
+\item For every key, with $c_{i,b}=2^bs_i\bmod q\in\{0,\dots,q-1\}$ and $S(x)=\sum_{i,b}c_{i,b}x_{i,b}$,
+\[
+F_s(x)=\Bigl[\sum_{r=0}^{N-1}\bigl([S(x)\ge rq+q/4]-[S(x)\ge rq+3q/4]\bigr)\ge1\Bigr],
+\]
+a depth-$2$ threshold circuit with $2N$ bottom gates (each reading all $N$ inputs, with weights less than $2^\ell$) and one output gate with weights $\pm1$ and threshold $1$.
+\item There is a polynomial $P$ such that for every key $F_s$ is computed by an explicit $\MAJ\circ\MAJ$ circuit (negated literals and constants allowed) with at most $P(N)$ wires.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(b) Since $\langle a,s\rangle=\sum_{i,b}x_{i,b}2^bs_i\equiv S(x)\pmod q$, we have $v=S\bmod q$. As $0\le S\le N(q-1)<Nq$, write $S=rq+v$ with $0\le r<N$; then $F_s=1$ if and only if $S\in[rq+q/4,\,rq+3q/4)$ for this $r$. These $N$ intervals are disjoint ($q/4$ is an integer since $\ell\ge2$), and $[\alpha\le S<\beta]=[S\ge\alpha]-[S\ge\beta]$, so the sum in (b) is $0$ or $1$ and equals $F_s(x)$.
+
+(c) The circuit of (b) has $s=2N\cdot N+2N$ wires, weights and thresholds at most $W=Nq\le 2^{\poly(n)}$, and an output gate with weights $\pm1$ and threshold $1$. Lemma~\ref{lem:GK} with $d=2$ gives the claim, as $\log W\le\ell+\log N$ and $n\le N$.
+
+(a) Uniform $x$ gives uniform $a$, so $m$ examples $(x_j,F_s(x_j))$ are, after the bijection, $m$ samples of decision-LWR$_{n,q,2}$, which is at least as hard as decision-LWE$_{n,q,\chi}$ for $q\ge2B\cdot n^{\omega(1)}$~\cite[Thm.~3.2]{BPR12}. The uniform LWR distribution on $\Z_q^n\times\Z_2$ (with $\rnd{u}{2}$ uniform for uniform $u$, as $q$ is even) differs from $m$ examples of a random function only when two of the $a_j$ coincide, with probability at most $\binom m22^{-N}$.
+\end{proof}
+
+For $B\ge1$, Theorem~\ref{thm:wprf}(a) has content only for $\ell<2n+2\log_2B+3\log_2n+8$, beyond which the attack of Remark~\ref{rem:dim} on $2n$ samples breaks LWE; we read it with $\ell\le n^{1-\varepsilon}$. $\{F_s\}$ is not a PRF against membership queries: on inputs with $x_{i,b}=0$ for $b<\ell-1$, $F_s(x)=\sum_ix_{i,\ell-1}s_i\bmod2$ is linear.
+
+\emph{Least depth.} For input length $N$ that tends to infinity and is at most polynomial in $n$, functions of $O(1)$ halfspaces are learnable under the uniform distribution to any constant accuracy in polynomial time~\cite[Thm.~1]{KOS02}, hence not weak PRFs~\cite[Prop.~12]{BR17}; in particular no single threshold gate is one~\cite[p.~38]{BR17}. Karchmer proves that no encoded-input weak PRF is evaluated by a $\MAJ\circ\mathrm{THR}$ circuit~\cite[Thm.~1.7]{Kar24}; there the circuit takes key and input together, which he distinguishes from fixed-key complexity~\cite[Sect.~7.1]{Kar24}, so it does not bear on Theorem~\ref{thm:wprf}.
+
+\section{Hardness of learning}\label{sec:learn}
+
+A learner for a class $\mathcal C_N$ of Boolean functions on $\{0,1\}^N$ has \emph{approximation error} $\delta$ if, given access to $f\in\mathcal C_N$, it outputs a predictor $h$ with $\Pr[h(x)\ne f(x)]\le\delta$ for uniform $x$, the probability also over the learner's coins and examples~\cite[Sect.~6.1]{BR17}. If a learner of size $t$ (counting one evaluation of its predictor) with approximation error $\frac12-\gamma$ exists for a class containing a family, then the family is not a $(t+O(N),\gamma-t2^{-N})$-PRF, or weak PRF if the learner uses only random examples~\cite[Prop.~12]{BR17}.
+
+\begin{corollary}\label{cor:learn}
+(a) Let $\ell,q,N,\chi,B$ be as in Theorem~\ref{thm:wprf} and $P$ the polynomial of Theorem~\ref{thm:wprf}(c). If a polynomial-time learner from uniform random examples has approximation error at most $\frac12-1/\poly(N)$ for the functions of $\MAJ\circ\MAJ$ circuits with at most $P(N)$ wires, then uniform-secret decision-LWE$_{n,q,\chi}$ is not hard.
+(b) Let $k=\lfloor\sqrt n\rfloor$ and let the parameters satisfy Corollary~\ref{cor:prf3} with constant $c$. If a polynomial-time learner with membership queries has approximation error at most $\frac12-1/\poly(k)$ for the functions of $\MAJ\circ\MAJ\circ\MAJ$ circuits with at most $P_c((k+1)^2,k)$ wires on $\{0,1\}^k$, then normal-form decision-RLWE$_{n,Q,\chi}$ is not hard.
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{thm:wprf}(c), respectively Corollary~\ref{cor:prf3}(i) with $k^2\le n<(k+1)^2$, the family lies in the class, and the learner gives a distinguisher with advantage at least $1/\poly-\poly\cdot2^{-N}$, respectively $1/\poly-\poly\cdot2^{-\lfloor\sqrt n\rfloor}$~\cite[Prop.~12]{BR17}, contrary to Theorem~\ref{thm:wprf}(a), respectively Corollary~\ref{cor:prf3}(ii).
+\end{proof}
+
+Related results: distribution-free hardness for depth-2 majority circuits from lattice problems~\cite[Thm.~1.3]{KS09}, quantum learners~\cite{AGS21}, one-hidden-layer ReLU networks under the uniform distribution from learning with rounding at polynomial moduli~\cite[Cor.~5.3]{CGKM22}, and constant-depth threshold circuits with membership queries from factoring~\cite{Kha93}.
+
+\section{A natural-proofs barrier at depth 3}\label{sec:natural}
+
+In this section $k=N$, $p=2$, $l$ is fixed and $F=F^{(l)}_{a,s}$; $Q$ is odd. For an oracle circuit $A$ let $\mathrm{Adv}_F(A)=|\Pr[A^{F}=1]-\Pr[A^{\psi}=1]|$, with $a\in R_Q$ uniform, $s_1,\dots,s_N\leftarrow\chi$ and $\psi$ a uniformly random function $\{0,1\}^N\to\{0,1\}$, and let $\varepsilon(T',M)$ be the largest advantage of a circuit with $T'$ gates in distinguishing $M$ samples of normal-form decision-RLWE$_{n,Q,\chi}$ from uniform.
+
+\begin{lemma}[Security loss at $M$ queries]\label{lem:qbpr}
+There is a polynomial $P_0$ such that for every $r\ge1$ and $\vartheta\ge1$, with $B=N(r\sqrt n\,\vartheta)^N/\sqrt n$, every oracle circuit $A$ with $T$ gates that queries a fixed set of at most $M$ points satisfies
+\[
+\mathrm{Adv}_F(A)\ \le\ 2N\cdot\varepsilon\bigl(T+M\cdot P_0(n,N,\log_2Q),\,M\bigr)+\frac{4M(2B+1)}{Q}+\frac{M}{2Q}+nN^2\,2^N e^{-\pi\vartheta^2}.
+\]
+\end{lemma}
+
+\begin{proof}
+We make the proof of~\cite[Thms.~5.2, 5.3]{BPR12} explicit: the exact products are replaced by noisy ones, whose noise the rounding hides except at a few residues, and the noisy products by random ones, level by level. Write $G(x)=a\prod_is_i^{x_i}$, so $F(x)=\rnd{G(x)_l}{2}$. As in~\cite[Def.~5.4]{BPR12}, draw independent $e_{x'}\leftarrow\chi$ for the strings $x'$ of length less than $N$ and put $\tilde G(\epsilon)=a$, $\tilde G(x',x_i)=\tilde G(x')s_i^{x_i}+x_ie_{x'}$; then $\tilde G(x)-G(x)=\sum_{i:\,x_i=1}e_{x_1\cdots x_{i-1}}\prod_{j>i}s_j^{x_j}$~\cite[proof of Lemma~5.5]{BPR12}.
+
+\emph{Error growth.} For fixed $u\in R$ and $s\leftarrow\chi$, each coefficient of $us$ is $\langle v,s\rangle$ with $v$ a signed permutation of the coefficients of $u$; the coefficient vector of $s$ is subgaussian with parameter $r$~\cite[Sect.~2.3]{Pei16}, so $|\langle v,s\rangle|\le\vartheta r\|u\|$ except with probability $2e^{-\pi\vartheta^2}$. By induction, every coefficient of a product of $K$ independent samples of $\chi$ is at most $\vartheta r(\vartheta r\sqrt n)^{K-1}=(r\sqrt n\,\vartheta)^K/\sqrt n$ in absolute value, except with probability $2nKe^{-\pi\vartheta^2}$. Over all $x$, the products $e_{x_1\cdots x_{i-1}}\prod_{j>i}s_j^{x_j}$ are at most $N2^{N-1}$ products of at most $N$ samples; let FAIL be the event that one has a coefficient above $(r\sqrt n\,\vartheta)^N/\sqrt n$. Then $\Pr[\mathrm{FAIL}]\le nN^22^Ne^{-\pi\vartheta^2}$, and off FAIL every coefficient of $\tilde G(x)-G(x)$ lies in $[-B,B]$ for every $x$ (all inputs at once).
+
+\emph{Games.} Call $v\in\Z_Q$ \emph{bad} if $v-\lfloor B\rfloor,\dots,v+\lfloor B\rfloor$ do not all have the same rounding $\rnd{\cdot}{2}$; as the rounding changes value at two places, at most $2(2B+1)$ residues are bad. Let $H_0$ answer each query $x$ by $F(x)$; $H_1$ by $\rnd{\tilde G(x)_l}{2}$, stopping with output $0$ at the first query with $\tilde G(x)_l$ bad; $H_2$ as $H_1$ with a uniformly random $U:\{0,1\}^N\to R_Q$ in place of $\tilde G$; $H_3$ as $H_2$ without stopping; and $H_4$ by $\psi$. Coupling key, errors and coins, off FAIL the games $H_0$ and $H_1$ give the same answers until $H_1$ stops. The output and the stopping probability of $H_1$ and $H_2$ differ by at most the advantage $\eta$ of a circuit with $T+M\cdot\poly(n,N,\log Q)$ gates (the simulator's own random choices, errors $e_{x'}$, the uniform values of earlier levels and the later $s_j$, are fixed by averaging, and each queried prefix is wired to its sample) in telling $\tilde G$ from $U$. $H_2$ stops with probability at most $2M(2B+1)/Q$, and differs from $H_3$ only then; and $H_3$ differs from $H_4$ by at most $M/(2Q)$, as for odd $Q$ a uniform residue rounds to $1$ with probability $\frac12\pm\frac1{2Q}$. So $\mathrm{Adv}_F(A)\le2\eta+4M(2B+1)/Q+\Pr[\mathrm{FAIL}]+M/(2Q)$. Finally $\eta\le N\cdot\varepsilon(T+M\cdot P_0(n,N,\log_2Q),M)$ by the hybrid over the $N$ levels of~\cite[proof of Thm.~5.6]{BPR12}: at level $i$ a fresh normal-form RLWE sample $(a_{x'},b_{x'})$ with secret $s_i$ answers $(x',0)$ by $a_{x'}$ and $(x',1)$ by $b_{x'}$.
+\end{proof}
+
+Following Razborov and Rudich~\cite[Sect.~2]{RR97}, a property $(C_N)$, $C_N$ a set of Boolean functions on $\{0,1\}^N$, is \emph{P/poly-natural} if it contains a property $(C^*_N)$ such that, for some constants $a_1,b_1>0$ and all sufficiently large $N$, membership in $C^*_N$ of a function given by its truth table of length $2^N$ is decided by circuits with at most $2^{b_1N}$ gates, and $|C^*_N|\ge2^{-a_1N}2^{2^N}$. It is \emph{useful against} a class $\Lambda$ if every sequence $(f_N)$ with $f_N\in C_N$ for infinitely many $N$ lies outside $\Lambda$. In words, $C^*_N$ holds at least a $2^{-a_1N}$ fraction of all truth tables and is recognized by circuits of size polynomial in the truth-table length, and usefulness says that holding the property for infinitely many $N$ certifies that a sequence is outside $\Lambda$. Let $\mathcal T_3[S]$ be the set of functions on $\{0,1\}^N$ computed by layered depth-$3$ threshold circuits in the sense of~\cite[Sect.~2]{VS20} (every gate, the output included, computes $[w^{\mathsf T}y+b>0]$ with integer weights) with at most $S$ nonzero weights, all weights and biases of absolute value at most $S$; and $\mathcal T_3$ the class of sequences $(f_N)$ with $f_N\in\mathcal T_3[N^c]$ for some $c$ and all large $N$.
+
+\emph{Majority circuits in $\mathcal T_3$.} A layered $\MAJ\circ\MAJ\circ\MAJ$ circuit with $S$ wires lies in $\mathcal T_3[S+1]$: a majority gate of odd fan-in $\mu$ is $[\sum_hy_h-(\mu-1)/2>0]$, a negated literal $1-x_h$ and constants move into the bias, and weights are multiplicities.
+
+\begin{assumption}[Sub-exponential ring-LWE, SR\,{$[\varepsilon_0]$}]\label{ass:i}
+Let $\varepsilon_0\in(0,\frac12)$. For a constant $\kappa\ge4$ and an integer $N\ge2$, the parameters $P_\kappa(N)$, used at input length $N$, are: $n$ the least power of $2$ with $n\ge(\kappa N)^{1/\varepsilon_0}$, $r=\sqrt n\,\log_2n$, $\chi$ with independent $D_{\Z,r}$ coefficients, $t=\lceil\kappa N\rceil$, and $q_1<\dots<q_t$ the $t$ least primes with $q_j\equiv1\pmod{2n}$ and $q_j>2nt$, $Q=q_1\cdots q_t$. The assumption is: for every constant $\kappa\ge4$ there is $N_0$ such that for every $N\ge N_0$, no circuit with at most $2^{n^{\varepsilon_0}}$ gates, given any number of samples of normal-form decision-RLWE$_{n,Q,\chi}$ at $P_\kappa(N)$ with one secret (at most its number of gates), distinguishes them from as many uniform samples with advantage at least $2^{-n^{\varepsilon_0}}$.
+\end{assumption}
+
+At $P_\kappa(N)$ the modulus-to-noise ratio is $2^{\Theta(N\log N)}=2^{\Theta(n^{\varepsilon_0}\log n)}$, sub-exponential in $n$.
+
+\begin{corollary}[Natural-proofs barrier at depth 3]\label{cor:nat}
+Assume SR$[\varepsilon_0]$. There is a constant $c_1=c_1(\varepsilon_0)$ such that for all constants $a_1,b_1>0$, every $c\ge c_1$ and every property $(C^*_N)$ decided by circuits with at most $2^{b_1N}$ gates and with $|C^*_N|\ge2^{-a_1N}2^{2^N}$, for all sufficiently large $N$ the set $C^*_N$ contains a function in $\mathcal T_3[N^c]$. Consequently:
+\begin{enumerate}[(i)]
+\item no P/poly-natural property is useful against $\mathcal T_3$ or any class containing it;
+\item for every $k'>3$, no proof that a function of polynomial-size depth-$k'$ threshold circuits has no polynomial-size depth-$3$ threshold circuits (with polynomially bounded weights, or without a weight bound) consists in exhibiting a P/poly-natural property useful against the depth-$3$ class.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+\emph{Idea.} A large, efficiently decidable set of truth tables that misses every function of $\mathcal T_3[N^c]$ would distinguish $F$ from a random function; Lemma~\ref{lem:qbpr} turns that into a distinguisher for ring-LWE.
+
+Fix $a_1,b_1$, $c\ge c_1$, and put $\kappa=\max(a_1,b_1)+4$. At $P_\kappa(N)$, for large $N$, $n\le N^{1/\varepsilon_0+1}$, $t\le N^2$ and, by Lemma~\ref{lem:primes}, $q_t\le C_0(24n^2t)^L\le n^{3L+1}$. By Theorem~\ref{thm:A} the circuit for $F$ then has at most $N^{c'}$ wires and weights at most $q_t^{t+2}tn\le2^{N^{c'}}$, with $c'$ depending only on $\varepsilon_0$ and $L$, so by Lemma~\ref{lem:GK} and the paragraph `Majority circuits in $\mathcal T_3$' before Assumption~\ref{ass:i}, $F\in\mathcal T_3[N^{c_1}]\subseteq\mathcal T_3[N^c]$ for large $N$, with $c_1$ depending only on $\varepsilon_0$.
+
+Take $\vartheta=\sqrt{\kappa N}$ and $M=2^N$ in Lemma~\ref{lem:qbpr}. Then $nN^22^Ne^{-\pi\kappa N}\le2^{-\kappa N}$ for large $N$; and as every prime exceeds $n$, $\log_2Q\ge\kappa N\log_2n$, which exceeds $\kappa N+\log_2(15\cdot2^NB)=\kappa N+N\log_2n+\frac N2\log_2(\kappa N)+O(N\log\log n)$ for large $N$, since $\kappa\ge4$ and $\log_2(\kappa N)\le\varepsilon_0\log_2n$. So the last three terms of Lemma~\ref{lem:qbpr} are at most $3\cdot2^{-\kappa N}\le2^{-(a_1+2)N}$.
+
+Suppose that $C^*_N\cap\mathcal T_3[N^c]=\emptyset$ for infinitely many $N$. At each such large $N$, the circuit for $C^*_N$ rejects the truth table of every $F$, and accepts that of $\psi$ with probability at least $2^{-a_1N}$. The oracle circuit that runs that circuit on the answers to the fixed set of all $2^N$ points has at most $2^{b_1N}+2^N$ gates and $M=2^N$ queries, with advantage at least $2^{-a_1N}$. By Lemma~\ref{lem:qbpr}, some circuit with at most $2^{b_1N}+2^N\cdot\poly(N)\le2^{(b_1+2)N}$ gates distinguishes RLWE samples at $P_\kappa(N)$ from uniform with advantage at least $(2^{-a_1N}-2^{-(a_1+2)N})/(2N)\ge2^{-(a_1+1)N}$. As $n^{\varepsilon_0}\ge\kappa N\ge(\max(a_1,b_1)+4)N$, this circuit has fewer than $2^{n^{\varepsilon_0}}$ gates and advantage above $2^{-n^{\varepsilon_0}}$, contrary to SR$[\varepsilon_0]$ for large $N$.
+
+(i) If $(C_N)$ is P/poly-natural, with $(C^*_N)$ as in the definition, choose $f_N\in C^*_N\cap\mathcal T_3[N^{c_1}]$ for all large $N$; then $(f_N)\in\mathcal T_3$ and $f_N\in C_N$, so $(C_N)$ is not useful against $\mathcal T_3$, nor against any larger class. (ii) is (i) for the depth-$3$ class in question.
+\end{proof}
+
+Vardi and Shamir write that a separation between threshold circuits of depth $3$ and some $k>3$ ``is a longstanding open problem (although there is no known natural-proof barrier in this case)''~\cite[p.~2]{VS20}; Corollary~\ref{cor:nat} gives one under Assumption~\ref{ass:i}. For ReLU networks it moves the barrier they note for depth separations ``with $k\geq6$''~\cite[Remark~3.4]{VS20} to $k=5$ under Assumption~\ref{ass:i} (their depth counts layers, the output included, so $k=5$ means four hidden layers, while Corollary~\ref{cor:cgkm} counts hidden layers): by~\cite[Thms.~3.3, 3.4]{VS20}, under their hypotheses on the input distribution, such a separation would give a function without polynomial-size depth-$3$ threshold circuits. Before, a barrier was known at threshold depth $4$, from the depth-$4$ functions of Naor and Reingold and of Krause and Lucks~\cite[p.~2 and Remark~3.5]{VS20}, and for quasi-polynomial-size $\mathrm{OR}\circ\mathrm{THR}\circ\mathrm{AND}$ circuits~\cite[p.~3]{Wil14}.
+
+\paragraph{Two consequences.} Fix $\varepsilon>0$ and $c\ge1$. \emph{Hypothesis $H_\varepsilon$}: for every sufficiently large input length $k$, with $n$ the least power of $2$ with $n\ge k^{1+\varepsilon}$, there are $r$, $t$ and primes $q_1<\dots<q_t$, computable in time polynomial in $k$ (Lemma~\ref{lem:primes}), satisfying the hypotheses of Corollary~\ref{cor:prf3} with this $c$, such that normal-form decision-RLWE$_{n,Q,\chi}$ is hard for adversaries running in time polynomial in $k$ (advantage negligible in $k$); the ratio is then $2^{\Theta(n^{1/(1+\varepsilon)}\log n)}$ (Remark~\ref{rem:dim}).
+
+\begin{corollary}[ReLU networks with five hidden layers]\label{cor:cgkm}
+Assume $H_\varepsilon$. Then there is no efficient learner that, given query access to an unknown function $f:\R^d\to\R$ computed by a ReLU network with $5$ hidden layers and polynomially many units in $d$, outputs a hypothesis $h$ with $\mathbb E_{z\sim\mathcal N(0,I_d)}[(h(z)-f(z))^2]\le1/16$.
+\end{corollary}
+
+\begin{proof}
+Chen, Gollakota, Klivans and Meka prove: if a family of pseudorandom functions $\{0,1\}^d\to\{0,1\}$ is implemented by ReLU networks with $L$ hidden layers and $\poly(d)$ units, then no efficient learner of this kind exists for networks with $L+2$ hidden layers~\cite[Thm.~6.1]{CGKM22}. Since $[z\ge0]=\mathrm{ReLU}(z+1)-\mathrm{ReLU}(z)$ for integers $z$, the polynomial-size $\MAJ\circ\MAJ\circ\MAJ$ circuits of Corollary~\ref{cor:prf3} (with $d=k$) are ReLU networks with $3$ hidden layers and $\poly(d)$ units; take $L=3$.
+\end{proof}
+
+\begin{corollary}[Near-linear size at every depth $D\ge7$]\label{cor:fly}
+Assume $H_\varepsilon$, and let $\phi=(1+\sqrt5)/2$. Then for every constant $D\ge7$ there is a pseudorandom function family (secure against probabilistic polynomial-time adversaries, as in~\cite[Def.~4.6]{FLY21}) computed by threshold circuits of depth $D$ with $N^{1+O(\phi^{-D})}$ wires, $N$ the input length.
+\end{corollary}
+
+\begin{proof}
+Fan, Li and Yang prove: if a pseudorandom function is computable by polynomial-size threshold circuits of depth $d_0$, then for any $d\ge4$ there is one computable by threshold circuits of size $n^{1+O(\phi^{-d})}$ and depth $d+d_0$~\cite[Cor.~7.2]{FLY21}, size counting wires~\cite[Sect.~4.2]{FLY21}. Under $H_\varepsilon$ the family of Corollary~\ref{cor:prf3} has $d_0=3$, and it is weakly uniform as~\cite[Def.~4.11 and Sect.~4.6]{FLY21} require: keys are sampled in polynomial time (paragraph `Sampling' in Section~\ref{sec:prelim}), and the circuit of Corollary~\ref{cor:prf3}(i) is built from the key in polynomial time (discrete logarithms modulo polynomially bounded primes, the Chinese-remainder map, Lemma~\ref{lem:GK}). Take $d=D-3$, and note $\phi^{-(D-3)}=\phi^3\phi^{-D}$.
+\end{proof}
+
+\section*{AI use statement}
+AI systems are not authors. The author posed the question of a depth-3 pseudorandom function, directed the work and is responsible for this note. Anthropic's Claude Opus 5.5, through Claude Code, found and proved the results and drafted the text. Separate Claude agents re-derived the main results, read the cited theorems at their pages, and rebuilt the circuits with their own programs, evaluating them on every input of length at most $12$ (ring dimension at most $8$) without mismatch; their corrections were applied. An OpenAI model, run through the Codex command-line tool, read pre-publication drafts; every item it raised was checked, and every error it found was repaired. These agent checks are not peer review.
+
+{\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0pt}
+\bibitem{AGS21} S.~Arunachalam, A.~B.~Grilo and A.~Sundaram, \emph{Quantum hardness of learning shallow classical circuits}, SIAM J.\ Comput.\ 50(3) (2021), 972--1013; arXiv:1903.02840.
+\bibitem{BPR12} A.~Banerjee, C.~Peikert and A.~Rosen, \emph{Pseudorandom functions and lattices}, Advances in Cryptology -- EUROCRYPT 2012, LNCS 7237, Springer, 2012, 719--737; IACR ePrint 2011/401 (version of 29 September 2011; numbering as in this version).
+\bibitem{BIPSW18} D.~Boneh, Y.~Ishai, A.~Passel\`egue, A.~Sahai and D.~J.~Wu, \emph{Exploring crypto dark matter: new simple PRF candidates and their applications}, Theory of Cryptography (TCC 2018), Part II, LNCS 11240, Springer, 2018, 699--729.
+\bibitem{BR17} A.~Bogdanov and A.~Rosen, \emph{Pseudorandom functions: three decades later}, IACR ePrint 2017/652, 2017.
+\bibitem{CGKM22} S.~Chen, A.~Gollakota, A.~R.~Klivans and R.~Meka, \emph{Hardness of noise-free learning for two-hidden-layer neural networks}, Advances in Neural Information Processing Systems 35 (NeurIPS 2022); arXiv:2202.05258v3 (page and corollary numbers as in this version; Corollary~5.3 there is Corollary~4.3 of the proceedings version).
+\bibitem{DKSS08} A.~De, P.~P.~Kurur, C.~Saha and R.~Saptharishi, \emph{Fast integer multiplication using modular arithmetic}, Proc.\ 40th ACM Symposium on Theory of Computing (STOC 2008); arXiv:0801.1416v3 (numbering as in this version).
+\bibitem{FLY21} J.~Fan, J.~Li and T.~Yang, \emph{The exact complexity of pseudorandom functions and tight barriers to lower bound proofs}, ECCC TR21-125, 2021 (STOC 2022).
+\bibitem{GHR92} M.~Goldmann, J.~H{\aa}stad and A.~Razborov, \emph{Majority gates vs.\ general weighted threshold gates}, Comput.\ Complexity 2 (1992), 277--300.
+\bibitem{GK98} M.~Goldmann and M.~Karpinski, \emph{Simulating threshold circuits by majority circuits}, SIAM J.\ Comput.\ 27(1) (1998), 230--246; preliminary version Proc.\ 25th ACM STOC (1993); page numbers refer to the authors' preprint of the journal version.
+\bibitem{Kar24} A.~Karchmer, \emph{Distributional PAC-learning from Nisan's natural proofs}, Proc.\ 15th Innovations in Theoretical Computer Science Conference (ITCS 2024), LIPIcs 287, 68; full version arXiv:2310.03641 (numbering as in this version).
+\bibitem{Kha93} M.~Kharitonov, \emph{Cryptographic hardness of distribution-specific learning}, Proc.\ 25th ACM Symposium on Theory of Computing (STOC 1993), 372--381.
+\bibitem{KOS02} A.~R.~Klivans, R.~O'Donnell and R.~A.~Servedio, \emph{Learning intersections and thresholds of halfspaces}, Proc.\ 43rd IEEE FOCS (2002), 177--186; J.\ Comput.\ System Sci.\ 68(4) (2004), 808--840.
+\bibitem{KS09} A.~R.~Klivans and A.~A.~Sherstov, \emph{Cryptographic hardness for learning intersections of halfspaces}, J.\ Comput.\ System Sci.\ 75(1) (2009), 2--12; FOCS 2006; ECCC TR06-057 (numbering and pages as in this version).
+\bibitem{KL00} M.~Krause and S.~Lucks, \emph{On learning versus distinguishing and the minimal hardware complexity of pseudorandom function generators}, ECCC TR00-014, 2000.
+\bibitem{KL01a} M.~Krause and S.~Lucks, \emph{On the minimal hardware complexity of pseudorandom function generators}, Proc.\ STACS 2001, LNCS 2010, Springer, 2001, 419--430.
+\bibitem{KL01b} M.~Krause and S.~Lucks, \emph{Pseudorandom functions in $\mathrm{TC}^0$ and cryptographic limitations to proving lower bounds}, Comput.\ Complexity 10(4) (2001), 297--313.
+\bibitem{LLL82} A.~K.~Lenstra, H.~W.~Lenstra, Jr.\ and L.~Lov\'asz, \emph{Factoring polynomials with rational coefficients}, Math.\ Ann.\ 261 (1982), 515--534.
+\bibitem{Lin44} Yu.~V.~Linnik, \emph{On the least prime in an arithmetic progression. I. The basic theorem; II. The Deuring--Heilbronn phenomenon}, Rec.\ Math.\ (Mat.\ Sbornik) N.S.\ 15(57) (1944), 139--178 and 347--368.
+\bibitem{LPR13} V.~Lyubashevsky, C.~Peikert and O.~Regev, \emph{On ideal lattices and learning with errors over rings}, J.\ ACM 60(6) (2013), Article 43; preliminary version EUROCRYPT 2010.
+\bibitem{NR04} M.~Naor and O.~Reingold, \emph{Number-theoretic constructions of efficient pseudo-random functions}, J.\ ACM 51(2) (2004), 231--262.
+\bibitem{Pei16} C.~Peikert, \emph{A decade of lattice cryptography}, Found.\ Trends Theor.\ Comput.\ Sci.\ 10(4) (2016), 283--424; IACR ePrint 2015/939.
+\bibitem{RR97} A.~A.~Razborov and S.~Rudich, \emph{Natural proofs}, J.\ Comput.\ System Sci.\ 55(1) (1997), 24--35; ECCC TR94-010 (numbering as in this version).
+\bibitem{Reg09} O.~Regev, \emph{On lattices, learning with errors, random linear codes, and cryptography}, J.\ ACM 56(6) (2009), Article 34; preliminary version STOC 2005.
+\bibitem{SRK92} K.-Y.~Siu, V.~Roychowdhury and T.~Kailath, \emph{Computing with almost optimal size neural networks}, Advances in Neural Information Processing Systems 5 (NIPS 1992), 19--26.
+\bibitem{VS20} G.~Vardi and O.~Shamir, \emph{Neural networks with small weights and depth-separation barriers}, Advances in Neural Information Processing Systems 33 (NeurIPS 2020); arXiv:2006.00625.
+\bibitem{Wil14} R.~Williams, \emph{New algorithms and lower bounds for circuits with linear threshold gates}, Proc.\ 46th ACM Symposium on Theory of Computing (STOC 2014); Theory Comput.\ 14 (2018), Article 17; arXiv:1401.2444.
+\end{thebibliography}
+}
+
+\end{document}

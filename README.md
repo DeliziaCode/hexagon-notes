@@ -24,6 +24,10 @@ checksums and timestamp proofs.
 | [2612.02893](https://hexagonmath.org/2612.02893) | 1 | Symmetric representations of $\mathrm{MOD}_\ell$ modulo composites of degree $O(n^{1/r})$ whenever $\sum_i 1/q_i<1/\ell$ for components $q_i\,\|\,m$ prime to $\ell$ | [`2612.02893/`](2612.02893/) | [10.5281/zenodo.25288232](https://doi.org/10.5281/zenodo.25288232) |
 | [2612.02894](https://hexagonmath.org/2612.02894) | 1 | One-round graph neural networks on random graphs are hard to learn under LWE: weak pseudorandom functions in symmetric depth-3 threshold circuits | [`2612.02894/`](2612.02894/) | [10.5281/zenodo.25288479](https://doi.org/10.5281/zenodo.25288479) |
 | [2612.02897](https://hexagonmath.org/2612.02897) | 1 | Exact stabilizer extent of multi-controlled Z and phase gates for every number n ≥ 2 of qubits | [`2612.02897/`](2612.02897/) | [10.5281/zenodo.25288544](https://doi.org/10.5281/zenodo.25288544) |
+| [2612.02955](https://hexagonmath.org/2612.02955) | 1 | Every function of $(\frac14-\varepsilon)N$ halfspaces has exponentially small correlation with inner product | [`2612.02955/`](2612.02955/) | [10.5281/zenodo.25293440](https://doi.org/10.5281/zenodo.25293440) |
+| [2612.02968](https://hexagonmath.org/2612.02968) | 1 | Pseudorandom functions in depth-3 majority circuits and a natural-proofs barrier at threshold depth 3 from ring-LWE | [`2612.02968/`](2612.02968/) | [10.5281/zenodo.25288161](https://doi.org/10.5281/zenodo.25288161) |
+| [2612.02970](https://hexagonmath.org/2612.02970) | 1 | An XOR of two majorities needs Omega(log N) gates in depth-two threshold circuits with arbitrary weights | [`2612.02970/`](2612.02970/) | [10.5281/zenodo.25286864](https://doi.org/10.5281/zenodo.25286864) |
+| [2612.02971](https://hexagonmath.org/2612.02971) | 1 | A sharp bound for the top gap of ideal Prouhet-Tarry-Escott solutions over the nonnegative reals | [`2612.02971/`](2612.02971/) | [10.5281/zenodo.25286812](https://doi.org/10.5281/zenodo.25286812) |
 
 ## What each folder holds
 

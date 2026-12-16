@@ -1,0 +1,258 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[shortlabels]{enumitem}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Every function of (1/4 - epsilon)N halfspaces has exponentially small correlation with inner product},pdfauthor={Timothy Werby}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{question}[theorem]{Question}
+
+\newcommand{\IP}{\mathrm{IP}}
+\newcommand{\corr}{\operatorname{corr}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\Z}{\mathbb{Z}}
+\renewcommand{\labelitemi}{$\bullet$}
+
+\title{Every function of $(\frac14-\varepsilon)N$ halfspaces has exponentially small correlation with inner product}
+\author{Timothy Werby\\ {\small Independent Researcher, San Francisco}\\ {\small ORCID 0009-0007-6424-8303}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $\mathrm{IP}_N(x,y)=\sum_ix_iy_i\bmod2$ on $\{0,1\}^N\times\{0,1\}^N$. We show that every decision tree whose queries are comparisons $[a(x)\ge b(y)]$, with arbitrary real $a,b$, and which makes at most $k$ queries on every path, has correlation at most $\Pr[\mathrm{Bin}(\lfloor N/2\rfloor,\frac12)\le k]$ with $\mathrm{IP}_N$ under the uniform distribution. Such trees include every Boolean function of $k$ halfspaces, every threshold circuit of any depth in which $k$ gates read the input, and every linear decision tree of depth $k$. Hence the correlation is $2^{-\Omega(N)}$ for every $k\le\varepsilon N$ with a fixed $\varepsilon<1/4$. A sharper form of the bound shows that a tree with $k<\lceil N/2\rceil$ queries errs on a positive fraction of inputs, and that greater-than-oracle protocols that send no other bits need $N/4-O(\sqrt N)$ oracle calls for constant advantage. The proof halves both sides at once and applies to every finite matrix with entries in $[-1,1]$, with its normalized operator norm in place of $2^{-N/2}$.
+\end{abstract}
+
+\section{Introduction}
+
+For $x,y\in\{0,1\}^N$ let $\IP_N(x,y)=\sum_{i=1}^Nx_iy_i\bmod2$, and for $h:\{0,1\}^N\times\{0,1\}^N\to\{0,1\}$ let
+\[
+\corr(h)=\bigl|\mathbb E_{x,y}(-1)^{h(x,y)+\IP_N(x,y)}\bigr|,
+\]
+with $x,y$ independent and uniform; $h$ agrees with $\IP_N$ or with its negation on a $\frac12+\frac12\corr(h)$ fraction of the inputs. Inner product is the standard example of a function with small discrepancy, and how many threshold gates (halfspaces) a function needs before it can correlate with $\IP_N$ is a long-standing question about threshold circuits; the earlier correlation bounds of this kind cover about $N/\log N$ gates, or $k\le0.146N$ halfspaces (see ``Earlier bounds'' below). Write $[P]$ for $1$ if $P$ holds and $0$ otherwise, $\Bin(t,\frac12)$ for the number of heads in $t$ fair coin tosses, $H$ for the binary entropy, $\log$ for $\log_2$, and $m=\lfloor N/2\rfloor$ throughout.
+
+\paragraph{The model.} A \emph{comparison query} on $X\times Y$ is $[a(x)\ge b(y)]$ with $a:X\to\R$ and $b:Y\to\R$ arbitrary. A \emph{comparison tree} is a finite rooted binary tree whose inner nodes carry comparison queries (each node its own $a,b$, so a query may depend on all earlier answers) and whose leaves carry labels in $\{0,1\}$; $h(x,y)$ is the label of the leaf that $(x,y)$ reaches. In Section~\ref{sec:general} the tree may also ask \emph{one-sided bits}: a bit $u(x)$ that depends on $x$ alone, or $v(y)$ on $y$ alone. A halfspace $[\sum_i\alpha_ix_i+\sum_i\beta_iy_i\ge\theta]$ with real coefficients is the comparison query with $a=\sum_i\alpha_ix_i-\theta$ and $b=-\sum_i\beta_iy_i$. So comparison trees with at most $k$ queries on every path contain:
+\begin{enumerate}[(i),nosep]
+\item every Boolean function of $k$ halfspaces, also when the $j$-th halfspace is chosen according to the values of the earlier ones (for $k=2$: evaluate one halfspace, then pick the second by its answer);
+\item every threshold circuit of any depth, with real weights and any readout of its gate values, of which at most $k$ gates read the input (the other gates only combine gate values): list the input-reading gates in a topological order of the circuit; every gate without input wires is a function of the input-reading gates before it, so the $j$-th input-reading gate is $[\alpha_j(x)+\beta_j(y)+\lambda_j\ge t_j]$ with $\lambda_j$ a function of the values of the earlier input-reading gates;
+\item every linear decision tree of depth $k$ on the $2N$ input bits;
+\item every deterministic protocol in which one party holds $x$, the other holds $y$, every step is a call to a \emph{greater-than oracle} that returns the bit $[a(x)\ge b(y)]$ for numbers $a(x)$, $b(y)$ that each party computes from its own input and the answers so far, and the output is a function of the answers (at most $k$ calls on every input).
+\end{enumerate}
+
+\begin{theorem}\label{thm:ip}
+For every integer $N\ge1$, every integer $k\ge0$ and every comparison tree (without one-sided bits) with at most $k$ comparison queries on every path,
+\[
+\corr(h)\;\le\;\Lambda(N,k):=2^{-N/2}\binom mk+2^{-m}\sum_{i<k}\binom mi\;\le\;\Pr\bigl[\Bin(m,\tfrac12)\le k\bigr],\qquad m=\lfloor N/2\rfloor,
+\]
+with $\binom mk=0$ for $k>m$. For even $N$ the two bounds are equal: $\corr(h)\le2^{-N/2}\sum_{i\le k}\binom{N/2}{i}$.
+\end{theorem}
+
+\paragraph{Scope.} The bound $\Lambda(N,k)$ is below $1$ exactly when $k<\lceil N/2\rceil$ (the binomial form exactly when $k<m$), and as $N$ grows it is $2^{-\Omega(N)}$ only for $k\le\varepsilon N$ with a fixed $\varepsilon<1/4$; at $k=\lceil m/2\rceil$ the bound $\Pr[\Bin(m,\frac12)\le k]$ is at least $1/2$. So this does not give correlation $o(1)$ for $(\frac14+\nu)N$ queries with a fixed $\nu>0$, and it says nothing about circuits with more than $N/2$ input-reading gates, such as polynomial-size depth-two threshold circuits. With one-sided bits allowed for free the statement fails: reading the four input bits computes $\IP_2$ with no comparison query (Section~\ref{sec:general} charges a factor $\sqrt2$ per one-sided bit).
+
+\paragraph{Idea of the proof.} The tree is read as a process that keeps cutting a rectangle $A\times B\subseteq X\times Y$. Split a comparison query on $A\times B$ at a median of the values $a(x)$: at least half of the area gets a constant answer (two ``frozen'' rectangles), and the rest lies in two ``open'' rectangles of at most half the area each, which are split again by the same query. The points that need more than $m$ splits to pass $k$ queries have mass at most $\Pr[\Bin(m,\frac12)<k]$, because each split freezes at least half of what is left: this is the binomial term. By Lindsey's lemma, a rectangle $A\times B$ carries $|\sum_{A\times B}(-1)^{\IP_N}|\le2^{N/2}\sqrt{|A||B|}$; the final rectangles that went through one pattern of splits have total square-root area at most $\sqrt{|X||Y|}$, and there are $\binom mk$ possible patterns of $k$ queries with at most $m$ splits in all.
+
+\begin{corollary}[linear regime]\label{cor:lin}
+For every $N\ge2$ and every $k$ with $0\le k\le m/2$, $\corr(h)\le2^{-m(1-H(k/m))}$. In particular, for every $0<\varepsilon\le1/4$ and every $k\le2\varepsilon m$ (that is, $k\le\varepsilon N$ for even $N$),
+\[
+\corr(h)\le2^{-(1-H(2\varepsilon))m};
+\]
+for even $N$ this is $2^{-\beta_2(\varepsilon)N}$ with $\beta_2(\varepsilon)=\frac12(1-H(2\varepsilon))$, which is positive for $0<\varepsilon<1/4$. Consequently, for every fixed $0<\varepsilon<1/4$ there are $\beta>0$ and $N_0$ such that $\corr(h)\le2^{-\beta N}$ for every $N\ge N_0$ and every tree with at most $\varepsilon N$ queries on every path.
+\end{corollary}
+
+For example, rounded down, $\beta_2(0.05)\ge0.2655$, $\beta_2(0.10)\ge0.1390$, $\beta_2(0.15)\ge0.0593$ and $\beta_2(0.20)\ge0.0145$. The title's $(\frac14-\varepsilon)N$ halfspaces are this case with $\frac14-\varepsilon$ in place of $\varepsilon$.
+
+\begin{corollary}[errors and exact computation]\label{cor:err}
+Let $N\ge1$, $k<\lceil N/2\rceil$, and let $h$ be computed by a comparison tree with at most $k$ comparison queries on every path. Then $\Pr_{x,y}[h(x,y)\ne\IP_N(x,y)]\ge\frac12(1-\Lambda(N,k))>0$. Explicitly:
+\begin{enumerate}[(a),nosep]
+\item if $k<m$, the error is at least $\frac12\Pr[\Bin(m,\frac12)>k]\ge2^{-m-1}$;
+\item if $N$ is odd and $k=m$, the error is at least $2^{-m-1}(1-2^{-1/2})$.
+\end{enumerate}
+In particular, computing $\IP_N$ exactly needs $\lceil N/2\rceil$ comparison queries on some path.
+\end{corollary}
+
+The last sentence is Gröger and Tur\'an's bound~\cite[Thm.~1 and Sect.~5]{GT91}. Following one constant square of their Lemma~1 down a path gives an error of at least $2^{-2k-1}(1-2^{k-N/2})$ for $k<N/2$; for every $1\le k<m$ part (a) improves this to $\frac12\Pr[\Bin(m,\frac12)>k]\ge2^{-k-2}$.
+
+In Corollary~\ref{cor:gt} a protocol may also let one party send a bit in the clear (a function of its own input and the answers so far); $c$ counts these bits. A \emph{public-coin} protocol is a probability distribution over deterministic protocols (both parties see the same random string).
+
+\begin{corollary}[greater-than-oracle protocols]\label{cor:gt}
+Let $\Pi$ be a deterministic protocol as in (iv) that makes, on every input, at most $k$ oracle calls and sends at most $c$ bits in the clear, and whose output is a function of the transcript. If $\Pi$ outputs $\IP_N(x,y)$ with probability $\frac12+\frac\xi2$ on uniform inputs, with $\xi>0$, then for every integer $t\ge0$
+\[
+\xi\;\le\;2^{c/2}\binom{t}{k}2^{-N/2}+\Pr\bigl[\Bin(t,\tfrac12)<k\bigr].
+\]
+\begin{enumerate}[(a),nosep]
+\item For $c=0$ and $N\ge2$: $k\ge\frac{N-1}4-\frac12\sqrt{N\ln(1/\xi)}$.
+\item For even $N$, $c\le\gamma N$ and $k\le\varepsilon N$ with $0<\varepsilon\le1/4$:
+\[\xi\le2^{-(1-\gamma-H(2\varepsilon))N/2}+\Pr[\Bin(N/2,\tfrac12)<k],\]
+which is $2^{-\Omega(N)}$ whenever $\varepsilon<1/4$ and $\gamma+H(2\varepsilon)<1$ are fixed.
+\end{enumerate}
+The same holds for public-coin protocols that output $\IP_N(x,y)$ with probability at least $\frac12+\frac\xi2$ on every input and meet the budgets for every random string.
+\end{corollary}
+
+\paragraph{Earlier bounds.} Nisan~\cite[Thms.~1 and~1a]{Nis93} showed that a threshold gate on $n$ variables has a public-coin randomized protocol of cost $O(\log n+\log(1/\delta))$ with error $\delta$; as Chen, Santhanam and Srinivasan explain~\cite[Sect.~1 and the paragraph after Cor.~3.1]{CSS18}, this gives correlation bounds for inner product against threshold circuits of any depth with $s$ gates, for $s$ much smaller than $N/\log N$. Schlesinger's unrefereed draft~\cite[Thm.~3.6]{Sch26} bounds the agreement of comparison trees of depth $k$ with $\IP_N$ by $\frac12+(2N+2)^k2^{-N/2-1}$, again for $k$ up to order $N/\log N$. Our earlier note~\cite{W26} proved correlation $2^{-\Omega(N)}$ for functions of $k\le\varepsilon N$ halfspaces for every fixed $\varepsilon<\varepsilon_0=0.1469\ldots$, and for adaptive comparison trees for every fixed $\varepsilon<\varepsilon_1=0.1315\ldots$, by cutting only the $y$-side into a range tree; it left $\varepsilon_0N\le k<N/2$ open. A potential lemma of Chattopadhyay, Lovett and Vinyals~\cite[Lemmas~3.4, 3.6, 3.7]{CLV19} for protocols with a greater-than oracle, combined with Lindsey's lemma, already gives $2^{-\Omega(N)}$ for every $k\le\varepsilon N$ with $\varepsilon<1/4$; they do not state this consequence, and Remark~\ref{rem:clv} derives it. Theorem~\ref{thm:ip} is at least as strong at every even $N$ and every $k$ (Remark~\ref{rem:clv}). Gröger and Tur\'an~\cite[Thm.~3, eq.~(6)]{GT91} bound the average depth of linear decision trees for $\IP_N$ with error; Section~\ref{sec:compare} compares the two bounds. To our knowledge, Theorem~\ref{thm:gen}, the exact bound of Theorem~\ref{thm:ip} and the error density of Corollary~\ref{cor:err} are new.
+
+\paragraph{Credit.} The four-rectangle split of a linear test is Gröger and Tur\'an's Lemma~1~\cite{GT91}, there for two sets of equal size, with the two constant parts of equal side lengths; they follow one constant part to prove the exact-computation bound, and in the proofs of their Theorems~2 and~3 (Lemmas~4, 5, 7 and~8) they recurse into all four rectangles to bound the average depth. In the form used here (two constant rectangles with at least half of the area) it is Lemma~3.6 of~\cite{CLV19}, and the same split at a weighted median drives the algorithm of Impagliazzo, Lovett, Paturi and Schneider~\cite[Lemma~3.1]{ILPS14} for deciding whether some vector of one set dominates some vector of another in every coordinate. Lindsey's lemma is as in Chor and Goldreich~\cite[Lemma~8]{CG88}. What is ours is grouping the final rectangles of the split process by their split pattern, the binomial count of Steps~D--F below, and the resulting statements.
+
+\section{The general theorem}\label{sec:general}
+
+Let $X,Y$ be finite nonempty sets. A \emph{$(k,c)$-tree} is a finite rooted binary tree whose inner nodes carry comparison queries $[a(x)\ge b(y)]$, row bits $u(x)\in\{0,1\}$ or column bits $v(y)\in\{0,1\}$ (all arbitrary functions belonging to the node), with at most $k$ comparison queries and at most $c$ bit queries on every root-to-leaf path, and whose leaves carry labels in $\{0,1\}$; $h(x,y)$ is the label reached by $(x,y)$.
+
+\begin{theorem}\label{thm:gen}
+Let $M$ be a real $X\times Y$ matrix with $|M[x,y]|\le1$ for all $x,y$ and operator norm $\sigma$, and put $\delta=\sigma/\sqrt{|X||Y|}$. For every $(k,c)$-tree with labeling $h$ and every integer $t\ge0$,
+\[
+\frac{\bigl|\sum_{x,y}(-1)^{h(x,y)}M[x,y]\bigr|}{|X||Y|}\;\le\;2^{c/2}\binom tk\,\delta+\Pr\bigl[\Bin(t,\tfrac12)<k\bigr],
+\]
+with $\binom tk=0$ for $t<k$ and $\Pr[\Bin(t,\frac12)<0]=0$.
+\end{theorem}
+
+The parameter $t$ is free; Theorem~\ref{thm:ip} takes $t=\lfloor N/2\rfloor$. The tool is Lindsey's lemma in operator-norm form: for $A\subseteq X$ and $B\subseteq Y$,
+\[
+\Bigl|\sum_{x\in A,\,y\in B}M[x,y]\Bigr|=\bigl|\mathbf 1_A^{\top}M\mathbf 1_B\bigr|\le\sigma\sqrt{|A||B|}.
+\]
+So what has to be controlled is the sum of the square roots of the areas of rectangles on which $h$ is constant.
+
+\begin{proof}
+\emph{Overview.} Steps A--C cut $X\times Y$ into rectangles on which $h$ is constant and give each a type, its pattern of splits; Step D bounds the square-root area of one type, Step E the mass of the types with many splits, Step F counts the types with few splits, and Step G adds up.
+
+Pad every path with fewer than $k$ comparison queries by trivial queries $[1\ge0]$ above its leaf, so that every path followed by some input has exactly $k$ (the $0$-branch of $[1\ge0]$ is never followed); this changes no value of $h$.
+
+\emph{Step A (split).} Let $A\subseteq X$, $B\subseteq Y$ be nonempty and $a:A\to\R$, $b:B\to\R$. Then there are partitions $A=A_1\sqcup A_0$, $B=B_1\sqcup B_0$ with $a(x)\ge b(y)$ on $A_1\times B_1$, $a(x)<b(y)$ on $A_0\times B_0$, and $|A_1||B_1|+|A_0||B_0|\ge\frac12|A||B|$. (In words: cut both sides at one value $t_0$; on ``high $a$, low $b$'' the answer is $1$, on ``low $a$, high $b$'' it is $0$.) Indeed, let $t_0$ be the $\lceil|A|/2\rceil$-th largest value of $a$ on $A$ (with multiplicity), so $|\{a\ge t_0\}|\ge|A|/2$ and $|\{a>t_0\}|\le\lceil|A|/2\rceil-1<|A|/2$. Put $B_1=\{b\le t_0\}$, $B_0=\{b>t_0\}$. If $|B_1|\ge|B|/2$ take $A_1=\{a\ge t_0\}$, otherwise $A_1=\{a>t_0\}$; let $A_0=A\setminus A_1$. In the first case $a\ge t_0\ge b$ on $A_1\times B_1$ and $a<t_0<b$ on $A_0\times B_0$; in the second $a>t_0\ge b$ on $A_1\times B_1$ and $a\le t_0<b$ on $A_0\times B_0$. With $\lambda=|A_1|/|A|$ and $\mu=|B_1|/|B|$, both $\lambda-\frac12$ and $\mu-\frac12$ are $\ge0$ in the first case and $<0$ in the second, so $\lambda\mu+(1-\lambda)(1-\mu)=\frac12+2(\lambda-\frac12)(\mu-\frac12)\ge\frac12$.
+
+Call $A_1\times B_1$ and $A_0\times B_0$ the \emph{frozen} children of $A\times B$ (the query is constant on each) and $A_1\times B_0$, $A_0\times B_1$ the \emph{open} children; the open children together have at most half the area of $A\times B$.
+
+\emph{Step B (square roots).} By the Cauchy--Schwarz inequality applied to $(\sqrt\lambda,\sqrt{1-\lambda})$ and $(\sqrt\mu,\sqrt{1-\mu})$, 
+\[\sqrt{|A_1||B_1|}+\sqrt{|A_0||B_0|}\le\sqrt{|A||B|},\]
+and applied to $(\sqrt\lambda,\sqrt{1-\lambda})$ and $(\sqrt{1-\mu},\sqrt\mu)$,
+\[\sqrt{|A_1||B_0|}+\sqrt{|A_0||B_1|}\le\sqrt{|A||B|}.\]
+ A row bit cuts $A\times B$ into $A'\times B$ and $A''\times B$ with $\sqrt{|A'||B|}+\sqrt{|A''||B|}\le\sqrt2\sqrt{|A||B|}$; a column bit likewise.
+
+\emph{Step C (decomposition).} A \emph{state} is a quadruple $(R,v,\tau,i)$: a nonempty rectangle $R=A\times B$ all of whose points reach the node $v$ of the tree, a finite sequence $\tau$ of positive integers, and a counter $i\ge0$. Start from $(X\times Y,\text{root},(),0)$ and process states as follows, dropping empty rectangles.
+\begin{itemize}[nosep]
+\item $v$ a leaf: output the \emph{final rectangle} $R$ with \emph{type} $\tau$.
+\item $v$ a row bit: continue with $(A'\times B,v',\tau,0)$ and $(A''\times B,v'',\tau,0)$, where $A',A''$ are the two parts of $A$ and $v',v''$ the matching children; column bits likewise.
+\item $v$ a comparison query: split $R$ by Step~A with the node's $a,b$. The frozen children go to the matching children $v_1,v_0$ of $v$ with $i+1$ appended to $\tau$ and the counter reset: $(A_1\times B_1,v_1,\tau\cdot(i+1),0)$ and $(A_0\times B_0,v_0,\tau\cdot(i+1),0)$. The open children stay at $v$ with the counter raised: $(A_1\times B_0,v,\tau,i+1)$ and $(A_0\times B_1,v,\tau,i+1)$.
+\end{itemize}
+So the $j$-th entry of a type is the number of splits its points went through at the $j$-th comparison query on their path, the last of them being the one that froze them; for example, a point frozen at the first split of the first query and at the third split of the second query has type $(1,3)$. The process stops: at one node a chain of open steps at least halves the area each time, so it has length at most $\log_2(|X||Y|)+1$, and the tree is finite. The final rectangles partition $X\times Y$, all points of a final rectangle reach the same leaf, and every type lies in $\Z_{\ge1}^k$. The \emph{size} $s(\tau)$ of a type is the sum of its entries, the total number of splits. Let $\mathcal R_\tau$ be the set of final rectangles of type $\tau$ and $P_\tau=\sum_{R\in\mathcal R_\tau}|R|/(|X||Y|)$, so $\sum_\tau P_\tau=1$.
+
+\emph{Step D (one type).} For every type $\tau$, $\sum_{R\in\mathcal R_\tau}\sqrt{|R|}\le2^{c/2}\sqrt{|X||Y|}$. For a state $S=(R,v,\tau',i)$ let $c(v)$ be the largest number of bit queries on a path from $v$ to a leaf and $W_\tau(S)$ the sum of $\sqrt{|R'|}$ over the final rectangles $R'$ of type $\tau$ produced from $S$. We show $W_\tau(S)\le2^{c(v)/2}\sqrt{|R|}$ by induction over the finite process. At a leaf, $W_\tau(S)\le\sqrt{|R|}$. At a bit query both children have $c\le c(v)-1$, so $W_\tau(S)\le2^{(c(v)-1)/2}(\sqrt{|R'|}+\sqrt{|R''|})\le2^{c(v)/2}\sqrt{|R|}$ by Step~B. At a comparison query there are three cases:
+\begin{itemize}[nosep]
+\item $\tau'\cdot(i+1)$ is a prefix of $\tau$: final rectangles of type $\tau$ come only from the frozen children;
+\item $\tau'$ is a proper prefix of $\tau$ whose next entry exceeds $i+1$ (the points of type $\tau$ are still waiting at this query): they come only from the open children;
+\item otherwise none comes from $S$, and $W_\tau(S)=0$.
+\end{itemize}
+In the first two cases $W_\tau(S)\le2^{c(v)/2}$ times the sum of the two square roots, which is at most $2^{c(v)/2}\sqrt{|R|}$ by Step~B.
+
+\emph{Step E (few points need many splits).} For every $t\ge0$, $\sum_{\tau:\,s(\tau)>t}P_\tau\le\Pr[\Bin(t,\frac12)<k]$. Put $q_j(r)=\Pr[\Bin(r,\frac12)<j]$, the probability that $r$ fair tosses give fewer than $j$ heads; then $q_0\equiv0$, $q_j(0)=1$ for $j\ge1$, $q_{j-1}\le q_j$, and $q_j(r)=\frac12q_{j-1}(r-1)+\frac12q_j(r-1)$ for $j,r\ge1$ (condition on the first toss). Claim: for every state at a node $v$ with exactly $j$ comparison queries on every path from $v$ to a leaf followed by some input ($v$ included) and every $r\ge0$, the fraction of the points of the state's rectangle that go through more than $r$ further splits is at most $q_j(r)$. Induction over the process: for $j=0$ there is no further split; for $j\ge1$, $r=0$ the bound is $1$; a bit query averages two children with the same $j$ and $r$. At a comparison query with $j,r\ge1$, a fraction $f\ge\frac12$ of the rectangle lies in the frozen children, where $j-1$ queries and $r-1$ splits remain, and the rest in the open children, where $j$ queries and $r-1$ splits remain, so the fraction is at most
+\[
+fq_{j-1}(r-1)+(1-f)q_j(r-1)\le\tfrac12q_{j-1}(r-1)+\tfrac12q_j(r-1)=q_j(r),
+\]
+since $q_{j-1}\le q_j$ and $f\ge\frac12$ (moving weight to the frozen side can only lower the average). Apply the claim to the start state with $j=k$, $r=t$: the points whose type has size more than $t$ have mass at most $q_k(t)$.
+
+\emph{Step F (count).} The types $\tau\in\Z_{\ge1}^k$ with $s(\tau)\le t$ number $\binom tk$: such a type is determined by its $k$ partial sums, a set of $k$ distinct elements of $\{1,\dots,t\}$ (for $k=0$ the empty type, counted by $\binom t0=1$).
+
+\emph{Step G (sum).} $h$ is constant on every final rectangle, so, using $|M|\le1$ or Lindsey's lemma type by type,
+\[
+\Bigl|\sum_{x,y}(-1)^hM\Bigr|\le\sum_\tau\sum_{R\in\mathcal R_\tau}\Bigl|\sum_{(x,y)\in R}M[x,y]\Bigr|\le\sum_\tau\min\Bigl(\sum_{R\in\mathcal R_\tau}|R|,\;\sigma\sum_{R\in\mathcal R_\tau}\sqrt{|R|}\Bigr).
+\]
+For the types with $s(\tau)\le t$ use the second term with Steps~D and~F: at most $\binom tk\sigma2^{c/2}\sqrt{|X||Y|}$ in all. For the types with $s(\tau)>t$ use the first term with Step~E: at most $\Pr[\Bin(t,\frac12)<k]\,|X||Y|$ in all. Divide by $|X||Y|$.
+\end{proof}
+
+\begin{remark}\label{rem:gen}
+Maximized over the labeling, the left side is $\mathbb E|\mathbb E[M\mid\ell]|$, where $\ell$ is the leaf reached by a uniform $(x,y)$; so the theorem bounds how much the answers to $k$ adaptive comparison queries reveal about $M$. Nothing is assumed about $|X|$, $|Y|$ or ties. For $k=0$ and $t=0$ the bound is $2^{c/2}\delta$, the discrepancy bound for $c$ bits of communication.
+\end{remark}
+
+\section{Proofs of the corollaries}\label{sec:proofs}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ip}]
+For $M[x,y]=(-1)^{\IP_N(x,y)}$ we have $MM^{\top}=2^NI$ (two rows $x\ne x'$ have inner product $\sum_y(-1)^{\langle x+x',y\rangle}=0$), so $\sigma=2^{N/2}$ and $\delta=2^{-N/2}$. Theorem~\ref{thm:gen} with $c=0$ and $t=m$ gives $\corr(h)\le\Lambda(N,k)$, and $2^{-N/2}\le2^{-m}$ gives $\Lambda(N,k)\le2^{-m}\sum_{i\le k}\binom mi$, with equality for even $N$.
+\end{proof}
+
+The choice $t=m$ is optimal in Theorem~\ref{thm:gen} for $\IP_N$ with $c=0$: for $k\ge1$, raising $t$ from $j$ to $j+1$ changes the bound by $\binom j{k-1}(2^{-N/2}-2^{-j-1})$ (the binomial term drops by $\frac12\Pr[\Bin(j,\frac12)=k-1]$), which is $\le0$ for $j+1\le N/2$ and $\ge0$ for $j+1\ge N/2$; for $k=0$ every $t$ gives $2^{-N/2}$.
+
+\begin{proof}[Proof of Corollary~\ref{cor:lin}]
+For $0\le k\le m/2$ put $p=k/m\le\frac12$. Since $p/(1-p)\le1$, each term of $\sum_{i\le k}\binom mip^i(1-p)^{m-i}\le1$ has $p^i(1-p)^{m-i}\ge p^k(1-p)^{m-k}=2^{-mH(p)}$ (for $k=0$ the sum is the single term $i=0$), so $\sum_{i\le k}\binom mi\le2^{mH(k/m)}$, and Theorem~\ref{thm:ip} gives $\corr(h)\le2^{-m(1-H(k/m))}$. If $0<\varepsilon\le\frac14$ and $k\le2\varepsilon m$, then $k/m\le2\varepsilon\le\frac12$ and $H$ is increasing on $[0,\frac12]$, so $\corr(h)\le2^{-(1-H(2\varepsilon))m}$; for even $N$, $m=N/2$; and $H(2\varepsilon)<1$ for $2\varepsilon<\frac12$. For the last sentence let $\varepsilon'=(\varepsilon+\frac14)/2$, so $\varepsilon<\varepsilon'<\frac14$. If $m\ge\varepsilon/(2(\varepsilon'-\varepsilon))$, then every $k\le\varepsilon N\le\varepsilon(2m+1)$ has $k\le2\varepsilon'm$, so
+\[
+\corr(h)\le2^{-(1-H(2\varepsilon'))m}\le2^{-(1-H(2\varepsilon'))(N-1)/2}\le2^{-\beta N},\qquad \beta=\tfrac13\bigl(1-H(2\varepsilon')\bigr),
+\]
+using $(N-1)/2\ge N/3$ for $N\ge3$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:err}]
+If $h$ differs from $\IP_N$ on a fraction $e$ of the inputs, then $\mathbb E(-1)^{h+\IP_N}=1-2e$, so $1-2e\le\Lambda(N,k)$. (a) For $k<m$, $1-\Lambda(N,k)\ge1-\Pr[\Bin(m,\frac12)\le k]=\Pr[\Bin(m,\frac12)>k]\ge2^{-m}$ (all heads). (b) For odd $N$ and $k=m$, $2^{-N/2}=2^{-m}2^{-1/2}$ gives $\Lambda(N,m)=1-2^{-m}(1-2^{-1/2})$. For $k\ge\lceil N/2\rceil$ the bound $\Lambda(N,k)$ equals $1$: then $k\ge m$; if $k>m$ the first term is $0$ and the second is $1$; if $k=m$ with $N$ even, $\Lambda=\Pr[\Bin(m,\frac12)\le m]=1$. So $\Lambda(N,k)<1$ exactly when $k<\lceil N/2\rceil$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:gt}]
+Unfolding $\Pi$ gives a $(k,c)$-tree: an oracle call is a comparison query and a bit sent by the party holding $x$ (holding $y$) is a row (column) bit, each chosen at its node from the answers so far; the output is the leaf label. Since $\mathbb E(-1)^{h+\IP_N}=\xi$, Theorem~\ref{thm:gen} with $\delta=2^{-N/2}$ gives the displayed bound.
+\begin{itemize}[nosep]
+\item (a), case $k>m/2$: then $k\ge(N-1)/4$, since $m\ge(N-1)/2$.
+\item (a), case $k\le m/2$ (here $m\ge1$): by Theorem~\ref{thm:ip} and Hoeffding's inequality, $\xi\le\Pr[\Bin(m,\frac12)\le k]\le\exp(-2(m/2-k)^2/m)$, so $k\ge m/2-\sqrt{m\ln(1/\xi)/2}\ge\frac{N-1}4-\frac12\sqrt{N\ln(1/\xi)}$, using $(N-1)/2\le m\le N/2$.
+\item (b): take $t=N/2$; $k\le\varepsilon N$ gives $k/t\le2\varepsilon\le\frac12$, so $\binom{N/2}{k}\le2^{(N/2)H(2\varepsilon)}$ (proof of Corollary~\ref{cor:lin}) and the first term is at most $2^{-(1-\gamma-H(2\varepsilon))N/2}$; for fixed $\varepsilon<\frac14$ the binomial term is $2^{-\Omega(N)}$ by Hoeffding's inequality.
+\end{itemize}
+For a public-coin protocol, averaging the success probability over the random string and the uniform input shows that some fixed random string succeeds with probability at least $\frac12+\frac\xi2$ on uniform inputs; that deterministic protocol meets the same budgets.
+\end{proof}
+
+\section{Comparisons, and the open range}\label{sec:compare}
+
+\begin{remark}[the potential route]\label{rem:clv}
+For $\frac12<\eta<1$, Chattopadhyay, Lovett and Vinyals~\cite[Lemmas~3.4, 3.6 and~3.7]{CLV19} show, for protocols with a greater-than oracle, that the transcript of $k$ oracle calls is constant on the rectangles $R$ of a partition of $X\times Y$ with $\sum_R(|R|/(|X||Y|))^\eta\le(2^{2\eta-1}-1)^{-k}$; the same applies to comparison trees, which are such protocols (item (iv)). Since $\min(p,\delta\sqrt p)\le\delta^{2-2\eta}p^\eta$ for $0\le p\le1$ (compare $p$ with $\delta^2$), Lindsey's lemma gives, with $z=2^{2\eta-2}$,
+\[
+\corr(h)\le z^{N/2}(2z-1)^{-k}\qquad\text{for every }\tfrac12<z<1,
+\]
+and at the best $z$ this is $2^{-(N/2)(1-H(2k/N))}$ for $0<k<N/4$, the bound of Corollary~\ref{cor:lin} for even $N$. For even $N$, Markov's inequality applied to $(2z-1)^{\Bin(N/2,1/2)-k}$ gives $\Pr[\Bin(N/2,\frac12)\le k]\le z^{N/2}(2z-1)^{-k}$ for every such $z$, so Theorem~\ref{thm:ip} is at least as strong at every even $N$ and every $k$.
+\end{remark}
+
+\paragraph{Average depth.} Gröger and Tur\'an~\cite[Thm.~3, eq.~(6)]{GT91} prove that a linear decision tree computing $\IP_N$ with error at most $e_0<\frac12$ under the uniform distribution has average depth at least $\frac1{2\log_23}(1-2e_0)\bigl(\frac N2+\log_2(1-2e_0)\bigr)$, and by their Section~5 this holds for tests $f(x)+g(y)\ge t$ with arbitrary $f,g$, that is, for comparison trees. With $\xi=1-2e_0$ and worst-case depth $k$ it gives $\xi(\frac N2+\log_2\xi)\le2\log_23\cdot k$: an advantage $O(k/N)$ when $\log_2(1/\xi)=o(N)$, and no restriction on $\xi\le1$ once $k\ge N/(4\log_23)$, that is $k\ge0.1577\ldots N$. Theorem~\ref{thm:ip} gives an exponentially small advantage for every $k\le(\frac14-\nu)N$. Their bound, however, is about average depth.
+
+Gröger and Tur\'an's recursion over all four rectangles, run with the bookkeeping of Section~\ref{sec:general}, gives the following average-depth bound, with a smaller constant than theirs.
+
+\begin{proposition}\label{prop:avg}
+Let $N\ge1$, let $T$ be a comparison tree (no one-sided bits) with $\corr(h)=\xi>0$, let $D$ be the expected number of comparison queries on the path of a uniform input, and suppose $N/2\ge\log_2(2/\xi)$. Then $D\ge\frac\xi4\bigl(\lfloor N/2-\log_2(2/\xi)\rfloor+1\bigr)$.
+\end{proposition}
+
+\begin{proof}
+Run Step~C without padding; types are now sequences of positive integers of any length, and Step~D holds for each of them with $c=0$, with the same proof. Let $Z(x,y)$ be the number of splits that $(x,y)$ goes through, which is the size of its type. At a comparison node $v$, every split of a state at $v$ moves at least half of its area to the frozen children, so the states at $v$ with counter $i$ have total area at most $2^{-i}W_v$, where $W_v$ is the number of points that reach $v$. Each such state is split once, so the number of splits at $v$, summed over points, is at most
+\[
+\sum_{i\ge0}2^{-i}W_v=2W_v,\qquad\text{hence}\qquad\mathbb E[Z]\le\sum_v\frac{2W_v}{|X||Y|}=2D .
+\]
+The types of size at most $t$ number $1+\sum_{s=1}^t2^{s-1}=2^t$ (there are $2^{s-1}$ compositions of $s$). As in Step~G, with Markov's inequality $\Pr[Z\ge t+1]\le2D/(t+1)$, we get $\xi\le2^t2^{-N/2}+2D/(t+1)$ for every integer $t\ge0$. Take $t=\lfloor N/2-\log_2(2/\xi)\rfloor\ge0$; then $2^t2^{-N/2}\le\xi/2$, so $\xi/2\le2D/(t+1)$.
+\end{proof}
+
+Proposition~\ref{prop:avg} gives $D\ge\frac\xi8(N-2+2\log_2\xi)$, against Gröger and Tur\'an's $D\ge\frac{\xi}{4\log_23}(N+2\log_2\xi)$; their constant $1/(4\log_23)=0.1577\ldots$ is larger than $1/8$.
+
+\paragraph{The open range.} For a fixed constant advantage, Corollary~\ref{cor:gt} requires $k\ge N/4-O(\sqrt N)$ comparison queries. On the other side, the $k$ queries $[x_i\ge2-y_i]=x_iy_i$, $i\le k$, followed by the parity of the answers, have correlation exactly $2^{-(N-k)}$ with $\IP_N$ (each remaining $x_jy_j$ has $\mathbb E(-1)^{x_jy_j}=\frac12$); so $N-1$ queries reach correlation $\frac12$, and $N$ queries compute $\IP_N$ exactly, while exact computation needs $\lceil N/2\rceil$ (Corollary~\ref{cor:err}). Schlesinger's draft~\cite[p.~16]{Sch26} also notes that $N$ input-reading gates suffice and states as open whether threshold circuits with $(\frac12-\nu)N$ input-reading gates, $\nu>0$ fixed, have advantage $o(1)$ over inner product; Theorem~\ref{thm:ip} gives advantage $2^{-\Omega(N)}$ for $(\frac14-\nu)N$ input-reading gates, and the question stays open between $N/4$ and $N/2$.
+
+\begin{question}
+Is there a fixed $\kappa>1/4$ such that every comparison tree with at most $\kappa N$ queries on every path has correlation $o(1)$, or $2^{-\Omega(N)}$, with $\IP_N$? Is there a comparison tree with $(1-\nu)N$ queries, for a fixed $\nu>0$, whose correlation with $\IP_N$ is bounded below by a positive constant?
+\end{question}
+
+\paragraph{AI use.} AI systems are not authors. The author directed the project and is responsible for this note. The results, proofs and text were produced by Anthropic's Claude models working through Claude Code. Claude Fable 5.2 found and proved Theorem~\ref{thm:gen} and the corollaries. Separate Claude Opus 5.5 runs re-derived every proof, recomputed the numbers by program and repaired statements; Claude Opus 5.5 wrote this note; Claude Sonnet 5.5 helped search the literature. An OpenAI model, run through the Codex command-line tool, checked the proofs and the draft and found the earlier potential lemma credited in Remark~\ref{rem:clv}; every item it raised was checked, and the confirmed ones were repaired. These checks are not peer review.
+
+\begin{thebibliography}{ILPS14}
+
+\bibitem[CG88]{CG88} B.~Chor and O.~Goldreich, \emph{Unbiased bits from sources of weak randomness and probabilistic communication complexity}, SIAM J.\ Comput.\ 17(2) (1988), 230--261.
+
+\bibitem[CLV19]{CLV19} A.~Chattopadhyay, S.~Lovett and M.~Vinyals, \emph{Equality alone does not simulate randomness}, Proc.\ 34th Computational Complexity Conference (CCC 2019), LIPIcs 137, 14:1--14:11; preprint ECCC TR18-206.
+
+\bibitem[CSS18]{CSS18} R.~Chen, R.~Santhanam and S.~Srinivasan, \emph{Average-case lower bounds and satisfiability algorithms for small threshold circuits}, Theory of Computing 14(9) (2018), 1--55; conference version CCC 2016.
+
+\bibitem[GT91]{GT91} H.~D.~Gr\"oger and Gy.~Tur\'an, \emph{On linear decision trees computing Boolean functions}, Proc.\ 18th ICALP (1991), LNCS 510, 707--718; we read the preliminary version, University of Illinois at Chicago Research Report in Computer Science No.~44 (1990), whose numbering we cite.
+
+\bibitem[ILPS14]{ILPS14} R.~Impagliazzo, S.~Lovett, R.~Paturi and S.~Schneider, \emph{0-1 integer linear programming with a linear number of constraints}, preprint (2014), arXiv:1401.5512.
+
+\bibitem[Nis93]{Nis93} N.~Nisan, \emph{The communication complexity of threshold gates}, in: Combinatorics, Paul Erd\H{o}s is Eighty, Vol.~1, Bolyai Society Mathematical Studies (1993), 301--315.
+
+\bibitem[Sch26]{Sch26} S.~Schlesinger, \emph{Threshold circuits as decision trees and finite-state programs: exact scalar models, average activity, geometric lower bounds, and counting through additive summaries}, research draft (unrefereed), 18 October 2026, GitHub repository SamuelSchlesinger/threshold-circuits, commit 451c4f8 (page numbers as in that version).
+
+\bibitem[W26]{W26} T.~Werby, \emph{Inner product against linearly many halfspaces: an exponentially small correlation bound at any circuit depth}, Hexagon preprint hexagon:2612.00861v1, December 2026.
+
+\end{thebibliography}
+
+\end{document}

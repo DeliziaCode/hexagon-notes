@@ -1,0 +1,356 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[shortlabels]{enumitem}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={An XOR of two majorities needs Omega(log N) gates in depth-two threshold circuits with arbitrary weights},pdfauthor={Timothy Werby}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\MAJ}{\mathrm{MAJ}}
+\newcommand{\GT}{\mathrm{GT}}
+\newcommand{\relu}{\mathrm{relu}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\E}{\mathbb{E}}
+\emergencystretch=3em
+
+\title{An XOR of two majorities needs $\Omega(\log N)$ gates in depth-two threshold circuits with arbitrary weights}
+\author{Timothy Werby\\ {\small Independent Researcher, San Francisco}\\ {\small ORCID 0009-0007-6424-8303}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove that every depth-two circuit of linear threshold gates computing $F_N(x,y)=\MAJ_N(x)\oplus\MAJ_N(y)$, $x,y\in\{0,1\}^N$, with arbitrary real weights and thresholds at both levels, has $\Omega(\log N)$ bottom gates that read both $x$ and $y$. Maass, Schnitger and Sontag introduced $F_N$ to separate sigmoid from threshold circuits; their proof gives $\Omega(\log\log N/\log\log\log N)$ gates for arbitrary weights. A circuit with $O(\log^2N)$ bottom gates exists. The same method shows that every such circuit for the XOR of two comparisons of $n$-bit numbers has $\Omega(n/\log^3n)$ bottom gates reading both comparisons, against an upper bound of $2n+4$. The proof takes a second difference of the output gate's weighted sum under two input swaps, each of which flips the output away from ties; this removes the output threshold and the gates that read only one input, and, if there are too few bottom gates reading both inputs, random restrictions that leave one free position per block find a point where the second difference of every remaining bottom gate vanishes. For comparisons the proof adds an inverse Littlewood--Offord step through maximal dissociated sets.
+\end{abstract}
+
+\section{Introduction}
+
+A \emph{depth-two threshold circuit} (a THR$\circ$THR circuit) on input bits $w\in\{0,1\}^M$ has bottom gates $h_i(w)=[\langle\alpha_i,w\rangle\ge\theta_i]$, $i=1,\dots,K$, and outputs $[\sum_i\omega_ih_i(w)\ge\vartheta]$; all weights and thresholds $\alpha_i\in\R^M$, $\theta_i,\omega_i,\vartheta\in\R$ are arbitrary. Here and below $[P]$ is $1$ if the statement $P$ holds and $0$ otherwise, and $1[P]$ means the same. The $h_i$ form the bottom layer, and the output gate thresholds their weighted sum. A bottom gate \emph{reads} a block of input bits if it has a nonzero weight on at least one bit of the block.
+
+Maass, Schnitger and Sontag~\cite{MSS91} introduced
+\[
+F_N(x,y)=\MAJ_N(x)\oplus\MAJ_N(y),\qquad x,y\in\{0,1\}^N,\qquad \MAJ_N(x)=[\,|x|\ge\theta\,],
+\]
+where $|x|$ is the number of ones; the proof of~\cite[Thm.~2.2]{MSS91} uses $\theta=\lceil N/2\rceil$, and we allow every integer $\theta\in[N/2,N/2+1]$. They showed that $F_N$ is computed with separation $\Omega(1/N^2)$ (the real-valued output is at least that far from $1/2$, on the correct side) by a depth-two circuit of $5$ sigmoid gates (a sigmoid gate outputs $1/(1+e^{-t})$ of its weighted input $t$) ($4$ bottom gates and a sigmoid output gate)~\cite[Thm.~2.2]{MSS91}, while no family of constant-size depth-two threshold circuits with unrestricted weights computes it~\cite[Thm.~3.1]{MSS91}. Their proof gives $\Omega(\log N/\log\log N)$ gates when the output gate has weights $\pm1$, and $\Omega(\log\log N/\log\log\log N)$ gates for unrestricted weights~\cite[p.~774]{MSS91}; the long version~\cite{MSS94} prints the same two bounds, and later works state the result as a non-constant~\cite{SO03} or an $\omega(1)$~\cite{LRWW26} lower bound.
+
+\begin{theorem}\label{thm:A}
+Let $N\ge3$ and let $\theta$ be an integer with $N/2\le\theta\le N/2+1$. Let a THR$\circ$THR circuit with arbitrary real weights and thresholds compute $F_N$, and let $k$ of its bottom gates have a nonzero weight on $x$ and a nonzero weight on $y$. Then
+\[
+k\ \ge\ \Big(\frac1{9.911}-o(1)\Big)\log_2N\qquad\text{as }N\to\infty.
+\]
+\end{theorem}
+
+\paragraph{Scope.} Only bottom gates that read both $x$ and $y$ are counted; gates that read one half are not. The constant $1/9.911$ holds up to the $o(1)$ term as $N\to\infty$; Theorem~\ref{thm:majlog} is an explicit inequality for every $N\ge3$. With Proposition~\ref{prop:C}(a), the bottom-gate count of $F_N$ lies between $\Omega(\log N)$ and $O(\log^2N)$; the theorem does not give a lower bound for sigmoid or ReLU circuits (five sigmoid gates~\cite{MSS91} and three ReLU units, Proposition~\ref{prop:C}(b), suffice), nor for an XOR of two arbitrary threshold functions.
+
+The method also applies to comparisons. For $a,b\in\{0,1\}^n$ let $\GT_n(a,b)=[\sum_j2^{j-1}a_j\ge\sum_j2^{j-1}b_j]$.
+
+\begin{theorem}\label{thm:B}
+Let a THR$\circ$THR circuit with arbitrary real weights and thresholds compute $\GT_n(a^1,b^1)\oplus\GT_n(a^2,b^2)$ on $(a^1,b^1,a^2,b^2)\in(\{0,1\}^n)^4$, and let $k$ of its bottom gates read both pairs $(a^1,b^1)$ and $(a^2,b^2)$. Then $k\ge(1/6-o(1))\,n/\log_2^3n$ as $n\to\infty$.
+\end{theorem}
+
+Theorem~\ref{thm:disspin} in Appendix~\ref{app:gt} proves an explicit inequality for every $n\ge1$, and for every circuit that represents a product of two odd functions of the digit differences $a^t-b^t$ on the inputs where both differences are nonzero (Definition~\ref{def:rep}). On those inputs $\GT_n(a^1,b^1)\oplus\GT_n(a^2,b^2)=[g_1g_2=-1]$, where $g_t$ is the sign of $\sum_j2^{j-1}(a^t_j-b^t_j)$, which is odd in $a^t-b^t$.
+
+\begin{proposition}\label{prop:C}
+(a) For every $N\ge1$ and every integer $\theta\in[N/2,N/2+1]$, $F_N$ has a THR$\circ$THR circuit with at most $4\lceil\log_2(N+4)\rceil^2$ bottom gates, each of the form $[\alpha|x|+\beta|y|\ge\gamma]$, and output weights $\pm1$. (b) $F_N$ and $\GT_n\oplus\GT_n$ are each computed by three ReLU units ($\relu(t)=\max(t,0)$) followed by a threshold gate. (c) $\GT_n\oplus\GT_n$ has a THR$\circ$THR circuit with $2n+4$ bottom gates, of which $2n+2$ read both pairs.
+\end{proposition}
+
+\paragraph{The idea.} Both lower bounds are proved in five steps.
+\begin{enumerate}[(1)]
+\item \emph{Second difference} (Section~\ref{sec:four}). A majority, written in pairs of bits, and a comparison both change sign when the two strings of a pair are swapped, provided there is no tie (the signed sum of the pair differences is nonzero for the majority, and the two numbers differ for the comparison). So at every such input the alternating sum of the output gate's weighted sum $\sum_i\omega_ih_i$ over the four points obtained by the two swaps $a^t\leftrightarrow b^t$ is nonzero, with a sign fixed by the function (Lemma~\ref{lem:fourpoint}). This alternating sum cancels the output threshold and every bottom gate that reads only one pair, so it suffices to find one input at which the second difference of every remaining bottom gate vanishes, whatever the output weights.
+\item \emph{Triangle inequality} (Lemma~\ref{lem:fourpoint}(a)). Write a bottom gate's weighted input minus its threshold as $u+v+\kappa$, where the first swap negates $u$, the second negates $v$, and both fix $\kappa$. The gate's second difference is $0$ unless $|\kappa|$ lies between $\big||u|-|v|\big|$ and $|u|+|v|$.
+\item \emph{Restriction and pinning} (Section~\ref{sec:restrict}). A random restriction leaving one free position in each block, as in Kane and Williams~\cite{KW16}, makes every $\kappa$ almost constant on a large family of free assignments, at a small entropy cost: the class of a uniformly random free assignment has entropy $O(1)$ bits per gate for $F_N$ (Section~\ref{sec:maj}), and on average $O(\log k\log^2n)$ bits per gate for comparisons when $2\le k\le n$, where maximal dissociated sets are used (Appendix~\ref{app:gt}).
+\item \emph{Pigeonhole on circles} (Lemma~\ref{lem:restrict}). Cutting a circle per gate into $13$ (pair $2$) and $8$ (pair $1$) arcs splits the family into at most $13^k$ and $8^k$ cells, such that whenever the free sets of each pair lie in one cell, every gate violates the triangle inequality of step (2).
+\item \emph{Counting.} For $F_N$ the contradiction needs two free sets of different sizes in one cell. The pinning costs $O(k)$ bits, so the family keeps $2^{m-O(k)}$ subsets of an $m$-set, hence sets of at least $2^{-O(k)}\sqrt m$ distinct sizes (Lemma~\ref{lem:binom}); this exceeds the $13^k$ cells unless $k=\Omega(\log m)$. For comparisons any two distinct free sets will do, so the family only needs more than $13^k$ members.
+\end{enumerate}
+
+\paragraph{Credit.} The function $F_N$, its sigmoid circuit and the earlier bounds are due to Maass, Schnitger and Sontag~\cite{MSS91,MSS94}, whose proof combines random restrictions with the discriminator lemma of Hajnal, Maass, Pudl\'ak, Szegedy and Tur\'an~\cite[Lemma~3.3]{HMPST93}. The restriction distribution (all but one position of each block fixed at random) is that of Kane and Williams~\cite[Lemma~1.1]{KW16}, and Lemma~\ref{lem:avgsb} is a small-ball form of their lemma. Lemma~\ref{lem:diss} at $\beta=0$ is a form of Tao and Vu's zeroth inverse theorem~\cite[Prop.~2.3]{TV09} (see the remark after it). Lemma~\ref{lem:binom} is the central binomial estimate. The first case of the proof of Lemma~\ref{lem:k0} rests on Erd\H{o}s's bound for the Littlewood--Offord problem~\cite{Erd45}, and the Berry--Esseen constant used in its second case is Tyurin's~\cite{Tyu09}. For the decomposition of a comparison by its highest differing bit, used for Proposition~\ref{prop:C}(c), see e.g.~\cite{AM05}.
+
+To our knowledge, Theorems~\ref{thm:A} and~\ref{thm:B} are new: we know of no published lower bound for $F_N$ above that of~\cite{MSS91}, and no super-constant gate lower bound for an XOR of two comparisons in depth-two threshold circuits with arbitrary weights.
+
+\paragraph{Related bounds.} DasGupta and Schnitger~\cite[Thm.~4.1]{DS92} prove that threshold networks of any depth computing unary squaring need $\Omega(\log n)$ gates, while constantly many sigmoid gates suffice. For THR$\circ$THR circuits with arbitrary weights, Kane and Williams~\cite[Thm.~1.1]{KW16} prove that Andreev's function on $n$ input bits needs $\Omega(n^{3/2}/\log^3n)$ gates, even to agree with it on a $(1/2+\Omega(1))$-fraction of the inputs, and Chen, Tal and Wang~\cite[Thm.~1.1]{CTW26} prove that for every constant $\varepsilon\in(0,1)$ some function in $\mathrm{E}^{\mathrm{NP}}$ (computable in time $2^{O(n)}$ with an NP oracle) has no such circuit with $n^{2.5-\varepsilon}$ gates. For inner product mod $2$, gate complexity $\Theta(n)$ in threshold circuits of any depth, and hence a linear lower bound for THR$\circ$THR circuits, is older (see~\cite[Sec.~2]{KW16}). Theorem~\ref{thm:B} is weaker than the last three of these bounds as a function of $n$; it is within a factor $O(\log^3n)$ of the $2n+2$ bottom gates reading both pairs in the circuit of Proposition~\ref{prop:C}(c). Roychowdhury, Orlitsky and Siu~\cite{ROS94} bound the size of generalized symmetric circuits for comparison with polynomially bounded integer weights.
+
+\section{The four-point lemma}\label{sec:four}
+
+Throughout, inputs are $z=(a^1,b^1,a^2,b^2)\in(\{0,1\}^n)^4$; pair $t$ is $(a^t,b^t)$, $\delta^t_j=a^t_j-b^t_j$ and $\sigma^t_j=a^t_j+b^t_j$. The \emph{swap} $\tau_t$ exchanges $a^t$ and $b^t$; it maps $\delta^t$ to $-\delta^t$ and fixes $\sigma^1,\sigma^2$ and the other pair. A bottom gate $h(z)=[\sum_{t,j}(\alpha^t_ja^t_j+\beta^t_jb^t_j)\ge\theta]$ has \emph{antisymmetric weights} $c^t_j=(\alpha^t_j-\beta^t_j)/2$ and \emph{symmetric weights} $s^t_j=(\alpha^t_j+\beta^t_j)/2$, and
+\[
+\textstyle\sum_{t,j}(\alpha^t_ja^t_j+\beta^t_jb^t_j)-\theta=u+v+\kappa,\quad u=\langle c^1,\delta^1\rangle,\ v=\langle c^2,\delta^2\rangle,\ \kappa=\langle s^1,\sigma^1\rangle+\langle s^2,\sigma^2\rangle-\theta.
+\]
+So $\tau_1$ negates $u$ and fixes $v,\kappa$; $\tau_2$ negates $v$ and fixes $u,\kappa$. The \emph{second difference} of $h$ is $G_h(z)=h(z)-h(\tau_1z)-h(\tau_2z)+h(\tau_1\tau_2z)$. In short: $u$ and $v$ are the parts of the form that the two swaps negate, $\kappa$ is the part both swaps fix, and $G_h$ is the alternating sum of $h$ over the four swapped inputs.
+
+\begin{definition}\label{def:rep}
+Let $\Delta_t\subseteq\{-1,0,1\}^n\setminus\{0\}$ with $\Delta_t=-\Delta_t$, let $g_t:\Delta_t\to\{\pm1\}$ be odd ($g_t(-\delta)=-g_t(\delta)$), $\Omega=\{z:\delta^1\in\Delta_1,\ \delta^2\in\Delta_2\}$ and $g(z)=g_1(\delta^1)g_2(\delta^2)$. A THR$\circ$THR circuit \emph{represents $g$ on $\Omega$} if its output is $[g(z)=1]$ for every $z\in\Omega$, or $[g(z)=-1]$ for every $z\in\Omega$.
+\end{definition}
+
+For example, the majority case (Section~\ref{sec:maj}) uses $\Delta_t=\{\delta:\sum_j\delta_j\ne0\}$ and $g_t(\delta)$ the sign of $\sum_j\delta_j$; the comparison case (Appendix~\ref{app:gt}) uses all nonzero $\delta$ and $g_t(\delta)$ the nonzero digit of $\delta$ with the largest index.
+
+\begin{lemma}[four-point lemma]\label{lem:fourpoint}
+(a) If $|\kappa(z)|>|u(z)|+|v(z)|$ or $|\kappa(z)|<\big||u(z)|-|v(z)|\big|$, then $G_h(z)=0$. If $h$ does not read pair $1$ or does not read pair $2$, then $G_h\equiv0$.
+(b) If a THR$\circ$THR circuit with bottom gates $h_1,\dots,h_K$ and output weights $\omega_i$ represents $g$ on $\Omega$, then either $g(z)\sum_i\omega_iG_{h_i}(z)>0$ for every $z\in\Omega$, or $g(z)\sum_i\omega_iG_{h_i}(z)<0$ for every $z\in\Omega$.
+\end{lemma}
+
+\begin{proof}
+(a) At the four points $z,\tau_1z,\tau_2z,\tau_1\tau_2z$ the form takes the values $\kappa+u+v$, $\kappa-u+v$, $\kappa+u-v$, $\kappa-u-v$. So $G_h=[\kappa+u+v\ge0]-[\kappa-u+v\ge0]-[\kappa+u-v\ge0]+[\kappa-u-v\ge0]$. If $u=0$ or $v=0$ the four terms cancel in pairs. Otherwise put $\xi_1=|u|$, $\xi_2=|v|$; the terms entering $G_h$ with sign $+$ are $\kappa\pm(\xi_1+\xi_2)$ if $uv>0$ and $\kappa\pm(\xi_1-\xi_2)$ if $uv<0$, so
+$G_h=\operatorname{sign}(uv)\big([\kappa+\xi_1+\xi_2\ge0]+[\kappa-\xi_1-\xi_2\ge0]-[\kappa+\xi_1-\xi_2\ge0]-[\kappa-\xi_1+\xi_2\ge0]\big)$.
+If $|\kappa|>\xi_1+\xi_2$ the four brackets are equal. If $|\kappa|<|\xi_1-\xi_2|$, say $\xi_1>\xi_2$, the brackets are $1,0,1,0$. In both cases $G_h=0$. If $h$ does not read pair $1$, then $h\circ\tau_1=h$ and $G_h=0$; likewise for pair $2$.
+(b) Lowering $\vartheta$ by less than the least positive gap between $\vartheta$ and the finitely many values of $\Phi(z)=\sum_i\omega_ih_i(z)$ (by any amount if there is none) changes no output and makes $\Phi(z)\ne\vartheta$ everywhere. Then $\operatorname{sign}(\Phi(z)-\vartheta)$ equals $g(z)$ on all of $\Omega$ or $-g(z)$ on all of $\Omega$; replacing $g_1$ by $-g_1$ if needed (which exchanges the two alternatives in (b)), we may assume the former. $\Omega$ is closed under $\tau_1,\tau_2$, and $g(\tau_1z)=g(\tau_2z)=-g(z)$, $g(\tau_1\tau_2z)=g(z)$. The four numbers $\Phi-\vartheta$ at $z,\tau_1z,\tau_2z,\tau_1\tau_2z$ therefore have signs $g,-g,-g,g$, and their alternating sum, which is $\sum_i\omega_iG_{h_i}(z)$, has sign $g(z)$.
+\end{proof}
+
+\begin{lemma}[normal form]\label{lem:normal}
+Changing only the thresholds of the bottom gates, and without changing the function of any gate, one can make every bottom gate satisfy: no value of its form equals its threshold, and $\kappa(z)\ne0$ for every input $z$.
+\end{lemma}
+
+The normal form is used to rule out $\kappa=0$, where Lemma~\ref{lem:fourpoint}(a) gives no information if $|u|=|v|$.
+
+\begin{proof}
+For one gate let $\gamma>0$ be less than the least positive difference between $\theta$ and a form value below it (any $\gamma>0$ if there is none). Every $\theta'\in(\theta-\gamma,\theta)$ gives the same function, and only finitely many $\theta'$ violate one of the two conditions (the form values, and the values of $\langle s^1,\sigma^1\rangle+\langle s^2,\sigma^2\rangle$).
+\end{proof}
+
+\section{Restrictions and pinning}\label{sec:restrict}
+
+\paragraph{Setting.} After all but one position of each block is fixed, a gate sees the free bits only through the subsets $S_t,T_t$ of free positions where $a^t$ and $b^t$ are $1$. Formally, fix integers $1\le m\le n$ and $b\ge1$ and a partition of $[n]$ into $m$ parts of size at least $b$ (the part size $b$ is unrelated to the strings $b^t$); it is used in both pairs, so there are $2m$ parts in all. A random \emph{alive set} $B=(B_1,B_2)$ picks one uniform position from each part, independently ($B_t\subseteq[n]$, $|B_t|=m$). Given $B$, independent uniform signs $\varepsilon_{t,j}$ ($j\notin B_t$) fix $a^t_j=b^t_j=(1+\varepsilon_{t,j})/2$. For $S_t,T_t\subseteq B_t$ let $z(S_1,T_1,S_2,T_2)$ be the input that agrees with the fixed positions and has $a^t=1_{S_t}$, $b^t=1_{T_t}$ on $B_t$; then $\delta^t=1_{S_t}-1_{T_t}$ (zero off $B_t$). For a gate $h_i$ with weights $c^{i,t},s^{i,t}$ and threshold $\theta_i$ put $\varepsilon^S_j=2\cdot1_S(j)-1$ and
+\[
+\zeta_{i,t}(S)=\sum_{j\in B_t}s^{i,t}_j\varepsilon^S_j,\quad X_{B,i}=\sum_{t}\sum_{j\notin B_t}s^{i,t}_j\varepsilon_{t,j},\quad \kappa^0_i=\sum_{t,j}s^{i,t}_j-\theta_i,\quad\lambda_{i,t}(S)=\sum_{j\in S}c^{i,t}_j.
+\]
+At a fixed position $\sigma^t_j=1+\varepsilon_{t,j}$; at an alive one $\sigma^t_j=1_{S_t}(j)+1_{T_t}(j)=1+\frac12(\varepsilon^{S_t}_j+\varepsilon^{T_t}_j)$. Hence at $z=z(S_1,T_1,S_2,T_2)$
+\begin{equation}\label{eq:decomp}
+\kappa_i(z)=\kappa^0_i+X_{B,i}+\tfrac12\textstyle\sum_{t=1,2}\big(\zeta_{i,t}(S_t)+\zeta_{i,t}(T_t)\big),
+\end{equation}
+$u_i=\lambda_{i,1}(S_1)-\lambda_{i,1}(T_1)$ and $v_i=\lambda_{i,2}(S_2)-\lambda_{i,2}(T_2)$, and the swaps map $z(S_1,T_1,S_2,T_2)$ to $z(T_1,S_1,S_2,T_2)$ and $z(S_1,T_1,T_2,S_2)$, with the same $\kappa_i$ (by~\eqref{eq:decomp}, $\kappa_i$ depends on $S_t,T_t$ only through $\zeta_{i,t}(S_t)+\zeta_{i,t}(T_t)$).
+
+For a real random variable $X$ and $w\ge0$ let $Q(X,w)=\sup_{x\in\R}\Pr[|X-x|\le w]$ (here over the signs $\varepsilon$), the largest probability that $X$ falls in a closed interval of length $2w$.
+
+\begin{definition}[pinning]\label{def:pin}
+A \emph{pinning} of gate $i$ assigns to every alive set $B$ and $t\in\{1,2\}$ a partition $\cP_{i,t}(B)$ of the subsets of $B_t$ and a number $w_{i,t}(B)\ge0$ such that on every class $\zeta_{i,t}$ takes values in a half-open interval of length $w_{i,t}(B)$ if $w_{i,t}(B)>0$, and is constant if $w_{i,t}(B)=0$. Its \emph{costs} are the entropies $\mathrm{cost}_{i,t}(B)=H(\cP_{i,t}(B))$ (in bits, of the class of a uniform random $S\subseteq B_t$), its \emph{width} is $W_i(B)=w_{i,1}(B)+w_{i,2}(B)$, and its \emph{charge} is $p_i(B)=Q(X_{B,i},W_i(B))$ if $W_i(B)>0$ and $p_i(B)=0$ otherwise.
+\end{definition}
+
+A pinning coarsens the free assignments so that each $\zeta_{i,t}$ is nearly constant on a class; the cost is the entropy of the class of a uniformly random subset (the average number of bits needed to name it), and the charge bounds the probability, over the fixed signs, that the midpoint value $\kappa^*_i$ of $\kappa_i$ comes within the width $W_i$ of $0$ (see the proof below).
+
+\begin{lemma}[restriction lemma]\label{lem:restrict}
+Let a THR$\circ$THR circuit have bottom gates $h_1,\dots,h_K$ in normal form (Lemma~\ref{lem:normal}), let $I$ be the set of those reading both pairs, $k=|I|\ge1$, fix the Setting and a pinning of every $i\in I$, and let $\Lambda\ge0$ satisfy
+\begin{equation}\label{eq:star}
+\Pr_B\Big[\textstyle\sum_{i\in I}\mathrm{cost}_{i,1}(B)>\Lambda\ \text{ or }\ \sum_{i\in I}\mathrm{cost}_{i,2}(B)>\Lambda\Big]+\sum_{i\in I}\E_B\,p_i(B)<1.
+\end{equation}
+Then there are $B$, signs $\varepsilon$ and families $\cF_t$ of subsets of $B_t$ with $|\cF_t|\ge2^{m-\Lambda}$ ($t=1,2$) such that: $\cF_2$ has a partition into at most $13^k$ cells, and for any $S_2,T_2$ in one cell, $\cF_1$ has a partition into at most $8^k$ cells, such that for any $S_1,T_1$ in one cell every bottom gate has $G_{h_i}(z)=0$ at $z=z(S_1,T_1,S_2,T_2)$.
+\end{lemma}
+
+In words: the first term of~\eqref{eq:star} is the probability that the alive set makes the pinning too expensive, and the second bounds the probability that some gate's $\kappa_i$ comes close to $0$; if their sum is below $1$, two large families of free assignments and few cells make every gate's second difference vanish whenever the free sets of each pair lie in one cell.
+
+\begin{proof}
+\emph{Choice of $B$.} If every $B$ with $\sum_i\mathrm{cost}_{i,1}(B)\le \Lambda$ and $\sum_i\mathrm{cost}_{i,2}(B)\le \Lambda$ had $\sum_ip_i(B)\ge1$, then $\sum_i\E p_i\ge\Pr[\text{both sums}\le \Lambda]$, against~\eqref{eq:star}. Fix such a $B$ with $\sum_ip_i(B)<1$.
+
+\emph{Families.} For $S\subseteq B_t$ the joint label $(\text{class of }S\text{ in }\cP_{i,t}(B))_{i\in I}$ has entropy at most $\sum_i\mathrm{cost}_{i,t}(B)\le \Lambda$ by subadditivity, so some label has probability at least $2^{-\Lambda}$; let $\cF_t$ be the subsets of $B_t$ with that label, so $|\cF_t|\ge2^{m-\Lambda}$. For $S_t,T_t\in\cF_t$ each $\zeta_{i,t}$ lies in a fixed interval $[\alpha_{i,t},\alpha_{i,t}+w_{i,t})$ (or equals $\alpha_{i,t}$), so by~\eqref{eq:decomp} $\kappa_i=\kappa^0_i+X_{B,i}+\eta_i$ with $\eta_i\in[\bar\alpha_i,\bar\alpha_i+W_i)$, $\bar\alpha_i=\alpha_{i,1}+\alpha_{i,2}$ (and $\eta_i=\bar\alpha_i$ if $W_i=0$).
+
+\emph{Signs.} For $W_i>0$ put $\kappa^*_i=\kappa^0_i+X_{B,i}+\bar\alpha_i+W_i/2$ and call gate $i$ good if $|\kappa^*_i|>W_i$. Gate $i$ is bad, $|\kappa^*_i|\le W_i$, exactly when $X_{B,i}$ lies in a closed interval of length $2W_i$ that depends on $B$ only, which has probability at most $p_i(B)$. As $\sum_ip_i(B)<1$, some $\varepsilon$ makes every gate with $W_i>0$ good; fix it. For such a gate put $r_i=|\kappa^*_i|$; then $|\kappa_i-\kappa^*_i|\le W_i/2<r_i/2$ on $\cF_1\times\cF_1\times\cF_2\times\cF_2$, so $|\kappa_i|\in(r_i/2,3r_i/2)$. For $W_i=0$, $\kappa_i=\kappa^0_i+X_{B,i}+\bar\alpha_i$ is the same at all these points and is nonzero by the normal form; put $r_i=|\kappa_i|$. In both cases $|\kappa_i(z)|\in(r_i/2,3r_i/2)$ at every $z=z(S_1,T_1,S_2,T_2)$ with $S_t,T_t\in\cF_t$.
+
+\emph{Pair 2.} For $i\in I$ cut the circle $\R/(13r_i/4)\Z$ into $13$ half-open arcs of length $r_i/4$ and label $S\in\cF_2$ by the arcs containing $\lambda_{i,2}(S)$, $i\in I$: at most $13^k$ cells. If $S_2,T_2$ share a cell, then $v_i=\lambda_{i,2}(S_2)-\lambda_{i,2}(T_2)=q\cdot13r_i/4+e$ with $q\in\Z$, $|e|<r_i/4$, so $V_i:=|v_i|<r_i/4$ (if $q=0$) or $V_i>13r_i/4-r_i/4=3r_i$.
+
+\emph{Pair 1.} Given such $S_2,T_2$, label $S\in\cF_1$ by the arc containing $\lambda_{i,1}(S)$, using $8$ arcs of length $r_i/4$ on $\R/(2r_i)\Z$ if $V_i<r_i/4$ and $4$ arcs of length $V_i/2$ on $\R/(2V_i)\Z$ if $V_i>3r_i$: at most $8^k$ cells. If $S_1,T_1$ share a cell, the same computation gives $|u_i|<r_i/4$ or $|u_i|>7r_i/4$ in the first case, and $|u_i|<V_i/2$ or $|u_i|>3V_i/2$ in the second.
+
+\emph{Conclusion.} At $z=z(S_1,T_1,S_2,T_2)$, with $|\kappa_i|\in(r_i/2,3r_i/2)$: if $V_i<r_i/4$ and $|u_i|<r_i/4$ then $|u_i|+V_i<r_i/2<|\kappa_i|$; if $V_i<r_i/4$ and $|u_i|>7r_i/4$ then $|u_i|-V_i>3r_i/2>|\kappa_i|$; if $V_i>3r_i$ and $|u_i|<V_i/2$ then $V_i-|u_i|>V_i/2>3r_i/2>|\kappa_i|$; if $V_i>3r_i$ and $|u_i|>3V_i/2$ then $|u_i|-V_i>V_i/2>|\kappa_i|$. By Lemma~\ref{lem:fourpoint}(a), $G_{h_i}(z)=0$ for $i\in I$, and $G_{h_i}\equiv0$ for $i\notin I$.
+\end{proof}
+
+\begin{corollary}\label{cor:contra}
+Suppose in addition that the circuit represents $g$ on $\Omega$ (Definition~\ref{def:rep}). Then at least one of the following fails: (i) every partition of $\cF_2$ into at most $13^k$ cells has a cell containing $S_2,T_2$ with $1_{S_2}-1_{T_2}\in\Delta_2$; (ii) every partition of $\cF_1$ into at most $8^k$ cells has a cell containing $S_1,T_1$ with $1_{S_1}-1_{T_1}\in\Delta_1$.
+\end{corollary}
+
+\begin{proof}
+Otherwise Lemma~\ref{lem:restrict} gives $z\in\Omega$ with $\sum_i\omega_iG_{h_i}(z)=0$, against Lemma~\ref{lem:fourpoint}(b).
+\end{proof}
+
+\section{Small-ball and entropy tools}\label{sec:tools}
+
+\begin{lemma}[central binomial bound]\label{lem:binom}
+For every $m\ge1$, $\binom{m}{\lfloor m/2\rfloor}\le2^m\sqrt{2/(\pi m)}$. Hence a family $\cF$ of subsets of an $m$-set contains sets of at least $|\cF|\sqrt{\pi m/2}/2^m$ distinct sizes, and if $\cF$ is split into fewer cells than it has distinct sizes, some cell contains two sets of different sizes.
+\end{lemma}
+
+\begin{proof}
+The estimate $\binom{2r}{r}\le4^r/\sqrt{\pi r}$ ($r\ge1$) follows from Wallis's product: $w_r=\sqrt r\binom{2r}r4^{-r}$ satisfies $w_{r+1}/w_r=(2r+1)/(2\sqrt{r(r+1)})>1$ and $w_r\to1/\sqrt\pi$. For $m=2r$ this is the claim; for $m=2r+1$, $\binom{2r+1}{r}=\frac12\binom{2r+2}{r+1}\le2^m/\sqrt{\pi(m+1)/2}$. Each size class of $\cF$ has at most $\binom m{\lfloor m/2\rfloor}$ members, which gives the count; for the last part pick one set of each size and apply the pigeonhole principle.
+\end{proof}
+
+\begin{lemma}[entropy of integer variables]\label{lem:intent}
+(a) An integer random variable $M$ with variance $v$ has $H(M)\le\frac12\log_2(2\pi e(v+\frac1{12}))$. (b) A real random variable $Y$ with standard deviation at most $\varsigma$ has $H(\lfloor Y\rfloor)\le\frac12\log_2(2\pi e((\varsigma+\frac12)^2+\frac1{12}))$.
+\end{lemma}
+
+\begin{proof}
+(a) With $U$ uniform on $[0,1)$ and independent of $M$, $M+U$ has density $\Pr[M=i]$ on $[i,i+1)$, so its differential entropy is $H(M)$, and its variance is $v+\frac1{12}$; the Gaussian maximizes differential entropy at given variance. (b) $\lfloor Y\rfloor=Y-\{Y\}$ and $\{Y\}\in[0,1)$ has standard deviation at most $\frac12$, so by Minkowski's inequality $\lfloor Y\rfloor$ has standard deviation at most $\varsigma+\frac12$; apply (a).
+\end{proof}
+
+\begin{lemma}[small ball of a Rademacher sum]\label{lem:k0}
+Let $Y=\sum_jw_j\varepsilon_j$ (finitely many terms, independent uniform signs), $\lambda>0$ and $N_w(\lambda)=\sum_j\min(w_j^2/\lambda^2,1)>0$ (the effective number of weights at scale $\lambda$). Then $Q(Y,\lambda)\le2\sqrt2/\sqrt{N_w(\lambda)}$.
+\end{lemma}
+
+\begin{proof}
+Adding an independent summand does not increase $Q$ (condition on it), so it suffices to bound the part of $Y$ with $|w_j|\ge\lambda$ (say $K$ terms) or the part with $|w_j|<\lambda$ (variance $V$); as $K+V/\lambda^2=N_w$, one of $K\ge N_w/2$, $V\ge\lambda^2N_w/2$ holds. In the first case, after replacing $w_j$ by $|w_j|$ (which does not change the law), the sign vectors with $\sum|w_j|\varepsilon_j\in[x-\lambda,x+\lambda)$ form an antichain of $\{\pm1\}^K$ (raising signs adds at least $2\lambda$), and so do those with sum $x+\lambda$ (the closed interval is the half-open one plus its right endpoint); by Sperner's theorem~\cite{Spe28} and Lemma~\ref{lem:binom} (this is Erd\H{o}s's bound~\cite{Erd45}) the probability is at most $2\binom K{\lfloor K/2\rfloor}2^{-K}\le2\sqrt{2/(\pi K)}\le(4/\sqrt\pi)/\sqrt{N_w}<2.26/\sqrt{N_w}$. In the second case the Berry--Esseen inequality for independent non-identically distributed summands with Tyurin's constant $0.5606$~\cite[Thm.~7]{Tyu09} gives, with $\Phi$ the standard normal distribution function, $\sup_x|\Pr[Y'\le x]-\Phi(x/\sqrt V)|\le0.5606\sum|w_j|^3/V^{3/2}\le0.5606\,\lambda/\sqrt V$ for the small part $Y'$, so $\Pr[Y'\in[x-\lambda,x+\lambda]]\le(2/\sqrt{2\pi}+2\cdot0.5606)\lambda/\sqrt V<1.92\sqrt2/\sqrt{N_w}<2.72/\sqrt{N_w}$.
+\end{proof}
+
+Note that $N_w(\lambda)$ is non-increasing in $\lambda$ and $N_w(C\lambda)\ge N_w(\lambda)/C^2$ for $C\ge1$.
+
+\begin{lemma}[averaged small ball under restrictions]\label{lem:avgsb}
+Let $s\in\R^P$, the $P$ positions split into parts of size at least $b\ge1$, $B$ a random set with one uniform position per part (independently), $q_B=(\sum_{j\in B}s_j^2)^{1/2}$ and $X_B=\sum_{j\notin B}s_j\varepsilon_j$ with independent uniform signs $\varepsilon_j$, independent of $B$. For every $C>0$,
+\[
+\E_B\big[1\{q_B>0\}\,Q(X_B,Cq_B)\big]\le8\max(1,C)/\sqrt b.
+\]
+\end{lemma}
+
+\begin{proof}
+Only alive sets with $q_B>0$ contribute, by the indicator; for them let $N(\lambda)=\sum_{j}\min(s_j^2/\lambda^2,1)$ over all positions and $N^F_B(\lambda)$ the same sum over $j\notin B$. Then $N(q_B)-N^F_B(q_B)\le\sum_{j\in B}s_j^2/q_B^2=1$, so by Lemma~\ref{lem:k0} and the note after it, $Q(X_B,Cq_B)\le\min\big(1,D_0/\sqrt{N(q_B)-1}\big)$ with $D_0=2\sqrt2\max(1,C)$ (read as $1$ if $N(q_B)\le1$).
+Next, for every $\nu>0$, $\Pr_B[q_B>0,\ N(q_B)<\nu]\le\nu/b$. If at most $\nu$ weights are nonzero, this is at most the probability that a nonzero position is alive, at most $\nu/b$. Otherwise $N$ is continuous and non-increasing on $(0,\infty)$, tends to the number of nonzero weights ($>\nu$) as $\lambda\to0$ and to $0$ as $\lambda\to\infty$, so $\lambda^*=\max\{\lambda:N(\lambda)\ge\nu\}$ exists and $N(\lambda^*)=\nu$. If $N(q_B)<\nu$ then $q_B>\lambda^*$ and hence $\sum_{j\in B}\min(s_j^2,\lambda^{*2})\ge\lambda^{*2}$; each position is alive with probability at most $1/b$, so by Markov's inequality this has probability at most $\sum_j\min(s_j^2,\lambda^{*2})/(b\lambda^{*2})=N(\lambda^*)/b=\nu/b$.
+Finally, as $D_0\ge1$, writing $\E Z=\int_0^1\Pr[Z>x]\,dx$ for $Z\in[0,1]$,
+$\E[1\{q_B>0\}\min(1,D_0/\sqrt{N(q_B)-1})]=\int_0^1\Pr[q_B>0,\,N(q_B)<1+D_0^2/x^2]\,dx\le\int_0^1\min(1,2D_0^2/(bx^2))\,dx\le2\sqrt2D_0/\sqrt b$, and $2\sqrt2D_0=8\max(1,C)$.
+\end{proof}
+
+\section{Proof of the main theorem}\label{sec:maj}
+
+\begin{theorem}\label{thm:majlog}
+Let $N\ge3$, $n=\lfloor (N-1)/2\rfloor$ (the string length of Section~\ref{sec:four}), $\theta$ an integer with $N/2\le\theta\le N/2+1$, and let $k$ be as in Theorem~\ref{thm:A}. For real $C\ge1$ put $H_C=\tfrac12\log_2\!\big(2\pi e((\sqrt2/C+\tfrac12)^2+\tfrac1{12})\big)$. Then $k\ge1$, and for every real $C\ge1$ and every integer $m\ge1$ with $\lfloor n/m\rfloor>64C^2k^2$,
+\[
+\sqrt{\pi m/2}\;\le\;2^{(H_C+\log_2 13)\,k}.
+\]
+\end{theorem}
+
+Theorem~\ref{thm:A} follows by taking $C=\log_2N$ and $m=\lfloor n/(\lfloor64C^2k^2\rfloor+1)\rfloor$ (proof below); $C$ trades the pinning cost $H_C$ against the charge $8Ck/\sqrt b$ in the proof.
+
+\begin{proof}
+\emph{Projection.} $N-2n\in\{1,2\}$. Set $f=\theta-n-1$ of the $N-2n$ spare bits of $x$ to $1$ and the others to $0$ (as $N/2\le\theta\le N/2+1$, $0\le f\le N-2n$), and pair the remaining bits as $(x_{2j-1},x_{2j})=(a^1_j,1-b^1_j)$, $j=1,\dots,n$; treat $y$ in the same way with $(a^2,b^2)$. Then $|x|=f+n+\sum_j\delta^1_j$, so $\MAJ_N(x)=[\sum_j\delta^1_j\ge1]$, and likewise for $y$. (For example, $N=5$, $\theta=3$: $n=2$, $f=0$, $x_5=0$ and $|x|=2+\delta^1_1+\delta^1_2$.) Substituting constants and $1-b$ for bits keeps every bottom gate a threshold gate, and a gate with zero weight on $x$ has zero weight on pair $1$. So we get a THR$\circ$THR circuit on the pair code with $k'\le k$ gates reading both pairs that represents $g=g_1(\delta^1)g_2(\delta^2)$ on $\Omega$, where $\Delta_t=\{\delta:\sum_j\delta_j\ne0\}$ and $g_t(\delta)=1$ if $\sum\delta\ge1$, $-1$ if $\sum\delta\le-1$, which is odd on $\Delta_t$ (the output is $F_N=[g=-1]$). As $n\ge1$, $\Omega\ne\emptyset$, and Lemma~\ref{lem:fourpoint} forces $k'\ge1$, so $k\ge1$. Replacing $k$ by $k'\le k$ weakens the hypothesis $\lfloor n/m\rfloor>64C^2k^2$ and strengthens the conclusion, so it suffices to prove the inequality for $k'$; we write $k$ for $k'$ and apply Lemma~\ref{lem:normal}.
+
+\emph{Pinning.} Suppose $m\ge1$, $b:=\lfloor n/m\rfloor>64C^2k^2$ and $\sqrt{\pi m/2}>2^{(H_C+\log_213)k}$. Split $[n]$ into $m$ consecutive parts of size at least $b$. For gate $i\in I$, alive set $B$ and pair $t$ put $q_{i,t}=(\sum_{j\in B_t}(s^{i,t}_j)^2)^{1/2}$. If $q_{i,t}=0$, take one class and $w_{i,t}=0$ ($\zeta_{i,t}\equiv0$). Otherwise label $S\subseteq B_t$ by $\lfloor\sqrt2\,\zeta_{i,t}(S)/(Cq_{i,t})\rfloor$ and take $w_{i,t}=Cq_{i,t}/\sqrt2$; on a class $\zeta_{i,t}$ lies in a half-open interval of that length. For uniform $S$, $\zeta_{i,t}(S)$ is a sum of independent terms $\pm s^{i,t}_j$ with variance $q_{i,t}^2$, so $\sqrt2\zeta_{i,t}/(Cq_{i,t})$ has standard deviation $\sqrt2/C$ and Lemma~\ref{lem:intent}(b) gives $\mathrm{cost}_{i,t}(B)\le H_C$. Thus $\sum_i\mathrm{cost}_{i,t}(B)\le kH_C=:\Lambda$ for every $B$. With $q_i=(q_{i,1}^2+q_{i,2}^2)^{1/2}$ we have $W_i=C(q_{i,1}+q_{i,2})/\sqrt2\le Cq_i$, and $W_i>0$ only if $q_i>0$, so $p_i(B)\le1\{q_i>0\}Q(X_{B,i},Cq_i)$. Lemma~\ref{lem:avgsb} on the $2n$ positions of both pairs ($2m$ parts of size at least $b$; $q_i$ is $q_B$ there) gives $\E_Bp_i(B)\le8C/\sqrt b$, so $\sum_i\E p_i\le8Ck/\sqrt b<1$ and~\eqref{eq:star} holds.
+
+\emph{Sizes.} Lemma~\ref{lem:restrict} gives $|\cF_t|\ge2^{m-kH_C}$, so by Lemma~\ref{lem:binom} $\cF_t$ has sets of at least $2^{-kH_C}\sqrt{\pi m/2}>13^k\ge8^k$ distinct sizes, and in every partition of $\cF_t$ into at most $13^k$ cells some cell has $S_t,T_t$ with $|S_t|\ne|T_t|$, that is, $\sum_j(1_{S_t}-1_{T_t})_j\ne0$. This contradicts Corollary~\ref{cor:contra}.
+\end{proof}
+
+\begin{remark}\label{rem:two}
+This remark records from which $N$ on the explicit inequality already rules out a single gate: Theorem~\ref{thm:majlog} gives $k\ge2$ for every $N\ge885{,}301$. Indeed, then $n\ge442{,}650$; if $k=1$, take $C=1.00778$ and $m=\lfloor n/65\rfloor\ge6{,}810$. Then $\lfloor n/m\rfloor\ge65>64C^2$, while $\sqrt{\pi m/2}\ge\sqrt{\pi\cdot6810/2}>103.426>13\cdot2^{H_C}$ ($H_C<2.99201$), against Theorem~\ref{thm:majlog}.
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}]
+Put $H'=H_C+\log_213$, $D=\lfloor64C^2k^2\rfloor+1$, $m=\lfloor n/D\rfloor$. If $m\ge1$ then $\lfloor n/m\rfloor\ge D>64C^2k^2$, so Theorem~\ref{thm:majlog} gives $m\le(2/\pi)2^{2H'k}$ and $n<D(m+1)$; if $m=0$ then $n<D$. Either way $n<(64C^2k^2+1)\cdot2\cdot2^{2H'k}$ (as $(2/\pi)X+1\le2X$ for $X\ge1$), that is, $\log_2n<2H'k+\log_2(64C^2k^2+1)+1$. We may assume $k<\log_2N$, since otherwise the claim holds ($1/9.911<1$). Take $C=\log_2N$. Then $\log_2(64C^2k^2+1)\le4\log_2\log_2N+O(1)$, and $0\le H_C-H_\infty=\frac12\log_2(1+3\sqrt2/C+6/C^2)\le(3\sqrt2+6)/(2C\ln2)\le7.4/C$ with $H_\infty=\frac12\log_2(2\pi e/3)$, so $2(H_C-H_\infty)k=O(1)$. With $N\le2n+2\le4n$ this gives $\log_2N<2(H_\infty+\log_213)k+O(\log\log N)$, and $2(H_\infty+\log_213)=9.910108\ldots<9.911$.
+\end{proof}
+
+\section{Upper bounds}\label{sec:upper}
+
+\begin{proposition}\label{prop:plane}
+Let $M\ge2$ and let $A,A'$ be integers with $-M\le A,A'\le M-1$, given as affine forms in the input bits. Then $[A\ge0]\oplus[A'\ge0]=[\Psi<0]$ for an integer combination $\Psi$, with coefficients $\pm1$, of $4(\lceil\log_2M\rceil+1)^2$ threshold gates of the form $[\alpha A+\beta A'\ge\gamma]$.
+\end{proposition}
+
+\begin{proof}
+The idea: for $\hat a,\hat a'>0$ some pair of dyadic scales $2^i,2^j$ of $\hat a,\hat a'$ makes $\hat a$ and $2^{i-j}\hat a'$ close, which one summand below detects; reflecting $\hat a'$ to $-\hat a'$ flips the sign of each summand. Put $\hat a=A+\frac12$, $\hat a'=A'+\frac12$ (nonzero, $|\hat a|,|\hat a'|\le M-\frac12$), and for $i,j\in\{-1,0,\dots,\lceil\log_2M\rceil-1\}$ let $t=2^{i-j}$, $c=2^i$ and
+$\Psi(\hat a,\hat a')=\sum_{i,j}\big(1[|\hat a-t\hat a'|\le c]-1[|\hat a+t\hat a'|\le c]\big)$.
+Each indicator $1[|z|\le c]=[z\ge-c]-[z>c]$ is a difference of two threshold gates in $(A,A')$ ($z$ takes finitely many values). For $\hat a,\hat a'>0$, $\hat a+t\hat a'>|\hat a-t\hat a'|$, so each summand is $0$ or $1$; and if $\hat a\in[2^i,2^{i+1})$, $\hat a'\in[2^j,2^{j+1})$ (every half-integer in $[\frac12,M-\frac12]$ lies in such a range) then $t\hat a'\in[2^i,2^{i+1})$, $|\hat a-t\hat a'|<c<\hat a+t\hat a'$ and that summand is $1$. So $\Psi\ge1$ where $\hat a,\hat a'>0$. As $\Psi(-\hat a,\hat a')=-\Psi(\hat a,\hat a')=\Psi(\hat a,-\hat a')$ and $\Psi(-\hat a,-\hat a')=\Psi(\hat a,\hat a')$, $\Psi\ge1$ where $\hat a\hat a'>0$ and $\Psi\le-1$ where $\hat a\hat a'<0$, which is where $[A\ge0]\oplus[A'\ge0]=1$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:C}]
+(a) Take $A=|x|-\theta$, $A'=|y|-\theta$ and $M=\max(\theta,N-\theta)+1$ in Proposition~\ref{prop:plane}; then $2M\le N+4$, so $4(\lceil\log_2M\rceil+1)^2=4\lceil\log_22M\rceil^2\le4\lceil\log_2(N+4)\rceil^2$.
+
+(b) In both cases the function is $[A\ge0]\oplus[A'\ge0]$ for integers $A,A'$ that are affine in the bits: $A=|x|-\theta$, $A'=|y|-\theta$ for $F_N$, and $A=\sum_j2^{j-1}(a^1_j-b^1_j)$, $A'$ likewise for pair $2$, for $\GT_n\oplus\GT_n$. With $\hat a=A+\frac12$, $\hat a'=A'+\frac12$, the sum $\relu(\hat a)+\relu(-\hat a')-\relu(\hat a-\hat a')$ equals $\min(\hat a,\hat a')\ge\frac12$ if $\hat a,\hat a'>0$, $\min(|\hat a|,|\hat a'|)\ge\frac12$ if $\hat a,\hat a'<0$, and $0$ if $\hat a\hat a'<0$. So $[A\ge0]\oplus[A'\ge0]=[\relu(\hat a)+\relu(-\hat a')-\relu(\hat a-\hat a')<\frac14]$.
+
+(c) Let $\Gamma_t=\GT_n(a^t,b^t)$, a single threshold gate. For a pair $(a,b)$ put $\phi_n=\sum_j2^{j-1}(a_j-b_j)$ and, for $1\le l\le n$, $\phi'_{l-1}=4\sum_{j>l}2^{j-l-1}(a_j-b_j)+(1-a_l)+b_l$. Then $\phi'_{l-1}=0$ exactly when the bits above position $l$ agree, $a_l=1$ and $b_l=0$, so $\GT_n(a,b)=[\phi_n=0]+\sum_{l=1}^n[\phi'_{l-1}=0]$ with at most one nonzero term (the highest differing bit; see e.g.~\cite{AM05}). Hence $\Gamma_1\Gamma_2=\sum_\phi[\phi(a^2,b^2)=0]\cdot \Gamma_1$ over these $n+1$ integer forms $\phi$, and each term equals $[V\ge0]-[V\ge2^n]$ with $V=2^{n+1}\phi(a^2,b^2)+\phi_n(a^1,b^1)$: if $\phi(a^2,b^2)\ne0$ then $|V|\ge2^{n+1}-(2^n-1)>2^n-1$, and if $\phi(a^2,b^2)=0$ then $V=\phi_n(a^1,b^1)\in[0,2^n-1]$ exactly when $\Gamma_1=1$. So $\Gamma_1\oplus \Gamma_2=\Gamma_1+\Gamma_2-2\Gamma_1\Gamma_2$ is an integer combination of $2+2(n+1)=2n+4$ threshold gates, with output threshold $1$; $\Gamma_1$ and $\Gamma_2$ read one pair each, and each gate $[V\ge c]$ has nonzero weights on every bit of $(a^1,b^1)$ and on some bit of $(a^2,b^2)$.
+\end{proof}
+
+\appendix
+\section{Proof of the bound for comparisons}\label{app:gt}
+
+Throughout this appendix a circuit represents $g$ on $\Omega$ (Definition~\ref{def:rep}) with $\Delta_t=\{-1,0,1\}^n\setminus\{0\}$, $I$ is the set of gates reading both pairs and $k=|I|$ (Lemma~\ref{lem:fourpoint}(b) forces $k\ge1$). For $\GT_n\oplus\GT_n$ take $g_t(\delta)$ to be the nonzero digit of $\delta$ with the largest index; for $\delta^t\ne0$, $2\GT_n(a^t,b^t)-1=g_t(\delta^t)$, and the output is $[g=-1]$ on $\Omega$.
+
+\begin{theorem}\label{thm:disspin}
+Let $n\ge1$ and let $\ell\ge3$ be an integer. For $t=1,2$ let $g_t:\{-1,0,1\}^n\setminus\{0\}\to\{\pm1\}$ satisfy $g_t(-\delta)=-g_t(\delta)$. Let a THR$\circ$THR circuit (arbitrary real weights and thresholds) on $(a^1,b^1,a^2,b^2)$ represent $g=g_1(\delta^1)g_2(\delta^2)$ on $\Omega=\{\delta^1\ne0\ne\delta^2\}$, and let $k$ of its bottom gates read both pairs. Then $k\ge1$ and
+\[
+n<\ell\,\big(2k\,\hat c(k,n,\ell)+3.71k+2\big),
+\]
+where
+\[
+\hat c(k,n,\ell)=2\Big[(1+\lceil\log_22n\rceil)\log_2(8k)\big(\tfrac12\log_2n+2.105\big)+\tfrac12\log_2n+5.14\Big]+\frac{\log_2(16k)/\chi_\ell+1}{\ell}
+\]
+with $\chi_\ell=\log_2\ell-1-\frac12\log_2(\ell-1)$. Consequently $k\ge(1/(2\ell)-o(1))\,n/\log_2^3n$ as $n\to\infty$.
+\end{theorem}
+
+Here $\hat c$ bounds the expected entropy cost in bits per gate of the pinning of Lemma~\ref{lem:disscost}; for $2\le k\le n$ it is $O(\log k\log^2n)$, so the inequality gives $k=\Omega(n/\log^3n)$. Its three terms come from the dissociated coordinates ($L\log_2(8k)$ integers of entropy $\frac12\log_2m+O(1)$ each), the residual bin ($\frac12\log_2m+O(1)$ bits), and the positions alive in every representative (Lemma~\ref{lem:orderrep}).
+
+With $\ell=3$ this is Theorem~\ref{thm:B}. The function $\hat c(k,n,\ell)$ is $\hat c(k,m,b)$ of Lemma~\ref{lem:disscost} with $m$ and $b$ replaced by $n$ and $\ell$ (there $L=1+\lceil\log_2(2m)\rceil$).
+
+\begin{lemma}[genericity]\label{lem:gen}
+We may assume (a small change of the weights keeps every gate's function, see the proof) that for every $i\in I$ the $2n$ symmetric weights $s^{i,t}_j$ are linearly independent over $\mathbb Q$; then for every alive set $B$ the $2^{2n-2m}$ values of $X_{B,i}$ are distinct.
+\end{lemma}
+
+\begin{proof}
+After Lemma~\ref{lem:normal}, let $\gamma_i>0$ be the least distance between $\theta_i$ and a value of the form of gate $i$. Changing each weight of gate $i\in I$ by less than $\gamma_i/(4n)$ keeps its function; among such changes of the weights $\alpha^{i,t}_j$ alone, those making the $s^{i,t}_j$ linearly dependent over $\mathbb Q$ lie in countably many hyperplanes, so a change avoiding them exists. Gates outside $I$ are not changed, and changed gates still read both pairs (all $s^{i,t}_j\ne0$). Apply Lemma~\ref{lem:normal} again. Two sign vectors with the same value of $X_{B,i}$ would give a rational relation with coefficients in $\{0,\pm2\}$.
+\end{proof}
+
+\paragraph{Crossing scale.} Fix $\rho_0\in(0,1)$ with $2^{-(2n-2m)}\le\rho_0$. For gate $i\in I$ and alive set $B$ let $w_0(B)=\sup\{w\ge0:Q(X_{B,i},w)\le\rho_0\}$, the supremum of the half-widths of windows that hold $X_{B,i}$ with probability at most $\rho_0$ (a closed window of half-width $w_0(B)$ itself may hold more). By Lemma~\ref{lem:gen}, $Q(X_{B,i},w)=2^{-(2n-2m)}\le\rho_0$ for small $w>0$, and $Q\to1$ as $w\to\infty$, so $w_0(B)\in(0,\infty)$; as $Q$ is non-decreasing in $w$, $Q(X_{B,i},w)\le\rho_0$ for $w<w_0(B)$ and $Q(X_{B,i},w)>\rho_0$ for $w>w_0(B)$.
+
+\begin{lemma}[maximal dissociated sets]\label{lem:diss}
+Let $(v_j)_{j\in J}$ be a finite family of reals, $(\varepsilon_j)_{j\in J}$ independent uniform signs, $\beta\ge0$ and $\rho=Q(\sum_{j\in J}v_j\varepsilon_j,\beta)$. Let $D\subseteq J$ be maximal such that the $2^{|D|}$ sums $\sum_{d\in D}\eta_dv_d$ ($\eta\in\{\pm1\}^D$) are pairwise more than $2\beta$ apart (we call such $D$ \emph{dissociated at scale $\beta$}). Then (a) $|D|\le\log_2(1/\rho)$, and (b) every $j\in J$ has $x(j)\in\{-1,0,1\}^D$ with $|v_j-\sum_{d\in D}x_d(j)v_d|\le\beta$.
+\end{lemma}
+
+\begin{proof}
+(a) A closed interval of length $2\beta$ contains at most one of the separated sums, so $Q(\sum_{D}v_d\varepsilon_d,\beta)=2^{-|D|}$, and adding the independent sum over $J\setminus D$ does not increase $Q$. (b) For $j\in D$ take $x(j)$ the unit vector. For $j\notin D$, adding $j$ to $D$ breaks the separation, so there are $\eta\ne\eta'\in\{\pm1\}^{D\cup\{j\}}$ with $|\sum_i(\eta_i-\eta'_i)v_i|\le2\beta$. If $\eta_j=\eta'_j$ this contradicts the separation in $D$; so $\eta_j-\eta'_j=\pm2$, and dividing by $\pm2$ gives (b) with $x_d=\mp(\eta_d-\eta'_d)/2\in\{-1,0,1\}$.
+\end{proof}
+
+At $\beta=0$, Lemma~\ref{lem:diss} gives, for a multiset of integers $v_j$: if $\max_{a\in\Z}\Pr[\sum_jv_j\varepsilon_j=a]>2^{-d-1}$ for an integer $d\ge0$, then the family contains a subfamily of size at most $d$ such that every $v_j$ is a combination of its members with coefficients in $\{-1,0,1\}$. This is a form of Tao and Vu's zeroth inverse theorem~\cite[Prop.~2.3]{TV09}; the statement in the arXiv version asks for a subfamily of size exactly $d$ and coefficients $\pm1$, and in that form it fails for $(v_1,v_2)=(1,2)$ and $d=2$ (the largest atom is $1/4>2^{-3}$, but $2\notin\{\pm1\pm2\}$). Lemma~\ref{lem:diss} extends the corrected form to reals with a window of width $2\beta$.
+
+\paragraph{Idea of Lemmas~\ref{lem:orderrep} and~\ref{lem:disscost}.} For an alive set $B$ outside the initial segment $\cS$ defined below, every $R\in\cS$ has $w_0(R)\le w_0(B)$, so a maximal set of the weights fixed in $R$ that is dissociated at scale $2w_0(R)$ is small (Lemma~\ref{lem:diss}(a)) and approximates those weights within $2w_0(B)$ (Lemma~\ref{lem:diss}(b)). Each alive position of $B$ that is fixed in some representative $R_l$ can therefore be named cheaply through $R_l$; only the positions alive in every $R_l$ cost one bit each. Lemma~\ref{lem:orderrep} shows that there are few of them on average: a position alive in a random $R\in\cS$ with probability above $\frac12$ forces an entropy deficit in its part, and the deficits are bounded because $\cS$ has measure at least $\rho_0/2$.
+
+\paragraph{Order of restrictions.} Let $\mu$ be the law of $B$; every alive set has the same probability $\prod_P1/|P|\le b^{-2m}$. Fix $i\in I$, order all alive sets by $w_0$ (ties broken by a fixed order) and let $\cS$ be the shortest initial segment with $\mu(\cS)\ge\rho_0/2$. If $\rho_0\ge2b^{-2m}$ then $\mu(\cS)\le\rho_0$, and $w_0(R)\le w_0(B)$ for $R\in\cS$, $B\notin\cS$.
+
+\begin{lemma}[representatives]\label{lem:orderrep}
+Let $b\ge3$ be an integer, $\rho_0\ge2b^{-2m}$, $L=1+\lceil\log_2(2m)\rceil$ and $\chi_b=\log_2b-1-\frac12\log_2(b-1)$. There are $R_1,\dots,R_L\in\cS$ such that $U(B)=B\cap R_1\cap\dots\cap R_L$ (alive positions of $B$ alive in every $R_l$) satisfies $\E_B|U(B)|\le(\log_2(2/\rho_0)/\chi_b+1)/b$.
+\end{lemma}
+
+\begin{proof}
+View alive sets as sets of positions among the $2n$ positions of both pairs. Take $R_1,\dots,R_L$ independent and uniform in $\cS$, independent of $B$, and let $p_j=\Pr[j\in R_1]$ for each position $j$. Then $\Pr[j\in U(B)]\le p_j^L/b$, and $\sum_jp_j=2m$ (one alive position per part). Positions with $p_j>\frac12$: at most one per part, and only in \emph{skewed} parts (some position with probability $>\frac12$). For a skewed part $P$ with largest probability $p>\frac12$, the part $R_P$ of a uniform $R\in\cS$ has $H(R_P)\le H(p)+(1-p)\log_2(|P|-1)\le1+\frac12\log_2(|P|-1)$, with $H(p)=-p\log_2p-(1-p)\log_2(1-p)$ (the middle term decreases in $p$ on $[\frac12,1]$), so its deficit $\log_2|P|-H(R_P)$ is at least $\chi_{|P|}\ge\chi_b$ ($x\mapsto\log_2x-1-\frac12\log_2(x-1)$ increases for $x\ge2$). The uniform law on $\cS$ has entropy $\log_2(\mu(\cS)\prod_P|P|)\ge\sum_P\log_2|P|-\log_2(2/\rho_0)$, which is at most $\sum_PH(R_P)$, so all deficits sum to at most $\log_2(2/\rho_0)$ and there are at most $\log_2(2/\rho_0)/\chi_b$ skewed parts. Positions with $p_j\le\frac12$ have $p_j^L\le2^{-(L-1)}p_j$ and contribute at most $2^{-(L-1)}\cdot2m/b\le1/b$. Some choice of the $R_l$ achieves the average.
+\end{proof}
+
+\begin{lemma}[the pinning for comparisons]\label{lem:disscost}
+Let $b\ge3$ be an integer, $\rho_0=1/(8k)\ge\max(2b^{-2m},2^{-(2n-2m)})$, and for each $i\in I$ take $\cS$ and $R_1,\dots,R_L$ as above. There is a pinning of each gate $i\in I$ with $\E_Bp_i(B)\le2\rho_0=1/(4k)$ and
+\[
+\E_B\big(\mathrm{cost}_{i,1}(B)+\mathrm{cost}_{i,2}(B)\big)\le\hat c(k,m,b),
+\]
+where
+\[
+\hat c(k,m,b)=2\Big[L\log_2(8k)\big(\tfrac12\log_2m+2.105\big)+\tfrac12\log_2m+5.14\Big]+\frac{\log_2(16k)/\chi_b+1}{b}.
+\]
+\end{lemma}
+
+\begin{proof}
+Write $s_j$ for the symmetric weight of gate $i$ at position $j$ (one of the $2n$ positions). For $B\in\cS$ use one class per pair and any width exceeding the range of $\zeta_{i,t}$: cost $0$, charge at most $1$. For $B\notin\cS$ and each $l$, apply Lemma~\ref{lem:diss} to the weights of the positions fixed in $R_l$ with $\beta_l=2w_0(R_l)$. As $Q(X_{R_l,i},2w_0(R_l))>\rho_0$, the set $D_l$ has fewer than $\log_2(8k)$ elements, and every position $j$ fixed in $R_l$ has $s_j=\sum_{d\in D_l}x_d(j)s_d+\psi_j$ with $x(j)\in\{-1,0,1\}^{D_l}$ and $|\psi_j|\le2w_0(R_l)\le2w_0(B)$. Assign each $j\in B_t\setminus U(B)$ to the first $l$ with $j\notin R_l$ (then $j$ is fixed in $R_l$), and label $S\subseteq B_t$ by: the signs $\varepsilon^S_j$, $j\in U(B)\cap B_t$; the integer vectors $K_l(S)=\sum_{j\text{ assigned to }l}x(j)\varepsilon^S_j\in\Z^{D_l}$, $l\le L$; and $\lfloor E_t(S)/(w_0(B)/4)\rfloor$ with $E_t(S)=\sum_{j\text{ assigned}}\psi_j\varepsilon^S_j$. Since $\zeta_{i,t}(S)=\sum_{j\in U(B)\cap B_t}s_j\varepsilon^S_j+\sum_l\sum_{d\in D_l}s_dK_{l,d}(S)+E_t(S)$, on a class $\zeta_{i,t}$ lies in a half-open interval of length $w_{i,t}=w_0(B)/4$. So $W_i=w_0(B)/2<w_0(B)$ and $p_i(B)\le\rho_0$; with $\mu(\cS)\le\rho_0$, $\E_Bp_i\le2\rho_0$.
+Costs: the signs cost $|U(B)\cap B_t|$ bits. Each coordinate $K_{l,d}$ is an integer with variance at most $m$ (at most $m$ assigned positions, coefficients in $\{-1,0,1\}$), so by Lemma~\ref{lem:intent}(a) its entropy is at most $\frac12\log_2(2\pi e\cdot\frac{13}{12}m)\le\frac12\log_2m+2.105$. $E_t$ has variance at most $m(2w_0(B))^2$, so $E_t/(w_0(B)/4)$ has standard deviation at most $8\sqrt m$ and by Lemma~\ref{lem:intent}(b) the cell index costs at most $\frac12\log_2(2\pi e(64m+8\sqrt m+\frac13))\le\frac12\log_2(2\pi e\cdot72.34\,m)\le\frac12\log_2m+5.14$ bits. Summing over $l\le L$, $d\in D_l$ and both pairs, and taking $\E_B$ with Lemma~\ref{lem:orderrep} ($\log_2(2/\rho_0)=\log_2(16k)$), gives the bound.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:disspin}]
+Apply Lemma~\ref{lem:gen}. Suppose $n\ge\ell(2k\hat c(k,n,\ell)+3.71k+2)$ and put $m=\lceil2k\hat c(k,n,\ell)+3.71k\rceil+1$. Then $m\le n/\ell$, so $[n]$ splits into $m$ consecutive parts of size at least $\lfloor n/m\rfloor\ge\ell$; use $b=\ell$. Side conditions: $\ell^{2m}\ge9^{3.71k+1}>16k$, and $2n-2m\ge4n/3$ with $n\ge11k$, so $2^{2n-2m}\ge8k$; these give the hypothesis $\rho_0=1/(8k)\ge\max(2\ell^{-2m},2^{-(2n-2m)})$ of Lemma~\ref{lem:disscost}. Take the pinnings of Lemma~\ref{lem:disscost}. The expected total cost is at most $k\hat c(k,m,\ell)\le k\hat c(k,n,\ell)$, so Markov's inequality gives $\Pr[\sum_{i\in I}(\mathrm{cost}_{i,1}+\mathrm{cost}_{i,2})>2k\hat c(k,n,\ell)]\le\frac12$, and $\sum_i\E p_i\le\frac14$; so~\eqref{eq:star} holds with $\Lambda=2k\hat c(k,n,\ell)$. Lemma~\ref{lem:restrict} gives $|\cF_t|\ge2^{m-\Lambda}>13^k$, as $m>\Lambda+3.71k$ and $\log_213<3.7005$. So every partition of $\cF_t$ into at most $13^k$ cells has a cell with two distinct sets $S_t\ne T_t$, and $1_{S_t}-1_{T_t}\in\Delta_t$, against Corollary~\ref{cor:contra}.
+Asymptotics: if $k\le n$, $\hat c(k,n,\ell)\le(1+o(1))\log_2^3n$, so $n<2\ell k(1+o(1))\log_2^3n+O(\ell k)$; if $k>n$ the bound is immediate.
+\end{proof}
+
+\section*{AI use statement}
+
+AI systems are not authors. The author directed the work and is responsible for this note. The results, proofs and text were produced by Anthropic's Claude models through Claude Code; Claude Opus 5.5 found and proved Theorems~\ref{thm:A} and~\ref{thm:B} and Proposition~\ref{prop:C}. Two separate Claude Opus 5.5 agents re-derived the results from their statements, with their own code for the numerical thresholds and the upper-bound circuits, and a separate agent read the note as a referee; their corrections were applied. An OpenAI model, run through the Codex command-line tool, read a pre-publication draft; every item it raised was checked, and every error it found was repaired. These agent checks are not peer review.
+
+\begin{thebibliography}{99}
+\bibitem{AM05} K.~Amano and A.~Maruoka, \emph{On the complexity of depth-2 circuits with threshold gates}, Proc.\ MFCS 2005, LNCS 3618, Springer, 2005, 107--118 (expanded version from the first author's web page).
+\bibitem{CTW26} L.~Chen, A.~Tal and Y.~Wang, \emph{Super-quadratic lower bounds for depth-2 linear threshold circuits}, ECCC Report TR26-039, 2026.
+\bibitem{DS92} B.~DasGupta and G.~Schnitger, \emph{The power of approximating: a comparison of activation functions}, Advances in Neural Information Processing Systems 5 (NIPS 1992), 615--622.
+\bibitem{Erd45} P.~Erd\H{o}s, \emph{On a lemma of Littlewood and Offord}, Bull.\ Amer.\ Math.\ Soc.\ 51 (1945), 898--902.
+\bibitem{HMPST93} A.~Hajnal, W.~Maass, P.~Pudl\'ak, M.~Szegedy and G.~Tur\'an, \emph{Threshold circuits of bounded depth}, J.\ Comput.\ System Sci.\ 46 (1993), 129--154.
+\bibitem{KW16} D.~M.~Kane and R.~Williams, \emph{Super-linear gate and super-quadratic wire lower bounds for depth-two and depth-three threshold circuits}, Proc.\ 48th ACM STOC (2016); arXiv:1511.07860.
+\bibitem{LRWW26} J.~Li, D.~Reichman, R.~Williams and T.~Wu, \emph{New gate, weight and wire complexity bounds for sigmoid neural networks}, arXiv:2611.21910, 2026.
+\bibitem{MSS91} W.~Maass, G.~Schnitger and E.~D.~Sontag, \emph{On the computational power of sigmoid versus Boolean threshold circuits}, Proc.\ 32nd IEEE FOCS (1991), 767--776.
+\bibitem{MSS94} W.~Maass, G.~Schnitger and E.~D.~Sontag, \emph{A comparison of the computational power of sigmoid and Boolean threshold circuits}, in: V.~Roychowdhury, K.-Y.~Siu and A.~Orlitsky (eds.), Theoretical Advances in Neural Computation and Learning, Kluwer, 1994, doi:10.1007/978-1-4615-2696-4\_4.
+\bibitem{ROS94} V.~P.~Roychowdhury, A.~Orlitsky and K.-Y.~Siu, \emph{Lower bounds on threshold and related circuits via communication complexity}, IEEE Trans.\ Inform.\ Theory 40(2) (1994), 467--474.
+\bibitem{SO03} J.~\v{S}\'{\i}ma and P.~Orponen, \emph{General-purpose computation with neural networks: a survey of complexity theoretic results}, Neural Computation 15(12) (2003), 2727--2778.
+\bibitem{Spe28} E.~Sperner, \emph{Ein Satz \"uber Untermengen einer endlichen Menge}, Math.\ Z.\ 27 (1928), 544--548.
+\bibitem{TV09} T.~Tao and V.~H.~Vu, \emph{Inverse Littlewood--Offord theorems and the condition number of random discrete matrices}, Ann.\ of Math.\ 169 (2009), 595--632; arXiv:math/0511215.
+\bibitem{Tyu09} I.~S.~Tyurin, \emph{New estimates of the convergence rate in the Lyapunov theorem}, arXiv:0912.0726, 2009.
+\end{thebibliography}
+
+\end{document}

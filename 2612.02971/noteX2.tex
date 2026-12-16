@@ -1,0 +1,247 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[shortlabels]{enumitem}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A sharp bound for the top gap of ideal Prouhet-Tarry-Escott solutions over the nonnegative reals},pdfauthor={Timothy Werby}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\lc}{\operatorname{lc}}
+
+\title{A sharp bound for the top gap of ideal Prouhet--Tarry--Escott solutions over the nonnegative reals}
+\author{Timothy Werby\\ {\small Independent Researcher, San Francisco}\\ {\small ORCID 0009-0007-6424-8303}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $n\ge1$ and let $A\neq B$ be multisets of $n+1$ nonnegative real numbers with equal power sums of degrees $1,\dots,n$, an ideal solution of the Prouhet--Tarry--Escott problem. Then $\max A\neq\max B$, and if $N=\max A>\max B$, we prove
+\[
+\frac{\max B}{N}\;\ge\;\sin^2\frac{n\pi}{2n+2},\qquad\text{equivalently}\qquad N-\max B\le N\sin^2\frac{\pi}{2n+2}.
+\]
+This is inequality (4.3) of Chen's 2025 survey of the problem. Equality holds exactly when $A$ and $B$ consist of the points $N\sin^2(j\pi/(2n+2))$, $0\le j\le n+1$, split by the parity of $j$, with the interior points doubled. For sets without repeated elements the inequality is strict, and the bound is the infimum of $\max B/N$. In translation-invariant form, the gap between the two maxima is at most $\sin^2(\pi/(2n+2))$ times the diameter of $A\cup B$. The proof writes $A$ and $B$ as the level sets $h=-1$ and $h=1$ of one polynomial $h$ and compares the equilibrium mass of the top band of $h^{-1}([-1,1])$ with the arcsine law.
+\end{abstract}
+
+\section{Introduction}
+
+For multisets $A=\{a_1,\dots,a_{n+1}\}$ and $B=\{b_1,\dots,b_{n+1}\}$ of real numbers write $p_k(A)=\sum_i a_i^k$. The Prouhet--Tarry--Escott (PTE) problem asks for $A\neq B$ with $p_k(A)=p_k(B)$ for $k=1,\dots,m$; a solution with $m=n$, the largest degree possible for multisets of size $n+1$, is called \emph{ideal}. In words, an ideal solution is a pair of different multisets of $n+1$ numbers that no power sum of degree at most $n$ tells apart. The problem is classically studied over the integers. In his survey, Chen considers ideal solutions over the nonnegative reals~\cite[Identity~10, p.~85]{Che25}: if $a_{n+1}=\max A$ exceeds $b_{n+1}=\max B$, he states (his inequality (4.3)) that
+\[
+\frac{b_{n+1}}{a_{n+1}}\ge\sin^2\frac{n\pi}{2n+2}
+\]
+and that $\sin^2(n\pi/(2n+2))$ is the minimum of the left side (his (4.2)). He adds that ``we have not yet provided a complete proof, but it has been verified through millions of numerical solutions''~\cite[p.~85]{Che25}, and restates the bound as Example~5.1 of his Conjecture~2~\cite[pp.~109--110]{Che25}. We prove it.
+
+\begin{theorem}\label{thm:main}
+Let $n\ge1$ and let $A\neq B$ be multisets of $n+1$ nonnegative real numbers with $p_k(A)=p_k(B)$ for $k=1,\dots,n$. Then $A\cap B=\emptyset$, in particular $\max A\neq\max B$; label them so that $N:=\max A>\max B$.
+\begin{enumerate}[(a)]
+\item $\displaystyle\frac{\max B}{N}\ge\sin^2\frac{n\pi}{2n+2}$, equivalently $N-\max B\le N\sin^2\dfrac{\pi}{2n+2}$.
+\item Equality holds in (a) if and only if
+\begin{align*}
+A&=\Bigl\{N\sin^2\tfrac{j\pi}{2n+2}:\ 0\le j\le n+1,\ j\equiv n+1\!\!\pmod 2\Bigr\},\\
+B&=\Bigl\{N\sin^2\tfrac{j\pi}{2n+2}:\ 0\le j\le n+1,\ j\equiv n\!\!\pmod 2\Bigr\},
+\end{align*}
+where every point with $0<j<n+1$ is taken twice and the points with $j\in\{0,n+1\}$ once.
+\item If neither $A$ nor $B$ has a repeated element, the inequality in (a) is strict. Over such pairs the infimum of $\max B/\max A$ is $\sin^2(n\pi/(2n+2))$.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Scope.} The theorem holds for every $n\ge1$ and every ideal solution by multisets of nonnegative reals, and by (b) its constant cannot be improved. It bounds the gap between the two maxima and, by Corollary~\ref{cor:diam}, the gap between the two minima; this does not give a bound for the other gaps between consecutive elements of $A\cup B$.
+
+Two small cases: for $n=1$, (b) is $A=\{0,N\}$, $B=\{N/2,N/2\}$, and the bound is $\max B/N\ge 1/2$; for $n=2$, (b) is $A=\{N/4,N/4,N\}$, $B=\{0,3N/4,3N/4\}$ (both have sum $3N/2$ and sum of squares $9N^2/8$), and the bound is $3/4$. For $n=3,4,5$ the bound equals $(2+\sqrt2)/4$, $(5+\sqrt5)/8$ and $(2+\sqrt3)/4$. Chen's integer example with $n=4$, $\{0,664,701,1787,1788\}$ and $\{188,189,1275,1312,1976\}$, has ratio $1788/1976$, which exceeds $\sin^2(2\pi/5)$ by the factor $1.0003867\ldots$ printed in~\cite[(4.4)--(4.5)]{Che25}.
+
+Chen's Conjecture~2~\cite[pp.~109--110]{Che25} concerns equal power sums for any $n$ distinct integer exponents $k_1,\dots,k_n$ in place of $1,\dots,n$; its part~1 says that the minimum of $\beta_{n+1}=\max B/\max A$ is attained at a configuration whose elements coincide in a prescribed pattern (his conditions (5.22)). By (b), for the exponents $1,\dots,n$ this minimum is attained, and only at the configuration of (b), which satisfies his conditions (5.22) with $\varepsilon=0$; this proves part~1 of that conjecture for these exponents. The theorem says nothing about other sets of exponents.
+
+Equal power sums of degrees $1,\dots,n$ are preserved by translations $x\mapsto x+c$ (expand $(x+c)^k$), so the theorem applied to $A-m$, $B-m$ with $m=\min(A\cup B)$ gives a translation-invariant form.
+
+\begin{corollary}\label{cor:diam}
+Let $n\ge1$ and let $A\neq B$ be multisets of $n+1$ real numbers with $p_k(A)=p_k(B)$ for $k=1,\dots,n$, $N=\max A>\max B$, and $L=N-\min(A\cup B)$. Then $N-\max B\le L\sin^2(\pi/(2n+2))$, with equality for the configuration of Theorem~\ref{thm:main}(b) translated. Applied to $-A,-B$: the gap between the two minima is at most $L\sin^2(\pi/(2n+2))$ as well.
+\end{corollary}
+
+\paragraph{The idea.} The proof applies the equal-mass property of the bands of a polynomial inverse image to the polynomial whose level sets $-1$ and $1$ are $A$ and $B$. With $f=\prod_i(x-a_i)$ and $g=\prod_i(x-b_i)$, the hypothesis says that $f-g=C$ is a nonzero constant, and $h=(2f-C)/C$, of degree $n+1$, equals $-1$ exactly on $A$ and $+1$ exactly on $B$. The inverse image $h^{-1}([-1,1])$ is a union of $n+1$ real intervals, on each of which $h$ runs monotonically between $-1$ and $1$, and $[\max B,N]$ is one of them: $h$ oscillates between $-1$ and $1$ like a Chebyshev polynomial, and the top interval is the last stretch on which it falls from $1$ to $-1$. The equilibrium measure of a compact set $K\subset\R$ of positive logarithmic capacity is the probability measure on $K$ of least logarithmic energy (the distribution of charge on a conductor $K$, Section~\ref{sec:pot}); for $K=[0,N]$ it is the arcsine distribution, which gives $[N-\delta,N]$ the mass $\frac2\pi\arcsin\sqrt{\delta/N}$ (Lemma~\ref{lem:arcsine}). Each of the $n+1$ intervals of $h^{-1}([-1,1])$ carries equilibrium mass $1/(n+1)$; since $h^{-1}([-1,1])\subset[0,N]$, monotonicity of equilibrium measures under inclusion bounds this mass from below by the arcsine mass $\frac2\pi\arcsin\sqrt{(N-\max B)/N}$ of $[\max B,N]$ in $[0,N]$, which gives (a).
+
+\paragraph{Credit.} The inequality (a), the configuration (b) and the statement that the bound is a minimum are Chen's~\cite[pp.~85--86, 109--110]{Che25}. The preprint~\cite{NG26} states the inequality in the form of Corollary~\ref{cor:diam} with $\min(A\cup B)=0$, states that it is open~\cite[pp.~4, 8]{NG26}, and proves a different extremal property of the same configuration: for the constant $C=f-g$ above, $|C|\le4(L/4)^{n+1}$ in our indexing, with equality exactly for its translates~\cite[Thm.~1]{NG26}. To our knowledge, the proof of Theorem~\ref{thm:main}(a), the uniqueness in~(b) and~(c) are new.
+
+From potential theory we take the following. The structure of polynomial inverse images and the equal masses of their bands are taken from Christiansen, Simon and Zinchenko~\cite{CSZ17}; balayage monotonicity and the density of a finite union of intervals are taken from Kalmykov, Nagy and Totik~\cite[p.~5]{KNT15}, who quote them from Saff--Totik~\cite{ST97} and Totik~\cite{Tot01}. Totik's polynomial inverse image technique approximates a finite union of intervals by complete inverse images $T_N^{-1}([-1,1])$ of polynomials, on which the equilibrium density $|T_N'|/(N\pi\sqrt{1-T_N^2})$ is explicit~\cite[Sect.~4]{KNT15}; Proposition~\ref{prop:band} combines the equal band masses of such an inverse image with balayage monotonicity.
+
+\section{The polynomial \texorpdfstring{$h$}{h} and its inverse image}\label{sec:h}
+
+Throughout, $n\ge1$ and $A\neq B$ are multisets of $n+1$ real numbers with $p_k(A)=p_k(B)$ for $k=1,\dots,n$; only Section~\ref{sec:proof} uses $A\cup B\subset[0,\infty)$. Put $f(x)=\prod_{a\in A}(x-a)$ and $g(x)=\prod_{b\in B}(x-b)$ (with multiplicity).
+
+\begin{lemma}\label{lem:C}
+$C:=f-g$ is a nonzero constant, and $A\cap B=\emptyset$.
+\end{lemma}
+
+\begin{proof}
+By Newton's identities, the power sums $p_1,\dots,p_n$ of a multiset determine its elementary symmetric functions $e_1,\dots,e_n$ and conversely. Hence $e_k(A)=e_k(B)$ for $k\le n$, and $f-g=(-1)^{n+1}(e_{n+1}(A)-e_{n+1}(B))$ is constant. If $C=0$ then $f=g$ and $A=B$. If $x_0\in A\cap B$, then $C=f(x_0)-g(x_0)=0$, which was just excluded.
+\end{proof}
+
+So $\max A\neq\max B$; we label $A,B$ so that $N:=\max A>\max B$, and we put
+\[
+h:=\frac{2f-C}{C},\qquad\text{so that}\qquad h+1=\frac{2f}{C},\qquad h-1=\frac{2g}{C},\qquad \lc(h)=\frac2C .
+\]
+Thus $h$ is a real polynomial of degree $n+1$, the roots of $h+1$ are the elements of $A$ and those of $h-1$ the elements of $B$, with multiplicity; $h=-1$ exactly on $A$ and $h=1$ exactly on $B$. Write $a_1<\dots<a_u$ for the distinct elements of $A$ (so $a_u=N$) and $b_1<\dots<b_v$ for those of $B$. An \emph{$A$-gap} is an interval $(a_i,a_{i+1})$, a \emph{$B$-gap} an interval $(b_j,b_{j+1})$.
+
+For example, for $n=1$, $A=\{0,N\}$ and $B=\{N/2,N/2\}$: $f=x(x-N)$, $g=(x-N/2)^2$, $C=-N^2/4$ and $h(x)=1-8(x-N/2)^2/N^2$. So $h=-1$ at the simple elements $0$ and $N$ of $A$, $h=1$ at the double element $N/2$ of $B$, which is the critical point of the only $A$-gap $(0,N)$, and $h^{-1}([-1,1])=[0,N/2]\cup[N/2,N]$.
+
+\begin{lemma}\label{lem:crit}
+\begin{enumerate}[(i)]
+\item $C<0$, and $h(x)<-1$ for every $x>N$; $|h(x)|>1$ for every $x<\min(A\cup B)$.
+\item The critical points of $h$ (the roots of $h'$) are real and all simple. They are: exactly one point $\xi_i$ in each $A$-gap, together with the elements of $A$ of multiplicity $\ge2$; and also: exactly one point in each $B$-gap, together with the elements of $B$ of multiplicity $\ge2$.
+\item Every element of $A$ or of $B$ has multiplicity at most $2$. An element $x$ of $A$ of multiplicity $2$ lies in a $B$-gap and is a strict local minimum of $h$, with $h>-1$ on a punctured neighborhood of $x$; an element of $B$ of multiplicity $2$ lies in an $A$-gap and is a strict local maximum of $h$, with $h<1$ on a punctured neighborhood. In particular $N$ is a simple element of $A$.
+\item Every critical value $h(\xi)$ satisfies $|h(\xi)|\ge1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) For $x>N$ all factors of $f(x)$ and $g(x)$ are positive, so $h(x)+1=2f(x)/C$ and $h(x)-1=2g(x)/C$ both have the sign of $C$. If $C>0$ then $h>1$ on $(N,\infty)$, contradicting $h(N)=-1$ and continuity. So $C<0$ and $h+1<0$ on $(N,\infty)$. For $x<\min(A\cup B)$, $f(x)$ and $g(x)$ both have the sign $(-1)^{n+1}$, so $h(x)+1$ and $h(x)-1$ have the same sign and $|h(x)|>1$.
+
+(ii) $h'=2f'/C$ has degree $n$. If $a_i$ has multiplicity $m_i$ in $A$, then $f'$ vanishes at $a_i$ to order exactly $m_i-1$ (so $f'(a_i)\neq0$ when $m_i=1$), and by Rolle's theorem each $A$-gap contains a root of $f'$. These are $\sum_i(m_i-1)+(u-1)=(n+1-u)+(u-1)=n$ roots counted with multiplicity, so they are all the roots of $h'$, each $A$-gap contains exactly one of them, and it is simple there. The same count for $g$ gives the description through $B$. A multiple element of $A$ is not in $B$ (Lemma~\ref{lem:C}), so by the description through $B$ it is the critical point of a $B$-gap and hence simple; likewise for multiple elements of $B$. So all critical points are simple. In particular, a critical point that is not a multiple element of $A$ or of $B$ is at the same time the critical point of one $A$-gap and of one $B$-gap.
+
+(iii) Let $x\in A$ have multiplicity $m\ge2$. Then $x$ is a critical point; it is not in $B$ (Lemma~\ref{lem:C}), so by the $B$-description in (ii) it is the unique critical point of some $B$-gap $(b_j,b_{j+1})$, and it is a simple root of $h'$. Since $x$ is a root of $h'$ of multiplicity $m-1$, we get $m=2$. On $[b_j,x]$ and on $[x,b_{j+1}]$ the function $h$ is strictly monotone (no other critical point), with $h(b_j)=h(b_{j+1})=1>-1=h(x)$, so $x$ is a strict local minimum and $h\in(-1,1)$ on $(b_j,x)\cup(x,b_{j+1})$. The statement for $B$ is symmetric. Since $N>\max B$, $N$ lies in no $B$-gap, so it is simple.
+
+(iv) If $\xi$ is a multiple element of $A$ or $B$, then $|h(\xi)|=1$. Otherwise, by (ii), $\xi$ is the unique critical point of some $A$-gap $(a_i,a_{i+1})$ and of some $B$-gap $(b_j,b_{j+1})$. Suppose $|h(\xi)|<1$. On the $A$-gap, $h$ is strictly monotone on both sides of $\xi$ and equals $-1$ at the ends, and $h(\xi)>-1$, so $\xi$ is the maximum of $h$ on the closed $A$-gap and $h<1$ there: the $A$-gap contains no element of $B$. In the same way the $B$-gap contains no element of $A$. Now $b_j<\xi$, and $b_j\notin(a_i,a_{i+1})$, so $b_j\le a_i$; and $a_i<\xi$, $a_i\notin(b_j,b_{j+1})$, so $a_i\le b_j$. Hence $a_i=b_j\in A\cap B$, contradicting Lemma~\ref{lem:C}.
+\end{proof}
+
+\begin{lemma}\label{lem:real}
+For every $t\in(-1,1)$ the polynomial $h-t$ has $n+1$ distinct real roots, all in $(\min(A\cup B),N)$. Consequently the complex inverse image
+\[
+E:=\{z\in\C:\ h(z)\in[-1,1]\}
+\]
+is contained in $[\min(A\cup B),N]$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:crit}(ii), $h$ is strictly monotone on $(-\infty,a_1]$, on $[N,\infty)$, and on $[a_i,\xi_i]$ and $[\xi_i,a_{i+1}]$ for each $A$-gap, and $h(a_i)=-1$. By Lemma~\ref{lem:crit}(iv) and $\xi_i\notin A$, each $h(\xi_i)$ is either $\ge1$ or $<-1$. Let $s=\#\{i:\ h(\xi_i)\ge1\}$, and let $\rho=1$ if $h(x)\to+\infty$ as $x\to-\infty$ and $\rho=0$ otherwise (then $h<-1$ on $(-\infty,a_1)$). In a picture: on each $A$-gap, $h$ moves from $-1$ to $h(\xi_i)$ and back to $-1$; the gap is either a hump reaching at least $1$, which every level $t\in(-1,1]$ meets twice (or touches at $\xi_i$), or a dip below $-1$, which no such level meets.
+
+Fix $t\in(-1,1]$ and count the real roots of $h-t$ with multiplicity. There are none at the $a_i$ and none on $(N,\infty)$ (Lemma~\ref{lem:crit}(i)); there are $\rho$ on $(-\infty,a_1)$, each simple; an $A$-gap with $h(\xi_i)<-1$ contains none; an $A$-gap with $h(\xi_i)\ge1$ contains exactly two simple roots if $h(\xi_i)>t$, and one root of multiplicity exactly $2$ (namely $\xi_i$, a simple root of $h'$) if $h(\xi_i)=t$, which can happen only for $t=1$. So the count is $\rho+2s$ for every $t\in(-1,1]$. For $t=1$ the roots of $h-1$ are the $n+1$ elements of $B$, all real, so $\rho+2s=n+1$. Hence for $t\in(-1,1)$ the polynomial $h-t$, of degree $n+1$, has $n+1$ distinct real roots and no others. They are not below $\min(A\cup B)$ by Lemma~\ref{lem:crit}(i), and not equal to an element of $A\cup B$ since $h=\pm1$ there. For $t=\pm1$ the roots are the elements of $A$ or $B$. So $E\subset[\min(A\cup B),N]$.
+\end{proof}
+
+\begin{lemma}[Pieces]\label{lem:pieces}
+The set $O:=\{x\in\R:\ |h(x)|<1\}$ has exactly $n+1$ connected components. Their closures $J_1,\dots,J_{n+1}$, numbered from left to right, are closed intervals of positive length with pairwise disjoint interiors, $h$ maps each $J_k$ strictly monotonically onto $[-1,1]$, and
+\[
+E=J_1\cup\dots\cup J_{n+1},\qquad J_{n+1}=[\max B,N].
+\]
+\end{lemma}
+
+\begin{proof}
+$O$ is open and bounded (by Lemma~\ref{lem:real}), so it is a disjoint union of open intervals. On a component $W$, $h'\neq0$ by Lemma~\ref{lem:crit}(iv), so $h$ is strictly monotone on $\overline W$; at the two ends of $W$, $|h|=1$ by continuity, and the two values differ by monotonicity. So $h$ maps $\overline W$ bijectively onto $[-1,1]$, and every $t\in(-1,1)$ has exactly one preimage in each component. By Lemma~\ref{lem:real}, $t$ has exactly $n+1$ real preimages, so there are exactly $n+1$ components.
+
+By Lemma~\ref{lem:real}, $E\subset\R$, so $E=\{x\in\R:|h(x)|\le1\}=O\cup A\cup B$. Every $x\in A\cup B$ lies in some $J_k$, since $x$ is a limit of points of $O$: (a) if $h'(x)\neq0$, then $|h|<1$ on one side of $x$ near $x$; (b) if $h'(x)=0$, then $x$ is a multiple element and $|h|<1$ on both sides near $x$ by Lemma~\ref{lem:crit}(iii). Hence $E=\bigcup_kJ_k$.
+
+Finally, $N$ is a simple element of $A$ (Lemma~\ref{lem:crit}(iii)) and $h<-1$ on $(N,\infty)$, so $h'(N)<0$ and $h\in(-1,1)$ on some interval $(N-\epsilon,N)$. Let $(x_0,N)$ be the component of $O$ containing it. Then $h$ decreases on $[x_0,N]$ from $h(x_0)\in\{\pm1\}$ to $-1$, so $h(x_0)=1$ and $x_0\in B$. No element of $B$ lies in $(x_0,N)$ (there $|h|<1$), at $N$, or above $N$ (there $h<-1$), so $x_0=\max B$, and $[\max B,N]$ is the rightmost piece, as $E\subset(-\infty,N]$.
+\end{proof}
+
+\section{Equilibrium measures}\label{sec:pot}
+
+For a compact set $K\subset\R$ of positive logarithmic capacity let $\omega_K$ denote its equilibrium measure, the unique probability measure on $K$ minimizing the energy $\iint\log|x-y|^{-1}\,d\mu(x)\,d\mu(y)$ \cite[Sect.~1]{CSZ17}. A measure of finite energy has no point masses (a point mass alone has infinite energy), so for the finite unions of nondegenerate closed intervals used below, $\omega_K$ of an interval does not depend on whether its endpoints are included. We use three facts from the literature: \ref{F1} recognizes a Chebyshev polynomial by alternation, \ref{F2} gives each band of a polynomial inverse image the same equilibrium mass, and \ref{F3} compares the equilibrium measures of two nested sets and gives their densities.
+
+\begin{enumerate}[label=(F\arabic*)]
+\item\label{F1} (Alternation theorem, \cite[Thm.~1.1]{CSZ17}.) Let $e\subset\R$ be compact. A real monic polynomial $P$ of degree $d$ that has an alternating set in $e$, i.e.\ points $x_0<x_1<\dots<x_d$ of $e$ with $P(x_j)=(-1)^{d-j}\|P\|_e$, is the Chebyshev polynomial of degree $d$ of $e$ (the monic polynomial of degree $d$ of least sup norm on $e$).
+\item\label{F2} (Bands, \cite[Thms.~2.1, 2.3]{CSZ17}, which refers to~\cite[Thms.~5.3.8, 5.4.8]{Sim11} for proofs of Theorem~2.3; the density is also~\cite[(3.8)]{Tot01}, as stated in~\cite[Sect.~4]{KNT15}.) Let $e\subset\R$ be an infinite compact set, $d\ge1$, $T_d$ its Chebyshev polynomial of degree $d$, $\mathfrak e_d:=T_d^{-1}([-\|T_d\|_e,\|T_d\|_e])\subset\C$, and $\Delta_d:=2T_d/\|T_d\|_e$. Then $\mathfrak e_d$ is the union of $d$ closed intervals $[\alpha_j,\beta_j]$ (the \emph{bands}), the closures of the components of $T_d^{-1}((-\|T_d\|_e,\|T_d\|_e))$, with $\alpha_1<\beta_1\le\alpha_2<\dots<\beta_d$. If on each band $\theta(x)\in[0,\pi]$ is defined by $\Delta_d(x)=2\cos\theta(x)$, then $d\omega_{\mathfrak e_d}(x)=(\pi d)^{-1}|\theta'(x)|\,dx$; in particular each band has $\omega_{\mathfrak e_d}$-measure $1/d$.
+\item\label{F3} (Monotonicity~\cite[Thm.~IV.1.6(e)]{ST97} and the density formula~\cite[Lemma~2.3]{Tot01}, both as stated in~\cite[p.~5]{KNT15}.) If $K\subset S$ are finite unions of disjoint nondegenerate closed intervals of $\R$, then $\omega_K$ is the balayage of $\omega_S$ onto $K$ (the measure on $K$ obtained from $\omega_S$ by keeping its part on $K$ and sweeping its part on $S\setminus K$ onto $K$), and the densities satisfy $\omega_K(t)\ge\omega_S(t)$ for every $t$ in the interior of $K$. If $K=\bigcup_{j=1}^r[u_j,v_j]$ with $u_1<v_1<u_2<\dots<v_r$, then $\omega_K$ has the density
+\[
+\omega_K(x)=\frac{\prod_{j=1}^{r-1}|x-\lambda_j|}{\pi\sqrt{\prod_{j=1}^r|x-u_j|\,|x-v_j|}},\qquad x\in\operatorname{Int}K
+\]
+(the interior of $K$), for numbers $\lambda_j\in(v_j,u_{j+1})$ determined by the $r-1$ conditions $\int_{v_k}^{u_{k+1}}\prod_j(t-\lambda_j)\big/\sqrt{\prod_j|t-u_j||t-v_j|}\,dt=0$ for $k=1,\dots,r-1$, one for each gap $(v_k,u_{k+1})$ of $K$.
+\end{enumerate}
+
+Integrating the density inequality of~\ref{F3} over an interval $H\subset K$ gives $\omega_K(H)\ge\omega_S(H)$.
+
+\begin{lemma}[Arcsine law]\label{lem:arcsine}
+Let $m<N$ and $0<\delta\le N-m$. Then $\omega_{[m,N]}([N-\delta,N])=\frac2\pi\arcsin\sqrt{\delta/(N-m)}$.
+\end{lemma}
+
+\begin{proof}
+Apply \ref{F2} with $e=[m,N]$ and $d=1$: $T_1(x)=x-\frac{m+N}2$, $\|T_1\|_e=\frac{N-m}2$, $\mathfrak e_1=[m,N]$, and $\cos\theta(x)=\frac{2(x-m)}{N-m}-1$, so that $\theta$ decreases from $\pi$ to $0$ on $[m,N]$ and $d\omega_{[m,N]}=\pi^{-1}|\theta'(x)|\,dx$. Hence $\omega_{[m,N]}([N-\delta,N])=\theta_0/\pi$ with $\cos\theta_0=1-\frac{2\delta}{N-m}$, i.e.\ $\sin^2(\theta_0/2)=\frac{\delta}{N-m}$ and $\theta_0=2\arcsin\sqrt{\delta/(N-m)}$.
+\end{proof}
+
+\begin{proposition}[Equal masses]\label{prop:mass}
+Let $h$ be a real polynomial of degree $d\ge1$ such that $E:=h^{-1}([-1,1])\subset\C$ is contained in $\R$ and is the union of $d$ closed intervals $J_1,\dots,J_d$ of positive length with pairwise disjoint interiors, each mapped by $h$ strictly monotonically onto $[-1,1]$. Then $\omega_E(J_k)=\frac1d$ for every $k$.
+\end{proposition}
+
+\begin{proof}
+Number the $J_k$ from left to right and let $N:=\max E$. Put $P:=h/\lc(h)$, a real monic polynomial of degree $d$ with $\|P\|_E=1/|\lc(h)|$, since $|h|\le1$ on $E$ with equality at the endpoints of the pieces. For $x>N$ we have $x\notin E$, so $|P(x)|>\|P\|_E$; as $P(x)\to+\infty$, $P>\|P\|_E$ on $(N,\infty)$ and $P(N)=\|P\|_E$. Let $x_0$ be the left endpoint of $J_1$ and $x_k$ the right endpoint of $J_k$ ($1\le k\le d$), so $x_0<x_1<\dots<x_d=N$. On each piece $h$ runs from one of the values $\pm1$ at its left end to the other at its right end. Two consecutive pieces either share an endpoint or are separated by an open interval of $\R\setminus E$, on which $|h|>1$ and hence $h$ has constant sign; in the second case $h$ leaves $J_k$ and enters $J_{k+1}$ from the same side, at the same value $1$ or $-1$. So in both cases the value of $h$ at the right end of $J_k$ equals its value at the left end of $J_{k+1}$. Therefore $P(x_{k+1})=-P(x_k)$ for $0\le k<d$, and with $P(x_d)=\|P\|_E$ we get $P(x_j)=(-1)^{d-j}\|P\|_E$ for all $j$: the points $x_j$ form an alternating set in $e:=E$, an infinite compact subset of $\R$. By~\ref{F1}, $P$ is the Chebyshev polynomial $T_d$ of $e$, and $\mathfrak e_d=P^{-1}([-\|P\|_e,\|P\|_e])=h^{-1}([-1,1])=E$. Its bands, the closures of the components of $h^{-1}((-1,1))$, are the pieces $J_k$ (the interiors of the $J_k$ are these components, since $|h|=1$ at every endpoint). By~\ref{F2}, each band has $\omega_E$-measure $1/d$.
+\end{proof}
+
+\begin{lemma}[Strict monotonicity at the top]\label{lem:strict}
+Let $m<N$ and let $K\subset[m,N]$ be a finite union of disjoint nondegenerate closed intervals with $K\neq[m,N]$, and let $I=[N-\delta,N]\subset K$ with $\delta>0$. Then $\omega_K(I)>\omega_{[m,N]}(I)$.
+\end{lemma}
+
+\begin{proof}
+$[m,N]\setminus K$ is a nonempty relatively open subset of $[m,N]$ not containing $N$; let $U$ be one of its components.
+
+If $m\in U$, then $U=[m,c)$ with $c\le N-\delta$ and $K\subset[c,N]$. By~\ref{F3} and Lemma~\ref{lem:arcsine}, $\omega_K(I)\ge\omega_{[c,N]}(I)=\frac2\pi\arcsin\sqrt{\delta/(N-c)}>\frac2\pi\arcsin\sqrt{\delta/(N-m)}=\omega_{[m,N]}(I)$.
+
+Otherwise $U=(c,c')$ with $m<c<c'\le N-\delta$. Here $c>m$ for the following reason. If $m\in K$, the component of $K$ containing $m$ is a nondegenerate interval $[m,c_0]$ and $U$ lies to its right. If $m\notin K$ and $c=m$, then $U\cup\{m\}=[m,c')$ would be a connected subset of $[m,N]\setminus K$ larger than $U$, which is impossible. Then $K\subset K':=[m,c]\cup[c',N]\subset[m,N]$, and $I\subset[c',N]$, since $I$ is connected, contains $N$ and does not meet $U$. By~\ref{F3} the density of $\omega_{K'}$ is $|x-\lambda|/(\pi\sqrt{(x-m)|x-c||x-c'|(N-x)})$ for some $\lambda\in(c,c')$, while that of $\omega_{[m,N]}$ is $1/(\pi\sqrt{(x-m)(N-x)})$ (the case $r=1$ of~\ref{F3}). Their ratio on $(c',N)$ is $|x-\lambda|/\sqrt{(x-c)(x-c')}$, and by the density inequality of~\ref{F3} it is $\ge1$. Squaring, and using $(x-c)(x-c')>0$ for $x>c'$, this says
+\[
+D(x):=(x-\lambda)^2-(x-c)(x-c')=(c+c'-2\lambda)x+\lambda^2-cc'\ \ge\ 0\qquad\text{on }(c',N).
+\]
+The terms $x^2$ cancel, so $D$ is affine, and $D(c')=(c'-\lambda)^2>0$, as $\lambda<c'$. If $D(x_1)=0$ for some $x_1\in(c',N)$, then $D$ is decreasing and $D<0$ on $(x_1,N)$, a contradiction. So $D>0$ on $(c',N)$, the density of $\omega_{K'}$ exceeds that of $\omega_{[m,N]}$ on $(c',N)\supset\operatorname{Int}I$, and $\omega_K(I)\ge\omega_{K'}(I)>\omega_{[m,N]}(I)$, using~\ref{F3} for $K\subset K'$.
+\end{proof}
+
+\begin{proposition}[Length of the top band]\label{prop:band}
+Let $h$, $d$, $E$ and $J_1,\dots,J_d$ be as in Proposition~\ref{prop:mass}, let $m<N$ with $E\subset[m,N]$ and $N\in E$, and let $I=[N-\delta,N]$ be the piece containing $N$. Then
+\[
+\delta\le(N-m)\sin^2\frac{\pi}{2d},
+\]
+and equality holds if and only if $E=[m,N]$.
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{prop:mass}, $\omega_E(I)=1/d$. After merging pieces that share an endpoint, $E$ is a finite union of disjoint nondegenerate closed intervals, contained in $[m,N]$ and containing $I$. By~\ref{F3} and Lemma~\ref{lem:arcsine}, $\frac1d=\omega_E(I)\ge\omega_{[m,N]}(I)=\frac2\pi\arcsin\sqrt{\delta/(N-m)}$, so $\sqrt{\delta/(N-m)}\le\sin\frac{\pi}{2d}$, as $\frac\pi{2d}\le\frac\pi2$. If $E\neq[m,N]$, Lemma~\ref{lem:strict} makes the middle inequality strict, so the bound is strict. If $E=[m,N]$, then $\omega_E=\omega_{[m,N]}$, the middle inequality is an equality, and $\delta=(N-m)\sin^2\frac{\pi}{2d}$.
+\end{proof}
+
+\section{Proof of the theorem and the corollary}\label{sec:proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(a)]
+Lemma~\ref{lem:C} gives $A\cap B=\emptyset$. Let $\delta:=N-\max B>0$. By Lemmas~\ref{lem:real} and~\ref{lem:pieces}, $h$ satisfies the hypotheses of Proposition~\ref{prop:mass} with $d=n+1$, $E\subset[\min(A\cup B),N]\subset[0,N]$, and the piece containing $N$ is $J_{n+1}=[N-\delta,N]$. Proposition~\ref{prop:band} with $m=0$ gives $\delta\le N\sin^2\frac{\pi}{2n+2}$, i.e.\ $\frac{\max B}N=1-\frac\delta N\ge\cos^2\frac{\pi}{2n+2}=\sin^2\frac{n\pi}{2n+2}$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:diam}]
+The same argument with $m=\min(A\cup B)$ in place of $0$ (or Theorem~\ref{thm:main}(a) applied to $A-m$ and $B-m$, which have the same equal power sums by the binomial theorem) gives $\delta\le(N-m)\sin^2\frac\pi{2n+2}$. For equality, take the multisets of Theorem~\ref{thm:main}(b) with $L$ in place of $N$; they have $\max A-\max B=L\sin^2\frac\pi{2n+2}$, $\max A=L$ and $\min(A\cup B)=0$, so their diameter is $L$, and a translation by any $c$ keeps the equal power sums, the gap between the maxima and the diameter. For the minima apply this to $-A$, $-B$, labeled so that the multiset containing $\max(-A\cup-B)$ comes first.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(b)]
+\emph{The configuration attains equality.} Let $T_{n+1}$ be the Chebyshev polynomial of the first kind, $T_{n+1}(\cos\phi)=\cos((n+1)\phi)$, and $h(x):=-T_{n+1}(2x/N-1)$. For $x_j:=N\sin^2\frac{j\pi}{2n+2}$ ($0\le j\le n+1$) we have $2x_j/N-1=-\cos\frac{j\pi}{n+1}=\cos\frac{(n+1-j)\pi}{n+1}$, so $h(x_j)=-\cos((n+1-j)\pi)=-(-1)^{n+1-j}$: $h(x_j)=-1$ exactly when $j\equiv n+1\pmod2$. For $0<j<n+1$, $x_j$ is an interior point of $[0,N]$ at which $|h|$ attains its maximum $1$ on $[0,N]$, so $h'(x_j)=0$ and $x_j$ is a root of multiplicity at least $2$ of $h+1$ or of $h-1$; $x_0=0$ and $x_{n+1}=N$ are roots as well. Counting, the $n$ interior points give at least $2n$ roots and the two endpoints give $2$, so the roots of $h+1$ and of $h-1$ together number at least $2n+2=2\deg h$ with multiplicity, so the root multisets of $h+1$ and $h-1$ are exactly the multisets $A$ and $B$ of the statement (each of size $n+1$). With $f:=(h+1)/\lc(h)$ and $g:=(h-1)/\lc(h)$, both monic with root multisets $A$ and $B$, $f-g=2/\lc(h)$ is constant, so $e_k(A)=e_k(B)$ for $k\le n$ and, by Newton's identities, $p_k(A)=p_k(B)$ for $k\le n$. All elements are in $[0,N]$, $\max A=x_{n+1}=N$, $\max B=x_n=N\sin^2\frac{n\pi}{2n+2}$, and $A\neq B$.
+
+\emph{Only this configuration attains equality.} The plan: equality forces $E=[0,N]$; then $h$ is a multiple of the Chebyshev polynomial of $[0,N]$, hence $h=\pm T_{n+1}(2x/N-1)$, and the value $h(N)=-1$ fixes the sign. In detail, let $A,B$ attain equality in (a), and let $h$ be their polynomial of Section~\ref{sec:h}. Equality holds in Proposition~\ref{prop:band} (with $m=0$ and $d=n+1$, as in the proof of (a)), so $E=[0,N]$. As in the proof of Proposition~\ref{prop:mass}, $h/\lc(h)$ has an alternating set in $E=[0,N]$, so by~\ref{F1} it is the Chebyshev polynomial of degree $n+1$ of $[0,N]$. The polynomial $Q(x):=T_{n+1}(2x/N-1)$ satisfies $Q(x_j)=(-1)^{n+1-j}$ at the points $x_0<\dots<x_{n+1}$ above and $|Q|\le1$ on $[0,N]$, so $Q/\lc(Q)$ has an alternating set in $[0,N]$ and is the same Chebyshev polynomial by~\ref{F1}. Hence $h=\kappa Q$ for a real $\kappa$. Since $|h|\le1$ on $E=[0,N]$ with equality at $N$, and $\max_{[0,N]}|Q|=1$, we get $|\kappa|=1$, and $h(N)=-1$, $Q(N)=1$ give $\kappa=-1$. So $h(x)=-T_{n+1}(2x/N-1)$, and $A$ and $B$, the root multisets of $h+1$ and $h-1$, are the multisets of the statement, by the first part of this proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(c)]
+By (b), equality in (a) holds only for the multisets of (b), in which the point with $j=1$ is taken twice, since $0<1<n+1$ for $n\ge1$. So for $A$ and $B$ without repeated elements the inequality is strict.
+
+For the infimum, let $s>1$ and let $A_s$, $B_s$ be the sets of solutions $y\in[-1,1]$ of $T_{n+1}(y)=1/s$ and of $T_{n+1}(y)=-1/s$, shifted by $+1$. Writing $y=\cos\phi$ with $\phi\in(0,\pi)$, each equation $\cos((n+1)\phi)=\pm1/s$ has $n+1$ solutions, since $0<1/s<1$, so $A_s$ and $B_s$ are sets of $n+1$ distinct numbers in $(0,2)$, disjoint from each other. The leading coefficient of $T_{n+1}$ is $2^n$, so $\prod_{a\in A_s}(x-a)=(T_{n+1}(x-1)-1/s)/2^n$ and $\prod_{b\in B_s}(x-b)=(T_{n+1}(x-1)+1/s)/2^n$, and their difference is the constant $-2^{1-n}/s$. By Newton's identities (as in Lemma~\ref{lem:C}), $(A_s,B_s)$ is an ideal solution. Their maxima are $1+\cos\frac{\arccos(1/s)}{n+1}$ and $1+\cos\frac{\arccos(-1/s)}{n+1}$, so $\max A_s>\max B_s$, and as $s\to1^+$
+\[
+\frac{\max B_s}{\max A_s}\ \longrightarrow\ \frac{1+\cos\frac{\pi}{n+1}}{2}=\cos^2\frac{\pi}{2n+2}=\sin^2\frac{n\pi}{2n+2}.
+\]
+With (a), this shows that the infimum over sets is $\sin^2(n\pi/(2n+2))$.
+\end{proof}
+
+\begin{remark}[Chen's Identity 11]\label{rem:identity11}
+With $N=1$, the equal power sums of the multisets in Theorem~\ref{thm:main}(b) are Chen's identities (4.6) for odd $n$ and (4.7) for even $n$~\cite[Identity~11, p.~86]{Che25}. For odd $n$, $A$ consists of $0$, $1$ and the points $\sin^2\frac{2i\pi}{2n+2}$ ($1\le i\le\frac{n-1}2$) taken twice, and $B$ of the points $\sin^2\frac{(2i-1)\pi}{2n+2}$ ($1\le i\le\frac{n+1}2$) taken twice, which is (4.6); the even case is (4.7) in the same way. Chen notes that for $n\le20$ they can be verified with computer algebra~\cite[p.~86]{Che25}; the proof of Theorem~\ref{thm:main}(b) gives them for every $n\ge1$. That the roots of $T_{n+1}\mp1$ form an ideal solution is also contained in the equality case of~\cite[Thm.~1]{NG26}.
+\end{remark}
+
+\section*{AI use}
+
+AI systems are not authors. The author directed the project and is responsible for this note. The results, proofs and text were produced by Anthropic's Claude models working through Claude Code. Claude Opus 5.5 found Theorem~\ref{thm:main} and its proof and drafted this text. Separate Claude Opus 5.5 instances re-derived the proofs from the statements, read the cited facts from potential theory at their places and tested the inequality numerically; one of them, as a blind referee, proposed the uniqueness in Theorem~\ref{thm:main}(b). Their repairs were applied. An OpenAI model, run through the Codex command-line tool, read a pre-publication draft; every item it raised was checked, and every error it found was repaired. These agent checks are not peer review.
+
+\begin{thebibliography}{99}
+\bibitem{Che25} Chen Shuwen, \emph{A survey of the Prouhet--Tarry--Escott problem and its generalizations}, arXiv:2506.11429v1, June 2025.
+\bibitem{CSZ17} J.~S.~Christiansen, B.~Simon and M.~Zinchenko, \emph{Asymptotics of Chebyshev polynomials, I. Subsets of $\mathbb R$}, Invent.\ Math.\ 208 (2017), 217--245, doi:10.1007/s00222-016-0689-x; arXiv:1505.02604v1 (numbering and pages as in this version).
+\bibitem{KNT15} S.~Kalmykov, B.~Nagy and V.~Totik, \emph{Asymptotically sharp Markov and Schur inequalities on general sets}, Complex Anal.\ Oper.\ Theory 9 (2015), 1287--1302, doi:10.1007/s11785-014-0405-z; arXiv:1402.5288v2 (pages as in this version).
+\bibitem{NG26} D.~Niedbala Giraudin, \emph{A Chebyshev bound for the constant in the Prouhet--Tarry--Escott problem}, Hexagon preprint hexagon:2611.00618v1, November 2026.
+\bibitem{ST97} E.~B.~Saff and V.~Totik, \emph{Logarithmic Potentials with External Fields}, Grundlehren der mathematischen Wissenschaften 316, Springer, 1997.
+\bibitem{Sim11} B.~Simon, \emph{Szeg\H{o}'s Theorem and Its Descendants: Spectral Theory for $L^2$ Perturbations of Orthogonal Polynomials}, Princeton University Press, 2011.
+\bibitem{Tot01} V.~Totik, \emph{Polynomial inverse images and polynomial inequalities}, Acta Math.\ 187 (2001), 139--160.
+\end{thebibliography}
+
+\end{document}
